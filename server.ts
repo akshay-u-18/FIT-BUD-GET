@@ -51,16 +51,28 @@ function getHost(): string {
 const PORT = getPort();
 const HOST = getHost();
 
-app.use(express.json({ limit: '15mb' }));
+app.use(express.json({ limit: '30mb' }));
+app.use(express.urlencoded({ extended: true, limit: '30mb' }));
 
 // Initialize persistent DB
 initDB();
 
-// Server-side Gemini client
+// Server-side Gemini client getter with dynamic env check
+let cachedKey = '';
 let ai: GoogleGenAI | null = null;
-const rawApiKey = (process.env.GEMINI_API_KEY || '').trim();
-if (rawApiKey) {
-  ai = new GoogleGenAI({ apiKey: rawApiKey });
+function getGenAI(): GoogleGenAI | null {
+  const rawApiKey = (
+    process.env.GEMINI_API_KEY ||
+    process.env.GOOGLE_API_KEY ||
+    process.env.API_KEY ||
+    ''
+  ).trim();
+  if (!rawApiKey) return null;
+  if (!ai || cachedKey !== rawApiKey) {
+    cachedKey = rawApiKey;
+    ai = new GoogleGenAI({ apiKey: rawApiKey });
+  }
+  return ai;
 }
 
 /**
@@ -143,50 +155,105 @@ function stripPngMetadata(buf: Buffer): Buffer {
 }
 
 /**
- * Executes a Gemini Vision API call with multi-model fallback (gemini-3.1-flash-lite, gemini-flash-latest, & gemini-3.8-flash)
- * and retry on transient quota or 503 high-demand responses
+ * Executes a Gemini Vision API call with multi-model fallback:
+ * 1. gemini-3.8-flash (primary multimodal vision model)
+ * 2. gemini-flash-latest (active flash model)
+ * 3. gemini-3.1-flash-lite (high-throughput fallback)
+ *
+ * Implements exponential backoff with jitter and per-call timeout.
+ * Automatically catches and retries transient errors: 503 (high demand), 429 (rate/quota),
+ * 500, 502, 504, network timeouts, and connection errors.
  */
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number, errorMsg: string): Promise<T> {
+  let timer: NodeJS.Timeout;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(errorMsg)), timeoutMs);
+  });
+  return Promise.race([
+    promise.finally(() => clearTimeout(timer)),
+    timeoutPromise,
+  ]);
+}
+
 async function callGeminiVision(contents: any, config: any) {
-  if (!ai) throw new Error('Gemini AI client not initialized');
-  const models = ['gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-3.8-flash'];
+  const client = getGenAI();
+  if (!client) throw new Error('AI_CLIENT_UNAVAILABLE');
+
+  // Hierarchy: Primary multimodal flash -> latest flash -> flash-lite
+  const models = ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-3.1-flash-lite'];
   let lastErr: any = null;
 
   for (const model of models) {
+    // Up to 2 attempts per model (1 retry) to keep total wait time well within request timeout
     for (let attempt = 0; attempt < 2; attempt++) {
+      if (attempt > 0) {
+        // Fast exponential backoff with random jitter: 500ms + jitter
+        const jitter = Math.floor(Math.random() * 300);
+        const backoff = 500 * Math.pow(2, attempt - 1) + jitter;
+        console.warn(`[Gemini Vision] Model ${model} retry attempt ${attempt + 1} after ${backoff}ms backoff...`);
+        await new Promise((r) => setTimeout(r, backoff));
+      }
+
       try {
-        return await ai.models.generateContent({
-          model,
-          contents,
-          config,
-        });
+        const response = await withTimeout(
+          client.models.generateContent({
+            model,
+            contents,
+            config,
+          }),
+          18000,
+          `Request to ${model} timed out after 18s`
+        );
+        return response;
       } catch (err: any) {
         lastErr = err;
-        const msg = (err?.message || '').toLowerCase();
-        const isQuotaOrDemand =
-          err?.status === 429 ||
-          err?.status === 503 ||
-          msg.includes('429') ||
-          msg.includes('503') ||
-          msg.includes('resource_exhausted') ||
-          msg.includes('quota') ||
-          msg.includes('unavailable') ||
-          msg.includes('overloaded') ||
-          msg.includes('rate');
+        const status = err?.status || err?.statusCode || (typeof err?.code === 'number' ? err.code : 0);
+        const msg = String(err?.message || '').toLowerCase();
 
-        if (isQuotaOrDemand) {
-          console.warn(`[Gemini Vision] Model ${model} attempt ${attempt + 1} hit quota/demand limits, switching...`);
-          await new Promise((r) => setTimeout(r, 500));
-          // If quota exceeded specifically, don't waste 2nd attempt on same model, switch to next model immediately
-          if (msg.includes('quota') || msg.includes('resource_exhausted')) {
-            break;
-          }
-        } else {
-          throw err;
+        const isQuotaOrResourceExhausted =
+          status === 429 ||
+          msg.includes('429') ||
+          msg.includes('resource_exhausted') ||
+          msg.includes('quota');
+
+        const isTransientDemand =
+          status === 503 ||
+          status === 500 ||
+          status === 502 ||
+          status === 504 ||
+          msg.includes('503') ||
+          msg.includes('500') ||
+          msg.includes('502') ||
+          msg.includes('504') ||
+          msg.includes('unavailable') ||
+          msg.includes('high demand') ||
+          msg.includes('overloaded') ||
+          msg.includes('timed out') ||
+          msg.includes('timeout') ||
+          msg.includes('econnreset') ||
+          msg.includes('etimedout') ||
+          msg.includes('fetch failed') ||
+          msg.includes('network');
+
+        if (isQuotaOrResourceExhausted) {
+          console.warn(`[Gemini Vision] Model ${model} hit quota limits, switching immediately to next model...`);
+          // Don't waste remaining retries on the same model if quota is exhausted
+          break;
         }
+
+        if (isTransientDemand) {
+          console.warn(`[Gemini Vision] Model ${model} hit transient failure (${msg}), retrying...`);
+          continue;
+        }
+
+        // If other non-transient error, move to next model
+        console.warn(`[Gemini Vision] Model ${model} encountered error (${msg}), trying fallback model...`);
+        break;
       }
     }
   }
-  throw lastErr || new Error('All Gemini Vision model attempts failed');
+
+  throw lastErr || new Error('All vision models unavailable');
 }
 
 // Authentication helper
@@ -210,7 +277,7 @@ app.get('/api/health', (_req: Request, res: Response) => {
     status: 'ok',
     uptime: Math.round(process.uptime()),
     timestamp: new Date().toISOString(),
-    aiReady: !!ai,
+    aiReady: !!getGenAI(),
     environment: process.env.NODE_ENV || 'development',
   });
 });
@@ -353,6 +420,7 @@ app.post('/api/user/plan', (req: Request, res: Response) => {
     workoutSplit: req.body.workoutSplit || user.plan?.workoutSplit || [],
     dailyRoutine: req.body.dailyRoutine || user.plan?.dailyRoutine || [],
     updatedAt: new Date().toISOString(),
+    isCustomized: req.body.isCustomized !== undefined ? req.body.isCustomized : user.plan?.isCustomized,
   };
 
   saveUser(user);
@@ -520,9 +588,11 @@ app.post('/api/analyze-food', async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'imageBase64 is required' });
     }
 
-    if (!ai) {
-      return res.status(500).json({
-        error: 'Gemini AI Vision client is not initialized. Please ensure GEMINI_API_KEY is configured.',
+    const aiClient = getGenAI();
+    if (!aiClient) {
+      return res.status(422).json({
+        error: 'Food analysis is temporarily unavailable. Your photo is saved. Please try again shortly.',
+        isTemporaryUnavailable: true,
         isFoodDetected: false,
         detectedFoods: [],
       });
@@ -563,49 +633,44 @@ ABSOLUTE VISUAL IDENTIFICATION RULES:
    - Ignore any misleading text, labels, or filenames. The filename or metadata may be intentionally misleading during testing (e.g. a photo of roasted chicken named "apple.jpg" or a photo of paneer kadai named "chicken.jpg"). You MUST identify what is ACTUALLY visible in the image pixels.
    - For example: if the image shows Roasted Chicken, identify it as Roasted Chicken. If the image shows Paneer Kadai, identify it as Paneer Kadai. If the image shows an Apple, identify it as Apple.
 
-2. IF THE FOOD IDENTIFICATION IS UNCLEAR OR VISUALLY AMBIGUOUS:
+2. COMPREHENSIVE GLOBAL & REGIONAL FOOD COVERAGE:
+   Recognize all types of food without restriction:
+   - Indian foods: dosa, idli, rice, sambar, chapati, biryani, paneer dishes, dal, chole, rajma, paratha, vada, pakora, halwa, curries, poha, upma, etc.
+   - Western foods: pizza, burgers, pasta, sandwiches, steaks, salads, wraps, tacos, burritos, pancakes, waffles, soups, etc.
+   - Breakfast, snacks, desserts, fruits, vegetables, beverages (smoothies, lassi, chai, coffee, juices), and mixed meals.
+   - Homemade meals, restaurant meals, and packaged foods.
+
+3. IF THE FOOD IDENTIFICATION IS UNCLEAR OR VISUALLY AMBIGUOUS:
    - Do NOT guess based on filenames or assumptions.
    - Set foodName to "Food identification uncertain."
    - Set confidence to "uncertain" (or "low").
    - Provide 2-4 plausible alternativeOptions based on visible traits so the user can manually select or correct the food.
 
-3. ACCURACY FIRST & ZERO INVENTED NUTRITION:
-   - Your ONLY role is visual identification of foods and visual portion estimation.
-   - DO NOT calculate, guess, invent, or output any nutrition values (no calories, protein, carbs, fat, fiber).
-   - All nutrition will be calculated strictly by the server's verified food composition database.
-
 4. PORTION & EDIBLE PORTION LOGIC:
-   - Never assume a whole chicken, whole fruit, bowl, cup, dosa, etc. has a fixed weight unless actually known.
    - Clearly distinguish EDIBLE portion from non-edible parts (bones, skin, shells, peels, seeds, rinds).
    - Estimate ONLY the edible portion weight in grams (e.g. bone-in chicken leg is ~110-120g edible meat excluding bone; banana is ~110-120g edible fruit excluding peel; boiled egg is ~50g excluding shell).
-   - If exact weight cannot be determined from the image, give a realistic estimate and label it as an estimate (e.g. "1 medium dosa (~180g edible portion, estimated)").
+   - If exact weight cannot be determined from the image, give a realistic estimate (e.g. "1 medium dosa (~180g edible portion, estimated)").
 
 5. MIXED DISHES ARE NOT SINGLE INGREDIENTS:
-   - Dishes such as Paneer Kadai, Paneer Butter Masala, Matar Paneer, Chicken Curry, Biryani, Fried Rice, Sambar, etc. contain multiple ingredients (gravy, vegetables, spices, oil, plus the main item).
-   - Identify them by their actual prepared dish name (e.g. "Paneer Kadai", "Chicken Curry", "Vegetable Fried Rice"), NEVER as pure raw ingredients (do NOT label Paneer Kadai as raw paneer).
+   - Dishes such as Paneer Kadai, Paneer Butter Masala, Matar Paneer, Chicken Curry, Biryani, Fried Rice, Sambar, etc. contain multiple ingredients.
+   - Identify them by their actual prepared dish name, NEVER as pure raw ingredients.
 
-6. REALISTIC INDIAN SERVING SIZES:
-   Use standard, realistic Indian serving sizes (different foods have different densities):
-   - 1 chapati / roti: ~35g
-   - 1 medium idli: ~40-50g (2 idlis ~90-100g)
-   - 1 plain dosa: ~80-100g; 1 masala dosa: ~160-200g (crepe + potato masala)
-   - 1 small bowl / katori sambar or dal: ~120-150g
-   - 1 bowl paneer curry / chicken curry: ~180-220g (estimated)
-   - 1 serving coconut chutney: ~30-40g
-   - 1 medium bowl cooked rice: ~130-150g
-   - 1 plate poha / upma: ~150-180g
-   - 1 plate chicken biryani / fried rice: ~250-300g
-   - 1 cup milk tea / chai: ~120-150ml
+6. ESTIMATED MACRONUTRIENTS PER 100G:
+   - For each detected dish, provide realistic estimated nutrient density per 100g of that prepared food:
+     calories, protein, carbs, fat, fiber.
+   - Enforce realistic macronutrient physics:
+     * Meat, poultry, fish: high protein (20-30g/100g), near-zero carbohydrates (0-1g/100g).
+     * Plain cooked rice, grains: high carbs (25-30g/100g), low fat (<1g/100g).
+     * Dosa / Roti / Bread: moderate carbs (25-50g/100g), moderate protein (3-8g/100g).
+     * Veg curries / dal: moderate carbs, moderate protein, realistic fat from cooking oil.
+     * Water, black coffee, unsweetened tea: 0-2 kcal.
 
-7. NO RANDOM RECIPE ASSUMPTIONS:
-   Do not assume large amounts of oil, sugar, milk, butter, or ghee unless clearly visible or specified. Assume standard home-style preparation.
-
-8. SEPARATION & CANONICAL NAMES:
+7. SEPARATION & CANONICAL NAMES:
    - Identify each visible food item separately (e.g. Masala Dosa, Sambar, Coconut Chutney; Steamed White Rice, Toor Dal).
    - Use standard canonical names.
    - If an item is visually ambiguous, provide 1-3 plausible alternativeOptions and set confidence to "Medium" or "Low".
 
-9. DETECTION:
+8. DETECTION:
    If NO food or beverage is visible (e.g. faces, screenshots, room, tools, furniture, non-food items), return:
    {
      "isFoodDetected": false,
@@ -618,18 +683,24 @@ Respond ONLY in valid JSON matching this schema:
   "isFoodDetected": true,
   "detectedFoods": [
     {
-      "foodName": "Roasted Chicken",
-      "portion": "1 piece (~120g edible meat, estimated)",
-      "portionGrams": 120,
+      "foodName": "Chicken Biryani",
+      "portion": "1 plate (~280g edible portion, estimated)",
+      "portionGrams": 280,
       "confidence": "high",
-      "alternativeOptions": ["Roasted Chicken", "Tandoori Chicken"]
+      "alternativeOptions": ["Chicken Biryani", "Mutton Biryani", "Veg Biryani"],
+      "estimatedPer100g": {
+        "calories": 165,
+        "protein": 7.5,
+        "carbs": 21.0,
+        "fat": 5.8,
+        "fiber": 1.2
+      }
     }
   ],
-  "notes": "Identified Roasted Chicken."
+  "notes": "Identified Chicken Biryani."
 }`;
 
-    // Call real Gemini Vision model with dual-model fallback (gemini-3.1-flash-lite, gemini-flash-latest, gemini-3.8-flash)
-    // Temperature: 0 for deterministic, repeatable visual recognition
+    // Call Gemini Vision model with multi-model fallback and backoff
     const geminiRes = await callGeminiVision(
       [
         {
@@ -652,8 +723,9 @@ Respond ONLY in valid JSON matching this schema:
       parsed = JSON.parse(jsonText);
     } catch (parseErr) {
       console.error('Failed to parse Gemini vision response as JSON:', jsonText);
-      return res.status(500).json({
-        error: 'Failed to process AI food analysis output. Please try again with a clear photo.',
+      return res.status(503).json({
+        error: 'Food analysis is temporarily unavailable. Your photo is saved. Please try again shortly.',
+        isTemporaryUnavailable: true,
         isFoodDetected: false,
         detectedFoods: [],
       });
@@ -676,7 +748,7 @@ Respond ONLY in valid JSON matching this schema:
       });
     }
 
-    // STAGE 2 & 3 & 4: CANONICAL FOOD DATABASE LOOKUP, MATHEMATICAL PORTION CALCULATION, AND SANITY CHECK
+    // CANONICAL FOOD DATABASE LOOKUP, MATHEMATICAL PORTION CALCULATION, AND SANITY CHECK
     const calibratedFoods = parsed.detectedFoods.map((item: any) => {
       const rawName = (item.foodName || item.name || '').trim();
       const rawConf = String(item.confidence || '').toLowerCase();
@@ -724,19 +796,29 @@ Respond ONLY in valid JSON matching this schema:
         fiber = calc.fiber;
         estimatedCost = calc.estimatedCost;
       } else {
-        nutritionSource = 'Estimated from comparable verified food';
-        isDatabaseVerified = false;
-        // Safe standard baseline
         const factor = grams / 100;
-        calories = Math.round(130 * factor);
-        protein = Number((3.0 * factor).toFixed(1));
-        carbs = Number((20.0 * factor).toFixed(1));
-        fat = Number((4.0 * factor).toFixed(1));
-        fiber = Number((1.5 * factor).toFixed(1));
-        estimatedCost = Math.round(20 * factor);
+        const aiEst = item.estimatedPer100g;
+        if (aiEst && typeof aiEst.calories === 'number' && aiEst.calories > 0) {
+          nutritionSource = 'Estimated from visual dish composition';
+          calories = Math.round(Math.max(0, Number(aiEst.calories) || 0) * factor);
+          protein = Number((Math.max(0, Number(aiEst.protein) || 0) * factor).toFixed(1));
+          carbs = Number((Math.max(0, Number(aiEst.carbs) || 0) * factor).toFixed(1));
+          fat = Number((Math.max(0, Number(aiEst.fat) || 0) * factor).toFixed(1));
+          fiber = Number((Math.max(0, Number(aiEst.fiber) || 0) * factor).toFixed(1));
+          estimatedCost = Math.round(25 * factor);
+        } else {
+          nutritionSource = 'Estimated standard food composition';
+          calories = Math.round(140 * factor);
+          protein = Number((4.0 * factor).toFixed(1));
+          carbs = Number((18.0 * factor).toFixed(1));
+          fat = Number((5.0 * factor).toFixed(1));
+          fiber = Number((2.0 * factor).toFixed(1));
+          estimatedCost = Math.round(20 * factor);
+        }
+        isDatabaseVerified = false;
       }
 
-      // STAGE 4: Sanity check (ensures meat has near-zero carbs, rice has low fat, dosa has realistic protein)
+      // Sanity check (ensures meat has near-zero carbs, rice has low fat, dosa has realistic protein)
       const sanity = runSanityCheck(
         matchedDatabaseItem || cleanName,
         matched?.category,
@@ -786,9 +868,7 @@ Respond ONLY in valid JSON matching this schema:
       };
     });
 
-    // STAGE 5: STRICT RE-VALIDATION & TOTAL CALCULATION (Rules 5, 6, 10)
-    // The calories, protein, carbohydrates, fat and fiber for every food item must correspond to the portion size.
-    // Recalculate totals directly by adding every detected item so they never disagree.
+    // Reconcile totals directly by summing individual items
     let sumCalories = 0;
     let sumProtein = 0;
     let sumCarbs = 0;
@@ -827,16 +907,37 @@ Respond ONLY in valid JSON matching this schema:
     });
   } catch (err: any) {
     console.error('Error in /api/analyze-food:', err);
-    return res.status(500).json({
-      error: 'Failed to analyze food image with AI vision: ' + (err?.message || 'Server error'),
+    // User-friendly temporary unavailability message without raw API error JSON, stack traces, or technical error messages.
+    // Use HTTP 422 instead of 503 so Nginx proxy_intercept_errors does not replace it with warmup.html!
+    return res.status(422).json({
+      error: 'Food analysis is temporarily unavailable. Your photo is saved. Please try again shortly.',
+      isTemporaryUnavailable: true,
       isFoodDetected: false,
       detectedFoods: [],
     });
   }
 });
 
-app.get('/api/health', (_req: Request, res: Response) => {
-  res.json({ status: 'ok', server: 'FitBudget', uptime: process.uptime() });
+// Custom error handling middleware: always return clean JSON, never raw HTML
+app.use((err: any, _req: Request, res: Response, next: any) => {
+  if (err) {
+    console.error('Express middleware error:', err);
+    if (err.type === 'entity.too.large' || err.status === 413) {
+      return res.status(413).json({
+        error: 'The uploaded image is too large. Please select a smaller photo or take a new picture.',
+        isTemporaryUnavailable: false,
+        isFoodDetected: false,
+        detectedFoods: [],
+      });
+    }
+    return res.status(400).json({
+      error: 'Invalid request data. Please try again.',
+      isTemporaryUnavailable: false,
+      isFoodDetected: false,
+      detectedFoods: [],
+    });
+  }
+  next();
 });
 
 // ==================== VITE & STATIC HANDLING ====================

@@ -10,6 +10,7 @@ export interface FoodItem {
   carbs: number;
   fat: number;
   cost: number; // in INR for the exact serving portion
+  fiber?: number;
   referenceUnit?: 'kg' | 'litre' | 'piece' | 'dozen';
   marketRatePerUnit?: number; // Indian retail benchmark price
   dietType: 'vegetarian' | 'non_vegetarian' | 'vegan' | 'eggetarian';

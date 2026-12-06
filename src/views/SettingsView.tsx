@@ -20,6 +20,7 @@ import { useApp } from '../context/AppContext';
 import { requestNotificationPermission } from '../utils/notifications';
 import { NotificationSettings, UserProfile } from '../../server/db';
 import { EditBudgetModal } from '../components/EditBudgetModal';
+import { HealthInformationSection } from '../components/HealthInformationSection';
 
 export const SettingsView: React.FC = () => {
   const {
@@ -77,6 +78,9 @@ export const SettingsView: React.FC = () => {
     'Notification' in window ? Notification.permission : 'denied'
   );
   const [isExporting, setIsExporting] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
+  const [isConfirmingReset, setIsConfirmingReset] = useState(false);
+  const [dataStatusMsg, setDataStatusMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
   const handleRequestPermission = async () => {
@@ -125,12 +129,18 @@ export const SettingsView: React.FC = () => {
 
   const handleExportData = async () => {
     setIsExporting(true);
+    setDataStatusMsg(null);
     try {
       const res = await fetch('/api/user/export', {
         method: 'POST',
         headers: { 'x-user-id': user?.id || 'demo-user-123' },
       });
-      const data = await res.json();
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+      const rawText = await res.text();
+      if (!res.ok || contentType.includes('text/html') || rawText.trim().startsWith('<')) {
+        throw new Error('Could not export your data right now. Please try again.');
+      }
+      const data = JSON.parse(rawText);
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -138,21 +148,34 @@ export const SettingsView: React.FC = () => {
       a.download = `FitBudget-Export-${new Date().toISOString().split('T')[0]}.json`;
       a.click();
       URL.revokeObjectURL(url);
-    } catch (e) {
+      setDataStatusMsg({ type: 'success', text: 'Personal data JSON exported successfully.' });
+    } catch (e: any) {
       console.error('Export failed:', e);
+      setDataStatusMsg({ type: 'error', text: e?.message || 'Failed to export personal data.' });
     } finally {
       setIsExporting(false);
     }
   };
 
-  const handleResetData = async () => {
-    if (confirm('Are you sure you want to reset your account data? This will restore initial sample records.')) {
-      await fetch('/api/user/delete', {
+  const handleConfirmResetData = async () => {
+    setIsResetting(true);
+    setDataStatusMsg(null);
+    try {
+      const res = await fetch('/api/user/delete', {
         method: 'DELETE',
         headers: { 'x-user-id': user?.id || 'demo-user-123' },
       });
+      if (!res.ok) {
+        throw new Error('Failed to reset account data. Please try again.');
+      }
       await loadDemoUser();
-      alert('Data reset successfully.');
+      setIsConfirmingReset(false);
+      setDataStatusMsg({ type: 'success', text: 'Data reset successfully. Initial sample records restored.' });
+    } catch (e: any) {
+      console.error('Reset failed:', e);
+      setDataStatusMsg({ type: 'error', text: e?.message || 'Failed to reset account data.' });
+    } finally {
+      setIsResetting(false);
     }
   };
 
@@ -451,6 +474,9 @@ export const SettingsView: React.FC = () => {
         </div>
       </div>
 
+      {/* NEW SECTION: Health Information & Dietary Restrictions */}
+      <HealthInformationSection isDemo={user?.isDemo} />
+
       {/* Notifications & Reminders Setup */}
       <div className="bg-[#0d1736] rounded-3xl p-6 border border-[#1b2b54] shadow-md space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#1b2b54]">
@@ -577,14 +603,49 @@ export const SettingsView: React.FC = () => {
             <span>View Medical & Wellness Disclaimer</span>
           </button>
 
-          <button
-            onClick={handleResetData}
-            className="px-4 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-bold text-xs rounded-xl border border-rose-500/30 transition flex items-center gap-1.5"
-          >
-            <Trash2 className="w-4 h-4 text-rose-400" />
-            <span>Reset Demo Data / Clear Cache</span>
-          </button>
+          {!isConfirmingReset ? (
+            <button
+              onClick={() => {
+                setDataStatusMsg(null);
+                setIsConfirmingReset(true);
+              }}
+              className="px-4 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-bold text-xs rounded-xl border border-rose-500/30 transition flex items-center gap-1.5"
+            >
+              <Trash2 className="w-4 h-4 text-rose-400" />
+              <span>Reset Demo Data / Clear Cache</span>
+            </button>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2 px-3 py-1.5 bg-rose-950/40 border border-rose-500/40 rounded-xl">
+              <span className="text-xs font-semibold text-rose-200">Restore sample records?</span>
+              <button
+                onClick={handleConfirmResetData}
+                disabled={isResetting}
+                className="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white font-bold text-xs rounded-lg transition"
+              >
+                {isResetting ? 'Resetting...' : 'Confirm Reset'}
+              </button>
+              <button
+                onClick={() => setIsConfirmingReset(false)}
+                disabled={isResetting}
+                className="px-3 py-1.5 bg-[#0e1a3a] hover:bg-[#16254c] text-slate-300 font-bold text-xs rounded-lg border border-[#1b2b54] transition"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
         </div>
+
+        {dataStatusMsg && (
+          <div
+            className={`p-3 rounded-xl text-xs font-semibold border ${
+              dataStatusMsg.type === 'success'
+                ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-300'
+                : 'bg-rose-950/50 border-rose-500/40 text-rose-300'
+            }`}
+          >
+            {dataStatusMsg.text}
+          </div>
+        )}
       </div>
 
       {/* Edit Budget Modal */}

@@ -10,6 +10,8 @@ export interface BudgetAnalysis {
   remainingAmount: number;
   percentUsed: number;
   suggestions: CheaperAlternativeSuggestion[];
+  isTightBudget?: boolean;
+  tightBudgetAdvice?: string;
 }
 
 export interface CheaperAlternativeSuggestion {
@@ -73,6 +75,11 @@ export function analyzeBudget(
     });
   });
 
+  const isTightBudget = dailyBudget < 75;
+  const tightBudgetAdvice = isTightBudget
+    ? `At ₹${dailyBudget}/day, nutrition is hyper-frugal. Prioritize soya chunks (₹5/21g protein), yellow moong dal (₹7), roasted peanuts (₹4.50), and seasonal local greens to meet daily protein without overspending.`
+    : undefined;
+
   return {
     dailyBudget,
     totalPlannedCost,
@@ -82,6 +89,8 @@ export function analyzeBudget(
     remainingAmount,
     percentUsed,
     suggestions,
+    isTightBudget,
+    tightBudgetAdvice,
   };
 }
 
@@ -114,7 +123,11 @@ export function applyCheaperAlternative(
         protein: Number((altDef.protein * item.quantity).toFixed(1)),
         carbs: Math.round(altDef.carbs * item.quantity),
         fat: Math.round(altDef.fat * item.quantity),
+        fiber: Number(((altDef.fiber ?? 2.0) * item.quantity).toFixed(1)),
         cost: Math.round(unitCost * item.quantity),
+        marketRatePerUnit: altDef.marketRatePerUnit,
+        referenceUnit: altDef.referenceUnit,
+        pricingSourceNote: altDef.pricingSourceNote,
       };
     });
 
@@ -122,6 +135,7 @@ export function applyCheaperAlternative(
     const totalProtein = Number(updatedItems.reduce((acc, i) => acc + i.protein, 0).toFixed(1));
     const totalCarbs = updatedItems.reduce((acc, i) => acc + i.carbs, 0);
     const totalFat = updatedItems.reduce((acc, i) => acc + i.fat, 0);
+    const totalFiber = Number(updatedItems.reduce((acc, i) => acc + (i.fiber || 0), 0).toFixed(1));
     const totalCost = updatedItems.reduce((acc, i) => acc + i.cost, 0);
 
     return {
@@ -131,6 +145,7 @@ export function applyCheaperAlternative(
       totalProtein,
       totalCarbs,
       totalFat,
+      totalFiber,
       totalCost,
     };
   });

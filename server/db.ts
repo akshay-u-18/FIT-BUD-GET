@@ -15,6 +15,25 @@ export interface User {
   notificationSettings?: NotificationSettings;
 }
 
+export interface HealthInfo {
+  medicalConditions: string[];
+  otherMedicalCondition?: string;
+  foodRestrictions?: string[];
+  otherFoodRestrictions?: string;
+  foodsToAvoid?: string;
+  doctorInstructions?: string;
+  hasFoodAllergies?: boolean;
+  allergyDetails?: string;
+  hasDoctorAdvisedRestrictions?: boolean;
+  doctorRestrictionsDetails?: string;
+  personallyAvoidedFoods?: string;
+  isFollowingPrescribedDiet?: boolean;
+  prescribedDietDetails?: string;
+  additionalHealthInfo?: string;
+  consentGiven?: boolean;
+  updatedAt?: string;
+}
+
 export interface UserProfile {
   age: number;
   heightCm: number;
@@ -22,8 +41,9 @@ export interface UserProfile {
   gender?: 'male' | 'female' | 'other' | 'prefer_not_to_say';
   activityLevel: 'sedentary' | 'lightly_active' | 'moderately_active' | 'very_active';
   goal: 'maintain_weight' | 'lose_weight' | 'gain_weight' | 'improve_general_fitness';
-  foodPreference: 'vegetarian' | 'non_vegetarian' | 'vegan' | 'eggetarian';
+  foodPreference: 'vegetarian' | 'non_vegetarian' | 'vegan' | 'eggetarian' | 'mixed';
   allergies: string[];
+  healthInfo?: HealthInfo;
   budgetFrequency: 'daily' | 'weekly' | 'monthly';
   budgetAmount: number; // in selected currency
   currency: string; // '₹', '$', '€', '£'
@@ -47,6 +67,7 @@ export interface UserProfile {
     targetCarbsGrams: number;
     targetFatGrams: number;
     targetDailyBudget: number;
+    medicalSafetyNotice?: string;
   };
 }
 
@@ -77,6 +98,10 @@ export interface MealItemEntry {
   carbs: number;
   fat: number;
   cost: number;
+  fiber?: number;
+  marketRatePerUnit?: number;
+  referenceUnit?: string;
+  pricingSourceNote?: string;
 }
 
 export interface MealPlan {
@@ -89,10 +114,12 @@ export interface MealPlan {
   totalCarbs: number;
   totalFat: number;
   totalCost: number;
+  totalFiber?: number;
 }
 
 export interface WorkoutExercise {
   id: string;
+  exerciseId?: string;
   name: string;
   targetMuscle: string;
   sets: number;
@@ -126,6 +153,7 @@ export interface UserPlan {
   workoutSplit: WorkoutDayPlan[];
   dailyRoutine: DailyRoutineEvent[];
   updatedAt: string;
+  isCustomized?: boolean;
 }
 
 export interface DailyLog {
@@ -143,6 +171,12 @@ export interface DailyLog {
   foodSpent: number;
   notes?: string;
   routineEventsCompleted?: string[];
+  // Daily Workout Activity Selection & Customization
+  workoutStatus?: 'workout_day' | 'rest_day' | 'light_activity' | 'unsure' | 'missed_workout';
+  isWorkoutDay?: boolean;
+  workoutType?: string;
+  workoutDuration?: number;
+  dietCustomizedByUser?: boolean;
 }
 
 export interface NotificationSettings {
@@ -359,11 +393,11 @@ function seedDemoData() {
       isRestDay: false,
       estimatedTotalMinutes: 40,
       exercises: [
-        { id: 'ex-1', name: 'Bodyweight Squats', targetMuscle: 'Quadriceps & Glutes', sets: 3, reps: '15 reps', restSeconds: 60, estimatedMinutes: 8, instructions: 'Feet shoulder-width apart, chest upright, lower down until thighs are parallel to ground.', equipmentNeeded: 'None', completed: true },
-        { id: 'ex-2', name: 'Standard / Incline Push-ups', targetMuscle: 'Chest & Triceps', sets: 3, reps: '10-12 reps', restSeconds: 60, estimatedMinutes: 8, instructions: 'Core tight, lower chest smoothly to 2 inches off floor, push up steadily.', equipmentNeeded: 'Floor or wall/table for incline', completed: true },
-        { id: 'ex-3', name: 'Glute Bridges', targetMuscle: 'Glutes & Hamstrings', sets: 3, reps: '15 reps', restSeconds: 45, estimatedMinutes: 6, instructions: 'Lie on back, drive through heels to elevate hips, squeeze glutes at the peak.', equipmentNeeded: 'Floor mat', completed: true },
-        { id: 'ex-4', name: 'Plank Hold', targetMuscle: 'Core & Abdominals', sets: 3, reps: '35-45 secs', restSeconds: 60, estimatedMinutes: 6, instructions: 'Forearms on floor, maintain straight line from head to heels without sagging hips.', equipmentNeeded: 'Floor mat', completed: true },
-        { id: 'ex-5', name: 'Jumping Jacks / Shadow Boxing', targetMuscle: 'Full Body Cardio', sets: 3, reps: '45 secs', restSeconds: 60, estimatedMinutes: 6, instructions: 'Light on feet, steady breathing pace.', equipmentNeeded: 'None', completed: true },
+        { id: 'bw-squat-1', exerciseId: 'bw-squat', name: 'Bodyweight Squats', targetMuscle: 'Quadriceps & Glutes', sets: 3, reps: '15 reps', restSeconds: 60, estimatedMinutes: 8, instructions: 'Feet shoulder-width apart, chest upright, lower down until thighs are parallel to ground.', equipmentNeeded: 'None', completed: true },
+        { id: 'bw-pushup-1', exerciseId: 'bw-pushup', name: 'Standard Push-ups', targetMuscle: 'Chest, Shoulders & Triceps', sets: 3, reps: '10-12 reps', restSeconds: 60, estimatedMinutes: 8, instructions: 'Core tight, lower chest smoothly to 2 inches off floor, push up steadily.', equipmentNeeded: 'Floor or wall/table for incline', completed: true },
+        { id: 'bw-glute-bridge-1', exerciseId: 'bw-glute-bridge', name: 'Glute Bridges', targetMuscle: 'Glutes & Hamstrings', sets: 3, reps: '15 reps', restSeconds: 45, estimatedMinutes: 6, instructions: 'Lie on back, drive through heels to elevate hips, squeeze glutes at the peak.', equipmentNeeded: 'Floor mat', completed: true },
+        { id: 'bw-plank-1', exerciseId: 'bw-plank', name: 'Plank Hold', targetMuscle: 'Core & Abdominals', sets: 3, reps: '35-45 secs', restSeconds: 60, estimatedMinutes: 6, instructions: 'Forearms on floor, maintain straight line from head to heels without sagging hips.', equipmentNeeded: 'Floor mat', completed: true },
+        { id: 'bw-jumping-jacks-1', exerciseId: 'bw-jumping-jacks', name: 'Jumping Jacks', targetMuscle: 'Full Body Cardio', sets: 3, reps: '45 secs', restSeconds: 60, estimatedMinutes: 6, instructions: 'Light on feet, steady breathing pace.', equipmentNeeded: 'None', completed: true },
       ],
     },
     {
@@ -381,10 +415,10 @@ function seedDemoData() {
       isRestDay: false,
       estimatedTotalMinutes: 40,
       exercises: [
-        { id: 'ex-6', name: 'Doorframe / Towel Isometric Rows', targetMuscle: 'Upper Back & Lats', sets: 3, reps: '12 reps', restSeconds: 60, estimatedMinutes: 8, instructions: 'Lean back holding a sturdy doorframe or bedsheet knot, pull chest towards frame.', equipmentNeeded: 'Doorframe / Towel' },
-        { id: 'ex-7', name: 'Walking Lunges', targetMuscle: 'Quads, Hamstrings & Balance', sets: 3, reps: '10 each leg', restSeconds: 60, estimatedMinutes: 8, instructions: 'Take controlled steps forward, dropping back knee gently towards floor.', equipmentNeeded: 'None' },
-        { id: 'ex-8', name: 'Pike Push-ups', targetMuscle: 'Shoulders & Triceps', sets: 3, reps: '8-10 reps', restSeconds: 60, estimatedMinutes: 7, instructions: 'Hips elevated in an inverted V-shape, lower forehead gently toward ground.', equipmentNeeded: 'None' },
-        { id: 'ex-9', name: 'Dead Bug Holds', targetMuscle: 'Deep Core Stability', sets: 3, reps: '10 each side', restSeconds: 45, estimatedMinutes: 6, instructions: 'Lower back glued to floor, extend opposite arm and leg slowly.', equipmentNeeded: 'Floor mat' },
+        { id: 'db-bent-row-1', exerciseId: 'db-bent-row', name: 'Dumbbell Bent-Over Row', targetMuscle: 'Upper Back & Lats', sets: 3, reps: '12 reps', restSeconds: 60, estimatedMinutes: 8, instructions: 'Hinge forward at hips at a 45-degree angle with a flat back, pulling elbows past torso.', equipmentNeeded: 'Dumbbells / Resistance Band' },
+        { id: 'bw-lunges-1', exerciseId: 'bw-lunges', name: 'Walking Lunges', targetMuscle: 'Quads, Hamstrings & Balance', sets: 3, reps: '10 each leg', restSeconds: 60, estimatedMinutes: 8, instructions: 'Take controlled steps forward, dropping back knee gently towards floor.', equipmentNeeded: 'None' },
+        { id: 'bw-pike-pushup-1', exerciseId: 'bw-pike-pushup', name: 'Pike Push-ups', targetMuscle: 'Shoulders & Triceps', sets: 3, reps: '8-10 reps', restSeconds: 60, estimatedMinutes: 7, instructions: 'Hips elevated in an inverted V-shape, lower forehead gently toward ground.', equipmentNeeded: 'None' },
+        { id: 'bw-crunches-1', exerciseId: 'bw-crunches', name: 'Abdominal Crunches', targetMuscle: 'Rectus Abdominis & Deep Core', sets: 3, reps: '15 reps', restSeconds: 45, estimatedMinutes: 6, instructions: 'Engage abs, curl shoulders off floor with lower back flat.', equipmentNeeded: 'Floor mat' },
       ],
     },
     {
@@ -400,10 +434,10 @@ function seedDemoData() {
       isRestDay: false,
       estimatedTotalMinutes: 45,
       exercises: [
-        { id: 'ex-10', name: 'Tempo Bodyweight Squats (3s down)', targetMuscle: 'Legs & Core', sets: 3, reps: '12 reps', restSeconds: 60, estimatedMinutes: 8, instructions: 'Take 3 seconds lowering down to maximize muscle recruitment without weights.', equipmentNeeded: 'None' },
-        { id: 'ex-11', name: 'Diamond / Close Grip Push-ups', targetMuscle: 'Triceps & Inner Chest', sets: 3, reps: '8-10 reps', restSeconds: 60, estimatedMinutes: 7, instructions: 'Hands closer together beneath sternum.', equipmentNeeded: 'Floor' },
-        { id: 'ex-12', name: 'Superman Hold & Y-Raises', targetMuscle: 'Lower Back & Rear Delts', sets: 3, reps: '12 reps', restSeconds: 45, estimatedMinutes: 6, instructions: 'Lie on stomach, elevate chest and arms, squeeze shoulder blades.', equipmentNeeded: 'Floor mat' },
-        { id: 'ex-13', name: 'Mountain Climbers', targetMuscle: 'Cardio & Core', sets: 3, reps: '30 secs', restSeconds: 45, estimatedMinutes: 6, instructions: 'Drive knees rhythmically into chest from plank position.', equipmentNeeded: 'Floor' },
+        { id: 'bw-squat-2', exerciseId: 'bw-squat', name: 'Bodyweight Squats (Tempo)', targetMuscle: 'Quadriceps, Glutes', sets: 3, reps: '12 reps', restSeconds: 60, estimatedMinutes: 8, instructions: 'Take 3 seconds lowering down to maximize muscle recruitment without weights.', equipmentNeeded: 'None' },
+        { id: 'bw-diamond-pushup-1', exerciseId: 'bw-diamond-pushup', name: 'Diamond Push-ups', targetMuscle: 'Triceps & Inner Chest', sets: 3, reps: '8-10 reps', restSeconds: 60, estimatedMinutes: 7, instructions: 'Hands closer together beneath sternum.', equipmentNeeded: 'Floor' },
+        { id: 'bw-superman-1', exerciseId: 'bw-superman', name: 'Superman Back Extensions', targetMuscle: 'Lower Back & Rear Delts', sets: 3, reps: '12 reps', restSeconds: 45, estimatedMinutes: 6, instructions: 'Lie on stomach, elevate chest and arms, squeeze shoulder blades.', equipmentNeeded: 'Floor mat' },
+        { id: 'bw-mountain-climbers-1', exerciseId: 'bw-mountain-climbers', name: 'Mountain Climbers', targetMuscle: 'Cardio & Core', sets: 3, reps: '30 secs', restSeconds: 45, estimatedMinutes: 6, instructions: 'Drive knees rhythmically into chest from plank position.', equipmentNeeded: 'Floor' },
       ],
     },
     {
@@ -412,8 +446,8 @@ function seedDemoData() {
       isRestDay: false,
       estimatedTotalMinutes: 35,
       exercises: [
-        { id: 'ex-14', name: 'Bicycle Crunches', targetMuscle: 'Obliques & Abs', sets: 3, reps: '15 each side', restSeconds: 45, estimatedMinutes: 6, instructions: 'Touch opposite elbow to knee with controlled rotation.', equipmentNeeded: 'Mat' },
-        { id: 'ex-15', name: 'High Knees in Place', targetMuscle: 'Cardiovascular Conditioning', sets: 4, reps: '30 secs', restSeconds: 45, estimatedMinutes: 8, instructions: 'Drive knees up towards waist height.', equipmentNeeded: 'None' },
+        { id: 'bw-bicycle-crunches-1', exerciseId: 'bw-bicycle-crunches', name: 'Bicycle Crunches', targetMuscle: 'Obliques & Abs', sets: 3, reps: '15 each side', restSeconds: 45, estimatedMinutes: 6, instructions: 'Touch opposite elbow to knee with controlled rotation.', equipmentNeeded: 'Mat' },
+        { id: 'bw-burpees-1', exerciseId: 'bw-burpees', name: 'Full-Body Burpees', targetMuscle: 'Full-Body Conditioning', sets: 3, reps: '10 reps', restSeconds: 60, estimatedMinutes: 8, instructions: 'Drop down into plank, perform push-up, jump feet in and leap upright.', equipmentNeeded: 'None' },
       ],
     },
     {

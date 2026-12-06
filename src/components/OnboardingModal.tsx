@@ -50,7 +50,7 @@ export const OnboardingModal: React.FC = () => {
   >(user?.profile?.goal || 'improve_general_fitness');
 
   const [foodPreference, setFoodPreference] = useState<
-    'vegetarian' | 'non_vegetarian' | 'vegan' | 'eggetarian'
+    'vegetarian' | 'non_vegetarian' | 'vegan' | 'eggetarian' | 'mixed'
   >(user?.profile?.foodPreference || 'vegetarian');
   const [allergies, setAllergies] = useState<string[]>(user?.profile?.allergies || []);
   const [customAllergy, setCustomAllergy] = useState<string>('');
@@ -63,11 +63,36 @@ export const OnboardingModal: React.FC = () => {
   );
 
   React.useEffect(() => {
-    if (initialBudget && (!user || !user.profile)) {
+    if (!isOnboardingOpen) return;
+    setStep(1);
+    setShowHowCalculated(false);
+    if (user?.profile) {
+      setUserName(user.name && !user.isDemo ? user.name : '');
+      setUserEmail(user.email && !user.isDemo ? user.email : '');
+      setAge(user.profile.age || 20);
+      setHeightCm(user.profile.heightCm || 170);
+      setWeightKg(user.profile.weightKg || 65);
+      setGender(user.profile.gender || 'male');
+      setActivityLevel(user.profile.activityLevel || 'moderately_active');
+      setGoal(user.profile.goal || 'improve_general_fitness');
+      setFoodPreference(user.profile.foodPreference || 'vegetarian');
+      setAllergies(user.profile.allergies || []);
+      setBudgetFrequency(user.profile.budgetFrequency || 'daily');
+      setBudgetAmount(user.profile.budgetAmount || 150);
+      setWakeTime(user.profile.wakeTime || '07:00');
+      setSleepTime(user.profile.sleepTime || '22:30');
+      setWorkStartTime(user.profile.workStartTime || '09:00');
+      setWorkEndTime(user.profile.workEndTime || '17:00');
+      setWorkoutDurationMinutes(user.profile.workoutDurationMinutes || 45);
+      setPreferredWorkoutTime(user.profile.preferredWorkoutTime || 'evening');
+      setEquipment(user.profile.equipment || 'home_no_equipment');
+      setExperience(user.profile.experience || 'beginner');
+      setWorkoutDaysPerWeek(user.profile.workoutDaysPerWeek || 4);
+    } else if (initialBudget) {
       setBudgetAmount(initialBudget.amount);
       setBudgetFrequency(initialBudget.frequency);
     }
-  }, [initialBudget, isOnboardingOpen]);
+  }, [isOnboardingOpen]);
 
   const [wakeTime, setWakeTime] = useState<string>(user?.profile?.wakeTime || '07:00');
   const [sleepTime, setSleepTime] = useState<string>(user?.profile?.sleepTime || '22:30');
@@ -142,6 +167,7 @@ export const OnboardingModal: React.FC = () => {
         equipment,
         experience,
         workoutDaysPerWeek,
+        healthInfo: user?.profile?.healthInfo,
       };
 
       await regenerateAllPlans(profile, userName.trim() || undefined, userEmail.trim() || undefined);

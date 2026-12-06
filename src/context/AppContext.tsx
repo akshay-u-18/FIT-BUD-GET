@@ -51,11 +51,37 @@ interface AppContextType {
   initialBudget: { amount: number; frequency: 'daily' | 'weekly' | 'monthly' };
   setInitialBudget: (budget: { amount: number; frequency: 'daily' | 'weekly' | 'monthly' }) => void;
   startNewPlanWithBudget: (amount: number, frequency: 'daily' | 'weekly' | 'monthly') => void;
+  // Workout-Diet Integration
+  setTodayWorkoutActivity: (
+    status: 'workout_day' | 'rest_day' | 'light_activity' | 'unsure' | 'missed_workout' | boolean,
+    workoutType?: string,
+    workoutDuration?: number,
+    shouldRegenerateDiet?: boolean
+  ) => Promise<void>;
+  regenerateDietOnly: (
+    status: 'workout_day' | 'rest_day' | 'light_activity' | 'unsure' | 'missed_workout' | boolean,
+    workoutType?: string,
+    workoutDuration?: number
+  ) => Promise<void>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 const TOKEN_KEY = 'fitbudget_token';
+
+async function safeParseJson<T = any>(res: Response): Promise<T | null> {
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  const rawText = await res.text();
+  if (!rawText || !rawText.trim()) return null;
+  if (
+    contentType.includes('text/html') ||
+    rawText.trim().startsWith('<') ||
+    rawText.toLowerCase().includes('<!doctype')
+  ) {
+    throw new Error('Server returned an unexpected HTML response.');
+  }
+  return JSON.parse(rawText) as T;
+}
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
@@ -97,8 +123,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         headers: { 'x-user-id': id },
       });
       if (res.ok) {
-        const data = await res.json();
-        setUser(data.user);
+        const data = await safeParseJson<{ user: User }>(res);
+        if (data?.user) {
+          setUser(data.user);
+        } else {
+          await loadDemoUser();
+        }
       } else {
         localStorage.removeItem(TOKEN_KEY);
         setToken(null);
@@ -112,7 +142,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const didInitRef = React.useRef(false);
   useEffect(() => {
+    if (didInitRef.current) return;
+    didInitRef.current = true;
     loadUserData();
   }, []);
 
@@ -134,32 +167,44 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [user?.notificationSettings]);
 
   const loginWithEmail = async (email: string) => {
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      localStorage.setItem(TOKEN_KEY, data.token);
-      setToken(data.token);
-      setUser(data.user);
-      setIsOnboardingOpen(!data.user.profile);
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      if (res.ok) {
+        const data = await safeParseJson<{ token: string; user: User }>(res);
+        if (data?.token && data?.user) {
+          localStorage.setItem(TOKEN_KEY, data.token);
+          setToken(data.token);
+          setUser(data.user);
+          setIsOnboardingOpen(!data.user.profile);
+        }
+      }
+    } catch (err) {
+      console.error('Login failed:', err);
     }
   };
 
   const registerUser = async (name: string, email: string) => {
-    const res = await fetch('/api/auth/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      localStorage.setItem(TOKEN_KEY, data.token);
-      setToken(data.token);
-      setUser(data.user);
-      setIsOnboardingOpen(true);
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email }),
+      });
+      if (res.ok) {
+        const data = await safeParseJson<{ token: string; user: User }>(res);
+        if (data?.token && data?.user) {
+          localStorage.setItem(TOKEN_KEY, data.token);
+          setToken(data.token);
+          setUser(data.user);
+          setIsOnboardingOpen(true);
+        }
+      }
+    } catch (err) {
+      console.error('Registration failed:', err);
     }
   };
 
@@ -167,10 +212,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     try {
       const res = await fetch('/api/auth/demo', { method: 'POST' });
       if (res.ok) {
-        const data = await res.json();
-        localStorage.setItem(TOKEN_KEY, data.token);
-        setToken(data.token);
-        setUser(data.user);
+        const data = await safeParseJson<{ token: string; user: User }>(res);
+        if (data?.token && data?.user) {
+          localStorage.setItem(TOKEN_KEY, data.token);
+          setToken(data.token);
+          setUser(data.user);
+        }
       }
     } catch (e) {
       console.error('Failed to load demo user:', e);
@@ -195,8 +242,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         body: JSON.stringify({ name, email }),
       });
       if (res.ok) {
-        const data = await res.json();
-        setUser(data.user);
+        const data = await safeParseJson<{ user: User }>(res);
+        if (data?.user) {
+          setUser(data.user);
+        }
       }
     } catch (err) {
       console.error('Failed to update account info:', err);
@@ -218,9 +267,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       },
       body: JSON.stringify({ profile }),
     });
-    if (res.ok) {
-      setUser((prev) => (prev ? { ...prev, profile } : prev));
+    if (!res.ok) {
+      throw new Error('Failed to save profile');
     }
+    setUser((prev) => (prev ? { ...prev, profile } : prev));
   };
 
   const updatePlan = async (planUpdate: Partial<UserPlan>, targetUserId?: string) => {
@@ -239,9 +289,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       },
       body: JSON.stringify(mergedPlan),
     });
-    if (res.ok) {
-      setUser((prev) => (prev ? { ...prev, plan: mergedPlan } : prev));
+    if (!res.ok) {
+      throw new Error('Failed to save plan');
     }
+    setUser((prev) => (prev ? { ...prev, plan: mergedPlan } : prev));
   };
 
   const regenerateAllPlans = async (profile: UserProfile, userName?: string, userEmail?: string) => {
@@ -259,12 +310,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           body: JSON.stringify({ name: chosenName, email: chosenEmail }),
         });
         if (regRes.ok) {
-          const regData = await regRes.json();
-          localStorage.setItem(TOKEN_KEY, regData.token);
-          setToken(regData.token);
-          activeUser = regData.user;
-          activeId = regData.token;
-          setUser(regData.user);
+          const regData = await safeParseJson<{ token: string; user: User }>(regRes);
+          if (regData?.token && regData?.user) {
+            localStorage.setItem(TOKEN_KEY, regData.token);
+            setToken(regData.token);
+            activeUser = regData.user;
+            activeId = regData.token;
+            setUser(regData.user);
+          }
         } else {
           // If exists, login with email
           const logRes = await fetch('/api/auth/login', {
@@ -273,12 +326,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             body: JSON.stringify({ email: chosenEmail }),
           });
           if (logRes.ok) {
-            const logData = await logRes.json();
-            localStorage.setItem(TOKEN_KEY, logData.token);
-            setToken(logData.token);
-            activeUser = logData.user;
-            activeId = logData.token;
-            setUser(logData.user);
+            const logData = await safeParseJson<{ token: string; user: User }>(logRes);
+            if (logData?.token && logData?.user) {
+              localStorage.setItem(TOKEN_KEY, logData.token);
+              setToken(logData.token);
+              activeUser = logData.user;
+              activeId = logData.token;
+              setUser(logData.user);
+            }
           }
         }
       } catch (err) {
@@ -300,6 +355,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       goal: profile.goal,
       budgetFrequency: profile.budgetFrequency,
       budgetAmount: profile.budgetAmount,
+      healthInfo: profile.healthInfo,
     });
 
     const enrichedProfile: UserProfile = {
@@ -314,6 +370,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         targetCarbsGrams: calc.targetCarbsGrams,
         targetFatGrams: calc.targetFatGrams,
         targetDailyBudget: calc.dailyBudget,
+        medicalSafetyNotice: calc.medicalSafetyNotice,
       },
     };
 
@@ -322,6 +379,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       targetProtein: calc.targetProteinGrams,
       foodPreference: profile.foodPreference,
       allergies: profile.allergies,
+      healthInfo: profile.healthInfo,
       dailyBudget: calc.dailyBudget,
       customPrices: activeUser?.customPrices,
     });
@@ -368,6 +426,159 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const regenerateDietOnly = async (
+    status: 'workout_day' | 'rest_day' | 'light_activity' | 'unsure' | 'missed_workout' | boolean,
+    workoutType?: string,
+    workoutDuration?: number
+  ) => {
+    if (!user || !user.profile) return;
+    const profile = user.profile;
+
+    const normalizedStatus: 'workout_day' | 'rest_day' | 'light_activity' | 'unsure' | 'missed_workout' =
+      typeof status === 'string'
+        ? status
+        : status
+        ? 'workout_day'
+        : 'rest_day';
+
+    const isWorkoutDay = normalizedStatus === 'workout_day';
+
+    const calc = calculatePersonalizedPlan({
+      age: profile.age,
+      heightCm: profile.heightCm,
+      weightKg: profile.weightKg,
+      gender: profile.gender,
+      activityLevel: profile.activityLevel,
+      goal: profile.goal,
+      budgetFrequency: profile.budgetFrequency,
+      budgetAmount: profile.budgetAmount,
+      workoutStatus: normalizedStatus,
+      isWorkoutDay,
+      workoutDurationMinutes: workoutDuration ?? profile.workoutDurationMinutes,
+      workoutType,
+      healthInfo: profile.healthInfo,
+    });
+
+    const enrichedProfile: UserProfile = {
+      ...profile,
+      calculatedMetrics: {
+        bmi: calc.bmi,
+        bmiCategory: calc.bmiCategory,
+        bmr: calc.bmr,
+        tdee: calc.tdee,
+        targetCalories: calc.targetCalories,
+        targetProteinGrams: calc.targetProteinGrams,
+        targetCarbsGrams: calc.targetCarbsGrams,
+        targetFatGrams: calc.targetFatGrams,
+        targetDailyBudget: calc.dailyBudget,
+        medicalSafetyNotice: calc.medicalSafetyNotice,
+      },
+    };
+
+    const newMeals = generatePersonalizedDiet({
+      targetCalories: calc.targetCalories,
+      targetProtein: calc.targetProteinGrams,
+      foodPreference: profile.foodPreference,
+      allergies: profile.allergies,
+      healthInfo: profile.healthInfo,
+      dailyBudget: calc.dailyBudget,
+      customPrices: user.customPrices,
+      workoutStatus: normalizedStatus,
+      isWorkoutDay,
+      workoutType,
+      workoutDuration,
+    });
+
+    const updatedPlan: UserPlan = {
+      ...(user.plan || { workoutSplit: [], dailyRoutine: [] }),
+      meals: newMeals,
+      updatedAt: new Date().toISOString(),
+      isCustomized: false,
+    };
+
+    await updateProfile(enrichedProfile);
+    await updatePlan(updatedPlan);
+  };
+
+  const setTodayWorkoutActivity = async (
+    status: 'workout_day' | 'rest_day' | 'light_activity' | 'unsure' | 'missed_workout' | boolean,
+    workoutType?: string,
+    workoutDuration?: number,
+    shouldRegenerateDiet: boolean = false
+  ) => {
+    if (!user) return;
+
+    const normalizedStatus: 'workout_day' | 'rest_day' | 'light_activity' | 'unsure' | 'missed_workout' =
+      typeof status === 'string'
+        ? status
+        : status
+        ? 'workout_day'
+        : 'rest_day';
+
+    const isWorkoutDay = normalizedStatus === 'workout_day';
+
+    await saveTodayLog({
+      workoutStatus: normalizedStatus,
+      isWorkoutDay,
+      workoutType:
+        workoutType ||
+        (isWorkoutDay
+          ? 'Scheduled Workout'
+          : normalizedStatus === 'light_activity'
+          ? 'Light Activity Session'
+          : normalizedStatus === 'unsure'
+          ? 'Unsure / Flexible Day'
+          : normalizedStatus === 'missed_workout'
+          ? 'Missed Workout'
+          : 'Rest & Recovery'),
+      workoutDuration:
+        workoutDuration ??
+        (isWorkoutDay
+          ? user.profile?.workoutDurationMinutes || 45
+          : normalizedStatus === 'light_activity'
+          ? 20
+          : 0),
+    });
+
+    if (shouldRegenerateDiet) {
+      await regenerateDietOnly(normalizedStatus, workoutType, workoutDuration);
+    } else if (user.profile) {
+      const calc = calculatePersonalizedPlan({
+        age: user.profile.age,
+        heightCm: user.profile.heightCm,
+        weightKg: user.profile.weightKg,
+        gender: user.profile.gender,
+        activityLevel: user.profile.activityLevel,
+        goal: user.profile.goal,
+        budgetFrequency: user.profile.budgetFrequency,
+        budgetAmount: user.profile.budgetAmount,
+        workoutStatus: normalizedStatus,
+        isWorkoutDay,
+        workoutDurationMinutes: workoutDuration ?? user.profile.workoutDurationMinutes,
+        workoutType,
+        healthInfo: user.profile.healthInfo,
+      });
+
+      const enrichedProfile: UserProfile = {
+        ...user.profile,
+        calculatedMetrics: {
+          ...user.profile.calculatedMetrics!,
+          bmi: calc.bmi,
+          bmiCategory: calc.bmiCategory,
+          bmr: calc.bmr,
+          tdee: calc.tdee,
+          targetCalories: calc.targetCalories,
+          targetProteinGrams: calc.targetProteinGrams,
+          targetCarbsGrams: calc.targetCarbsGrams,
+          targetFatGrams: calc.targetFatGrams,
+          targetDailyBudget: calc.dailyBudget,
+          medicalSafetyNotice: calc.medicalSafetyNotice,
+        },
+      };
+      await updateProfile(enrichedProfile);
+    }
+  };
+
   // Helper for today's date 'YYYY-MM-DD'
   const todayStr = new Date().toISOString().split('T')[0];
 
@@ -403,8 +614,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
 
     if (res.ok) {
-      const data = await res.json();
-      setUser((prev) => (prev ? { ...prev, logs: data.logs } : prev));
+      const data = await safeParseJson<{ logs: DailyLog[] }>(res);
+      if (data?.logs) {
+        setUser((prev) => (prev ? { ...prev, logs: data.logs } : prev));
+      }
     }
   };
 
@@ -414,8 +627,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       headers: { 'x-user-id': user.id },
     });
     if (res.ok) {
-      const data = await res.json();
-      setUser((prev) => (prev ? { ...prev, logs: data.logs } : prev));
+      const data = await safeParseJson<{ logs: DailyLog[] }>(res);
+      if (data?.logs) {
+        setUser((prev) => (prev ? { ...prev, logs: data.logs } : prev));
+      }
     }
   };
 
@@ -430,8 +645,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       body: JSON.stringify({ foodId, price }),
     });
     if (res.ok) {
-      const data = await res.json();
-      const updatedCustomPrices = data.customPrices;
+      const data = await safeParseJson<{ customPrices: Record<string, number> }>(res);
+      const updatedCustomPrices = data?.customPrices || user.customPrices || {};
 
       // Synchronize with existing meal plan if the food is present
       if (user.plan?.meals) {
@@ -555,6 +770,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         startNewPlanWithBudget,
         updateAccount,
         startNewProfileCreation,
+        setTodayWorkoutActivity,
+        regenerateDietOnly,
       }}
     >
       {children}

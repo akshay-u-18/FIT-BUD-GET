@@ -49,7 +49,7 @@ const MainLayout: React.FC = () => {
       <Navbar />
 
       {/* Main Content Area */}
-      <main className={`relative z-10 w-full flex-1 ${activeTab === 'home' || !user?.profile ? '' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6'}`}>
+      <main className={`relative z-10 w-full flex-1 ${activeTab === 'home' || !user?.profile ? '' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-6'}`}>
         {(!user || !user.profile || activeTab === 'home') && <HomePage />}
         {user?.profile && activeTab === 'diet' && <DietView />}
         {user?.profile && activeTab === 'workout' && <WorkoutView />}

@@ -1,999 +1,503 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import {
-  Play,
-  Pause,
-  RotateCcw,
-  Maximize2,
-  Minimize2,
-  Sparkles,
-  ShieldCheck,
   Zap,
   Info,
+  Activity,
+  AlertTriangle,
+  Wind,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Dumbbell,
+  ArrowRightLeft,
+  X,
+  Film,
+  Play,
+  ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
+import { DETAILED_EXERCISE_LIBRARY, DetailedExercise } from '../data/exerciseLibrary';
+import { Anatomy3DCanvas, getExerciseVideoData } from './Anatomy3DCanvas';
+import { useApp } from '../context/AppContext';
 
-interface ExerciseInstructionVideoProps {
+export interface ExerciseInstructionVideoProps {
+  exerciseId?: string;
   exerciseName: string;
   targetMuscle?: string;
   instructions?: string;
 }
 
-interface BiomechanicsProfile {
-  category: 'pushup' | 'incline_pushup' | 'plank' | 'squat' | 'lunge' | 'glute_bridge' | 'pike_pushup' | 'superman' | 'climbers' | 'bench_press' | 'bent_row' | 'overhead_press' | 'rdl' | 'bicep_curl' | 'lat_pulldown' | 'leg_press' | 'generic';
-  duration: number; // in seconds (e.g. 10 - 14s)
-  primaryMuscle: string;
-  activeJoints: string;
-  tempo: string; // e.g. "3-1-1"
-  cues: [string, string, string];
-  angleTarget: string;
-}
+/**
+ * Robust exercise lookup using stable exercise IDs first,
+ * exact names second, and taxonomy keywords third.
+ * Returns null if no match exists (never silently falls back to a different exercise).
+ */
+const ID_ALIASES: Record<string, string> = {
+  'ex-1': 'bw-squat',
+  'ex-2': 'bw-pushup',
+  'ex-3': 'bw-glute-bridge',
+  'ex-4': 'bw-plank',
+  'ex-5': 'bw-jumping-jacks',
+  'ex-6': 'db-bent-row',
+  'ex-7': 'bw-lunges',
+  'ex-8': 'bw-pike-pushup',
+  'ex-9': 'bw-crunches',
+  'ex-10': 'bw-squat',
+  'ex-11': 'bw-diamond-pushup',
+  'ex-12': 'bw-superman',
+  'ex-13': 'bw-mountain-climbers',
+  'ex-14': 'bw-bicycle-crunches',
+  'ex-15': 'bw-burpees',
+};
 
-// Map any exercise name to its specific biomechanics profile
-function getExerciseProfile(name: string, targetMuscle: string = ''): BiomechanicsProfile {
-  const n = name.toLowerCase();
-  const m = targetMuscle.toLowerCase();
+export function findDetailedExercise(
+  exerciseId?: string,
+  name: string = '',
+  _targetMuscle: string = ''
+): DetailedExercise | null {
+  // 1. Direct match by stable exercise ID or alias
+  if (exerciseId) {
+    const cleanId = exerciseId.toLowerCase().trim();
 
-  if (n.includes('incline') || n.includes('knee push')) {
-    return {
-      category: 'incline_pushup',
-      duration: 12,
-      primaryMuscle: 'Pectoralis Major & Core',
-      activeJoints: 'Elbows, Shoulders',
-      tempo: '2s Lower • 1s Press',
-      cues: ['Hands shoulder-width apart', 'Elbows at 45° angle', 'Maintain straight spine'],
-      angleTarget: '45° Elbow Flare',
-    };
-  }
-  if (n.includes('pike')) {
-    return {
-      category: 'pike_pushup',
-      duration: 12,
-      primaryMuscle: 'Anterior Deltoids & Triceps',
-      activeJoints: 'Shoulders, Elbows',
-      tempo: '2s Lower • 1s Press',
-      cues: ['Hips high in inverted V', 'Lower crown of head ahead of hands', 'Press floor away actively'],
-      angleTarget: '90° Inverted Apex',
-    };
-  }
-  if (n.includes('push-up') || n.includes('pushup')) {
-    return {
-      category: 'pushup',
-      duration: 12,
-      primaryMuscle: 'Pectoralis Major, Triceps & Anterior Deltoid',
-      activeJoints: 'Elbows, Shoulders',
-      tempo: '2s Lower • 1s Pause • 1s Press',
-      cues: ['Rigid plank line from heels to head', 'Elbows tucked 45° from torso', 'Chest hovers 1 inch from floor'],
-      angleTarget: '90° Elbow Depth',
-    };
-  }
-  if (n.includes('plank')) {
-    return {
-      category: 'plank',
-      duration: 15,
-      primaryMuscle: 'Rectus Abdominis & Transverse Core',
-      activeJoints: 'Isometric Core & Pelvis',
-      tempo: 'Continuous Isometric Tension',
-      cues: ['Forearms parallel under shoulders', 'Tuck pelvis & squeeze glutes', 'Do not let lower back sag'],
-      angleTarget: '180° Neutral Line',
-    };
-  }
-  if (n.includes('goblet') || (n.includes('squat') && n.includes('db'))) {
-    return {
-      category: 'squat',
-      duration: 14,
-      primaryMuscle: 'Quadriceps, Glutes & Core',
-      activeJoints: 'Hips, Knees, Ankles',
-      tempo: '3s Lower • 1s Pause • 1s Drive',
-      cues: ['Hold dumbbell firmly against sternum', 'Hips back, knees track over 2nd toe', 'Thighs reach parallel depth'],
-      angleTarget: '90° Parallel Knee Flexion',
-    };
-  }
-  if (n.includes('squat')) {
-    return {
-      category: 'squat',
-      duration: 12,
-      primaryMuscle: 'Quadriceps & Gluteus Maximus',
-      activeJoints: 'Hips, Knees, Ankles',
-      tempo: '2s Lower • 1s Drive Up',
-      cues: ['Feet shoulder-width apart', 'Sit hips down & back', 'Chest tall, drive through midfoot'],
-      angleTarget: '90° Parallel Depth',
-    };
-  }
-  if (n.includes('lunge')) {
-    return {
-      category: 'lunge',
-      duration: 14,
-      primaryMuscle: 'Quadriceps, Glutes & Hamstrings',
-      activeJoints: 'Bilateral Knees & Hips',
-      tempo: '2s Step Back • 1s Drive Up',
-      cues: ['Front knee directly over midfoot', 'Rear knee lowers toward floor', 'Torso stays strictly vertical'],
-      angleTarget: '90° / 90° Knee Angles',
-    };
-  }
-  if (n.includes('glute bridge') || n.includes('bridge')) {
-    return {
-      category: 'glute_bridge',
-      duration: 12,
-      primaryMuscle: 'Gluteus Maximus & Hamstrings',
-      activeJoints: 'Hips, Knees',
-      tempo: '1s Drive • 2s Squeeze • 2s Lower',
-      cues: ['Drive through heels', 'Full hip extension at top', 'Avoid hyperextending lumbar spine'],
-      angleTarget: '180° Shoulder-to-Knee Line',
-    };
-  }
-  if (n.includes('superman') || n.includes('extension')) {
-    return {
-      category: 'superman',
-      duration: 12,
-      primaryMuscle: 'Erector Spinae & Posterior Chain',
-      activeJoints: 'Spinal Extension',
-      tempo: '1s Lift • 2s Hold • 1s Lower',
-      cues: ['Lie prone, arms outstretched', 'Lift chest & thighs synchronously', 'Gaze down to protect neck'],
-      angleTarget: 'Peak Contraction Hold',
-    };
-  }
-  if (n.includes('climber') || n.includes('mountain')) {
-    return {
-      category: 'climbers',
-      duration: 10,
-      primaryMuscle: 'Transverse Abdominis & Hip Flexors',
-      activeJoints: 'Hips, Core',
-      tempo: 'Rhythmic Controlled Alternation',
-      cues: ['Hands planted firmly beneath shoulders', 'Drive knees towards chest', 'Keep hips level, do not bounce'],
-      angleTarget: 'Steady Core Stability',
-    };
-  }
-  if (n.includes('bench') || n.includes('floor press')) {
-    return {
-      category: 'bench_press',
-      duration: 14,
-      primaryMuscle: 'Pectoralis Major & Triceps',
-      activeJoints: 'Shoulders, Elbows',
-      tempo: '2s Lower • 1s Drive to Lockout',
-      cues: ['Retract shoulder blades into floor', 'Lower weights with 45° elbow tuck', 'Press vertically over chest line'],
-      angleTarget: '90° Bottom Arm Angle',
-    };
-  }
-  if (n.includes('row')) {
-    return {
-      category: 'bent_row',
-      duration: 12,
-      primaryMuscle: 'Latissimus Dorsi & Rhomboids',
-      activeJoints: 'Shoulders, Elbows, Scapulae',
-      tempo: '1s Pull • 1s Squeeze • 2s Lower',
-      cues: ['Hinge 45° at hips with flat back', 'Pull elbows back grazing ribs', 'Squeeze shoulder blades together'],
-      angleTarget: '45° Torso Incline',
-    };
-  }
-  if (n.includes('overhead') || n.includes('shoulder press')) {
-    return {
-      category: 'overhead_press',
-      duration: 12,
-      primaryMuscle: 'Anterior & Lateral Deltoids',
-      activeJoints: 'Shoulders, Elbows',
-      tempo: '1s Press • 2s Controlled Lower',
-      cues: ['Brace core to prevent back arch', 'Press dumbbells straight overhead', 'Lower to chin height under control'],
-      angleTarget: '180° Overhead Vertical Lock',
-    };
-  }
-  if (n.includes('rdl') || n.includes('deadlift')) {
-    return {
-      category: 'rdl',
-      duration: 14,
-      primaryMuscle: 'Hamstrings & Gluteus Maximus',
-      activeJoints: 'Hips (Hinge)',
-      tempo: '3s Hinge Back • 1s Snap Forward',
-      cues: ['Slight soft bend in knees', 'Push hips back horizontally', 'Weights stay glued close to shins'],
-      angleTarget: 'Pure Hip Hinge Mechanism',
-    };
-  }
-  if (n.includes('curl') || n.includes('bicep')) {
-    return {
-      category: 'bicep_curl',
-      duration: 12,
-      primaryMuscle: 'Biceps Brachii & Brachialis',
-      activeJoints: 'Elbow Flexion',
-      tempo: '1s Curl • 1s Peak Squeeze • 2s Eccentric',
-      cues: ['Elbows pinned to side ribcage', 'Zero body swing or momentum', 'Full extension at the bottom'],
-      angleTarget: '135° Peak Elbow Flexion',
-    };
-  }
-  if (n.includes('pulldown') || n.includes('pull')) {
-    return {
-      category: 'lat_pulldown',
-      duration: 12,
-      primaryMuscle: 'Latissimus Dorsi & Biceps',
-      activeJoints: 'Shoulder Adduction, Elbows',
-      tempo: '1s Pull • 1s Squeeze • 2s Return',
-      cues: ['Drive elbows down and back', 'Pull bar smoothly to upper clavicle', 'Control the upward stretch'],
-      angleTarget: 'Full Latissimus Engagement',
-    };
-  }
-  if (n.includes('leg press')) {
-    return {
-      category: 'leg_press',
-      duration: 12,
-      primaryMuscle: 'Quadriceps & Glutes',
-      activeJoints: 'Knees, Hips',
-      tempo: '2s Lower • 1s Drive Out',
-      cues: ['Feet shoulder-width on sled', 'Lower until knees reach 90°', 'Do not lock out knees at top'],
-      angleTarget: '90° Safe Knee Angle',
-    };
+    // Check alias dictionary
+    const aliasedId = ID_ALIASES[cleanId];
+    if (aliasedId) {
+      const aliasMatch = DETAILED_EXERCISE_LIBRARY.find((e) => e.id.toLowerCase() === aliasedId);
+      if (aliasMatch) return aliasMatch;
+    }
+
+    // Exact ID match
+    const idMatch = DETAILED_EXERCISE_LIBRARY.find((e) => e.id.toLowerCase() === cleanId);
+    if (idMatch) return idMatch;
+
+    // Substring / prefix match (e.g. 'bw-squat-1' or 'bw-squat-abc')
+    const partialIdMatch = DETAILED_EXERCISE_LIBRARY.find(
+      (e) => cleanId.startsWith(e.id.toLowerCase()) || cleanId.includes(e.id.toLowerCase())
+    );
+    if (partialIdMatch) return partialIdMatch;
   }
 
-  // Fallback profile based on target muscle
-  return {
-    category: 'generic',
-    duration: 12,
-    primaryMuscle: targetMuscle || 'Primary Working Muscle',
-    activeJoints: 'Functional Movement System',
-    tempo: '2s Controlled Movement • 1s Hold',
-    cues: ['Maintain steady core engagement', 'Controlled smooth tempo throughout', 'Breathe out on peak exertion'],
-    angleTarget: 'Controlled Biomechanics',
-  };
+  const n = (name || '').toLowerCase().trim();
+
+  // 2. Direct exact or unambiguous match on exercise name
+  if (n) {
+    const exactNameMatch = DETAILED_EXERCISE_LIBRARY.find(
+      (e) => e.name.toLowerCase() === n
+    );
+    if (exactNameMatch) return exactNameMatch;
+
+    const findById = (id: string): DetailedExercise | undefined =>
+      DETAILED_EXERCISE_LIBRARY.find((e) => e.id === id);
+
+    // Specific exercise keyword taxonomy mapping
+    if (n.includes('incline') || n.includes('knee push')) return findById('bw-incline-pushup') || null;
+    if (n.includes('decline')) return findById('bw-decline-pushup') || null;
+    if (n.includes('diamond')) return findById('bw-diamond-pushup') || null;
+    if (n.includes('pike')) return findById('bw-pike-pushup') || null;
+    if (n.includes('pushup') || n.includes('push-up')) return findById('bw-pushup') || null;
+    if (n.includes('hammer')) return findById('db-hammer-curl') || null;
+    if (n.includes('concentration')) return findById('db-concentration-curl') || null;
+    if (n.includes('barbell curl') || (n.includes('bb') && n.includes('curl'))) return findById('bb-bicep-curl') || null;
+    if (n.includes('bicep') || n.includes('curl')) return findById('db-bicep-curl') || null;
+    if (n.includes('fly') || n.includes('flye')) return findById('db-flyes') || null;
+    if (n.includes('bench press') || n.includes('chest press')) return findById('bb-bench-press') || findById('db-bench-press') || null;
+    if (n.includes('tricep') || n.includes('skull') || n.includes('overhead ext')) return findById('db-tricep-extension') || findById('db-tricep-kickback') || null;
+    if (n.includes('dip')) return findById('bw-dips') || null;
+    if (n.includes('lateral raise') || n.includes('side raise')) return findById('db-lateral-raises') || null;
+    if (n.includes('arnold')) return findById('db-arnold-press') || null;
+    if (n.includes('shoulder press') || n.includes('overhead press') || n.includes('military')) return findById('db-overhead-press') || null;
+    if (n.includes('row')) return findById('db-bent-row') || null;
+    if (n.includes('pulldown') || n.includes('pull-down') || n.includes('pull up') || n.includes('chin')) return findById('gym-lat-pulldown') || null;
+    if (n.includes('superman')) return findById('bw-superman') || null;
+    if (n.includes('goblet')) return findById('db-goblet-squat') || null;
+    if (n.includes('bulgarian') || n.includes('split squat')) return findById('bw-bulgarian-split-squat') || null;
+    if (n.includes('bridge') || n.includes('glute bridge') || n.includes('hip thrust')) return findById('bw-glute-bridge') || null;
+    if (n.includes('squat')) return findById('bw-squat') || null;
+    if (n.includes('lunge')) return findById('bw-lunges') || null;
+    if (n.includes('calf')) return findById('bw-calf-raises') || null;
+    if (n.includes('plank')) return findById('bw-plank') || null;
+    if (n.includes('bicycle')) return findById('bw-bicycle-crunches') || null;
+    if (n.includes('crunch') || n.includes('situp') || n.includes('sit-up')) return findById('bw-crunches') || null;
+    if (n.includes('leg raise') || n.includes('flutter')) return findById('bw-leg-raises') || null;
+    if (n.includes('burpee')) return findById('bw-burpees') || null;
+    if (n.includes('jump') && n.includes('jack')) return findById('bw-jumping-jacks') || null;
+    if (n.includes('climber')) return findById('bw-mountain-climbers') || null;
+  }
+
+  // Never fall back to loose muscle categories; return null to show "Animation unavailable"
+  return null;
 }
 
 export const ExerciseInstructionVideo: React.FC<ExerciseInstructionVideoProps> = ({
+  exerciseId,
   exerciseName,
-  targetMuscle = 'Target Area',
+  targetMuscle = '',
   instructions = '',
 }) => {
-  const profile = getExerciseProfile(exerciseName, targetMuscle);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { user } = useApp();
+  const userExpLevel = user?.profile?.experience || 'beginner';
 
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
-  const [currentTime, setCurrentTime] = useState<number>(0);
-  const [isSlowMo, setIsSlowMo] = useState<boolean>(false);
-  const [isExpanded, setIsExpanded] = useState<boolean>(false);
-  const [activeCueIdx, setActiveCueIdx] = useState<number>(0);
+  // Stable ID-based lookup (no guessing)
+  const exercise: DetailedExercise | null = findDetailedExercise(exerciseId, exerciseName, targetMuscle);
 
-  const animFrameRef = useRef<number>(0);
-  const lastTimestampRef = useRef<number>(0);
+  const [activeTab, setActiveTab] = useState<'instructions' | 'level' | 'alternative' | 'safety'>('instructions');
+  const [selectedExperience, setSelectedExperience] = useState<'beginner' | 'intermediate' | 'advanced'>(
+    userExpLevel as 'beginner' | 'intermediate' | 'advanced'
+  );
+  const [isDetailsExpanded, setIsDetailsExpanded] = useState<boolean>(true);
+  const [showVideoModal, setShowVideoModal] = useState<boolean>(false);
 
-  // Playback timer loop
-  useEffect(() => {
-    let lastTime = performance.now();
+  const videoData = getExerciseVideoData(exercise);
 
-    const loop = (timestamp: number) => {
-      const delta = (timestamp - lastTime) / 1000;
-      lastTime = timestamp;
-
-      if (isPlaying) {
-        const speed = isSlowMo ? 0.5 : 1.0;
-        setCurrentTime((prev) => {
-          const next = prev + delta * speed;
-          if (next >= profile.duration) {
-            return 0; // seamless loop
-          }
-          return next;
-        });
-      }
-
-      animFrameRef.current = requestAnimationFrame(loop);
+  const currentLevelGuidance =
+    exercise?.experienceGuidance?.[selectedExperience] ||
+    exercise?.experienceGuidance?.beginner || {
+      sets: 3,
+      reps: '10-12 reps',
+      restSeconds: 60,
+      tip: 'Maintain steady tempo, controlled eccentric return, and full range of motion.',
     };
-
-    animFrameRef.current = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animFrameRef.current);
-  }, [isPlaying, isSlowMo, profile.duration]);
-
-  // Update active form cue based on cycle phase
-  useEffect(() => {
-    const cycleProgress = (currentTime % profile.duration) / profile.duration;
-    if (cycleProgress < 0.33) setActiveCueIdx(0);
-    else if (cycleProgress < 0.66) setActiveCueIdx(1);
-    else setActiveCueIdx(2);
-  }, [currentTime, profile.duration]);
-
-  // Canvas 60fps Biomechanical Character Rendering Engine
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    // Dynamic canvas resolution scaling
-    const width = canvas.width;
-    const height = canvas.height;
-
-    // Clear frame
-    ctx.clearRect(0, 0, width, height);
-
-    // Dark high-tech background with grid
-    ctx.fillStyle = '#060a16';
-    ctx.fillRect(0, 0, width, height);
-
-    // Radial depth glow behind athlete
-    const grad = ctx.createRadialGradient(width / 2, height / 2, 20, width / 2, height / 2, width * 0.45);
-    grad.addColorStop(0, 'rgba(239, 35, 60, 0.12)');
-    grad.addColorStop(1, 'rgba(6, 10, 22, 0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, width, height);
-
-    // Floor perspective grid lines
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-    ctx.lineWidth = 1;
-    const floorY = height * 0.78;
-    ctx.beginPath();
-    ctx.moveTo(0, floorY);
-    ctx.lineTo(width, floorY);
-    ctx.stroke();
-
-    for (let x = 40; x < width; x += 40) {
-      ctx.beginPath();
-      ctx.moveTo(x, floorY);
-      ctx.lineTo(x + (x - width / 2) * 0.4, height);
-      ctx.stroke();
-    }
-
-    // Rep cycle progress (0 to 1)
-    const repDuration = profile.category === 'plank' ? 10 : 3.5;
-    const repPhase = (currentTime % repDuration) / repDuration; // 0 to 1
-    // Smooth cosine wave: 0 (start) -> 1 (peak depth) -> 0 (finish)
-    const t = (1 - Math.cos(repPhase * Math.PI * 2)) / 2;
-
-    // Phase label
-    const isEccentric = repPhase < 0.5;
-    const phaseLabel = profile.category === 'plank'
-      ? 'ISOMETRIC HOLD'
-      : isEccentric
-      ? 'ECCENTRIC (LOWER)'
-      : 'CONCENTRIC (DRIVE)';
-
-    // Styling constants
-    const avatarColor = '#e2e8f0';
-    const jointColor = '#ffffff';
-    const accentRed = '#ef233c';
-    const guideArrowColor = 'rgba(239, 35, 60, 0.85)';
-
-    ctx.save();
-
-    // Helper functions for drawing
-    const drawJoint = (x: number, y: number, r: number = 3.5, active: boolean = false) => {
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = active ? accentRed : jointColor;
-      ctx.fill();
-      if (active) {
-        ctx.strokeStyle = 'rgba(239, 35, 60, 0.4)';
-        ctx.lineWidth = 4;
-        ctx.stroke();
-      }
-    };
-
-    const drawBone = (x1: number, y1: number, x2: number, y2: number, width: number = 4.5, isTarget: boolean = false) => {
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.strokeStyle = isTarget ? accentRed : avatarColor;
-      ctx.lineWidth = width;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-    };
-
-    const drawHead = (x: number, y: number, r: number = 10) => {
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fill();
-      // Eye visor line
-      ctx.beginPath();
-      ctx.arc(x, y, r + 1, -0.2, 0.4);
-      ctx.strokeStyle = accentRed;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    };
-
-    const drawVectorArrow = (fromX: number, fromY: number, toX: number, toY: number, label: string = '') => {
-      ctx.strokeStyle = guideArrowColor;
-      ctx.fillStyle = guideArrowColor;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(fromX, fromY);
-      ctx.lineTo(toX, toY);
-      ctx.stroke();
-
-      // Arrow head
-      const angle = Math.atan2(toY - fromY, toX - fromX);
-      ctx.beginPath();
-      ctx.moveTo(toX, toY);
-      ctx.lineTo(toX - 7 * Math.cos(angle - Math.PI / 6), toY - 7 * Math.sin(angle - Math.PI / 6));
-      ctx.lineTo(toX - 7 * Math.cos(angle + Math.PI / 6), toY - 7 * Math.sin(angle + Math.PI / 6));
-      ctx.closePath();
-      ctx.fill();
-
-      if (label) {
-        ctx.font = 'bold 9px monospace';
-        ctx.fillText(label, toX + 6, toY + 3);
-      }
-    };
-
-    const drawDumbbell = (x: number, y: number, angle: number = 0) => {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
-      ctx.fillStyle = '#94a3b8';
-      ctx.fillRect(-10, -3, 20, 6);
-      ctx.fillStyle = '#ef233c';
-      ctx.fillRect(-12, -8, 4, 16);
-      ctx.fillRect(8, -8, 4, 16);
-      ctx.restore();
-    };
-
-    // Render Specific Exercise Avatar Kinematics
-    const cx = width / 2;
-
-    switch (profile.category) {
-      case 'pushup': {
-        // Floor level
-        const groundY = floorY - 6;
-        // Feet on floor at left
-        const footX = cx - 80;
-        const footY = groundY;
-        // Hands on floor at right
-        const handX = cx + 45;
-        const handY = groundY;
-
-        // Descent depth
-        const drop = t * 24; // chest drops down
-        const headX = handX + 16;
-        const headY = groundY - 45 + drop;
-        const shoulderX = handX;
-        const shoulderY = groundY - 40 + drop;
-        const hipX = cx - 25;
-        const hipY = groundY - 26 + drop * 0.7;
-
-        // Elbow position bends outward
-        const elbowX = handX - 12 - t * 8;
-        const elbowY = (shoulderY + handY) / 2 + 10;
-
-        // Draw body lines
-        drawBone(footX, footY, hipX, hipY, 5); // legs
-        drawBone(hipX, hipY, shoulderX, shoulderY, 6, true); // braced core / chest
-        drawHead(headX, headY, 9);
-        drawBone(shoulderX, shoulderY, elbowX, elbowY, 4, true); // upper arm
-        drawBone(elbowX, elbowY, handX, handY, 4); // forearm
-
-        drawJoint(footX, footY, 3);
-        drawJoint(hipX, hipY, 4);
-        drawJoint(shoulderX, shoulderY, 4.5, true);
-        drawJoint(elbowX, elbowY, 3.5, true);
-        drawJoint(handX, handY, 3);
-
-        // Motion vector
-        if (isEccentric) {
-          drawVectorArrow(shoulderX, shoulderY - 14, shoulderX, shoulderY - 2, 'LOWER');
-        } else {
-          drawVectorArrow(shoulderX, shoulderY + 8, shoulderX, shoulderY - 12, 'PRESS');
-        }
-        break;
-      }
-
-      case 'incline_pushup': {
-        const groundY = floorY - 6;
-        const benchX = cx + 55;
-        const benchY = groundY - 35;
-        // Bench platform
-        ctx.fillStyle = '#334155';
-        ctx.fillRect(benchX - 8, benchY, 26, 35);
-
-        const footX = cx - 75;
-        const footY = groundY;
-        const drop = t * 20;
-
-        const shoulderX = benchX - 10;
-        const shoulderY = benchY - 12 + drop;
-        const hipX = cx - 25;
-        const hipY = groundY - 22 + drop * 0.6;
-        const headX = shoulderX + 14;
-        const headY = shoulderY - 10;
-
-        const elbowX = shoulderX - 10;
-        const elbowY = (shoulderY + benchY) / 2 + 8;
-
-        drawBone(footX, footY, hipX, hipY, 5);
-        drawBone(hipX, hipY, shoulderX, shoulderY, 6, true);
-        drawHead(headX, headY, 9);
-        drawBone(shoulderX, shoulderY, elbowX, elbowY, 4, true);
-        drawBone(elbowX, elbowY, benchX, benchY, 4);
-
-        drawJoint(footX, footY, 3);
-        drawJoint(hipX, hipY, 4);
-        drawJoint(shoulderX, shoulderY, 4, true);
-        drawJoint(elbowX, elbowY, 3.5);
-        drawJoint(benchX, benchY, 3);
-        break;
-      }
-
-      case 'plank': {
-        const groundY = floorY - 6;
-        const footX = cx - 70;
-        const footY = groundY;
-        const elbowX = cx + 45;
-        const elbowY = groundY;
-
-        // Subtle breathing micro-pulse
-        const pulse = Math.sin(currentTime * 3) * 1.5;
-        const hipX = cx - 15;
-        const hipY = groundY - 20 + pulse;
-        const shoulderX = elbowX;
-        const shoulderY = groundY - 26 + pulse;
-        const headX = shoulderX + 16;
-        const headY = shoulderY;
-
-        // Draw perfect horizontal alignment
-        drawBone(footX, footY, hipX, hipY, 5);
-        drawBone(hipX, hipY, shoulderX, shoulderY, 6, true); // target core
-        drawBone(shoulderX, shoulderY, elbowX, elbowY, 5);
-        drawBone(elbowX, elbowY, elbowX + 18, elbowY, 4);
-        drawHead(headX, headY, 9);
-
-        drawJoint(footX, footY, 3);
-        drawJoint(hipX, hipY, 4, true);
-        drawJoint(shoulderX, shoulderY, 4);
-        drawJoint(elbowX, elbowY, 4);
-
-        // Core tension pulse wave
-        ctx.strokeStyle = 'rgba(239, 35, 60, 0.4)';
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath();
-        ctx.moveTo(footX, footY - 4);
-        ctx.lineTo(headX, shoulderY - 4);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        break;
-      }
-
-      case 'squat': {
-        const groundY = floorY - 4;
-        const footX = cx - 18;
-        const footY = groundY;
-        const footX2 = cx + 18;
-
-        // Depth drop
-        const depth = t * 38;
-        const hipX = cx - t * 14;
-        const hipY = groundY - 80 + depth;
-
-        // Knees push forward and outward
-        const kneeX = cx + 8;
-        const kneeY = groundY - 38 + depth * 0.35;
-
-        // Torso inclines slightly forward
-        const shoulderX = cx + 4 - t * 8;
-        const shoulderY = hipY - 48;
-        const headX = shoulderX;
-        const headY = shoulderY - 14;
-
-        // Draw legs
-        drawBone(footX, footY, kneeX - 8, kneeY, 5, true);
-        drawBone(kneeX - 8, kneeY, hipX, hipY, 6, true); // quad
-        drawBone(footX2, footY, kneeX + 8, kneeY, 5, true);
-        drawBone(kneeX + 8, kneeY, hipX, hipY, 6, true);
-
-        // Draw torso & head
-        drawBone(hipX, hipY, shoulderX, shoulderY, 7);
-        drawHead(headX, headY, 10);
-
-        // Arms (goblet or bodyweight counter-balance)
-        if (profile.category === 'squat' && exerciseName.toLowerCase().includes('goblet')) {
-          drawBone(shoulderX, shoulderY, shoulderX + 10, shoulderY + 22, 4);
-          drawDumbbell(shoulderX + 12, shoulderY + 20, Math.PI / 2);
-        } else {
-          drawBone(shoulderX, shoulderY, shoulderX + 24, shoulderY + 8, 4);
-        }
-
-        drawJoint(kneeX - 8, kneeY, 4, true);
-        drawJoint(hipX, hipY, 4.5, true);
-        drawJoint(shoulderX, shoulderY, 4);
-
-        // Parallel indicator at bottom
-        if (t > 0.8) {
-          ctx.strokeStyle = 'rgba(239, 35, 60, 0.7)';
-          ctx.lineWidth = 1;
-          ctx.setLineDash([3, 3]);
-          ctx.beginPath();
-          ctx.moveTo(hipX - 20, hipY);
-          ctx.lineTo(kneeX + 30, kneeY);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-
-        if (isEccentric) {
-          drawVectorArrow(hipX - 18, hipY - 20, hipX - 18, hipY + 5, 'SIT BACK');
-        } else {
-          drawVectorArrow(hipX - 18, hipY + 5, hipX - 18, hipY - 20, 'DRIVE UP');
-        }
-        break;
-      }
-
-      case 'lunge': {
-        const groundY = floorY - 4;
-        const drop = t * 26;
-
-        // Front leg (stationary)
-        const frontFootX = cx + 28;
-        const frontFootY = groundY;
-        const frontKneeX = cx + 28;
-        const frontKneeY = groundY - 32 + drop * 0.2;
-
-        // Rear leg (stepped back)
-        const rearFootX = cx - 55;
-        const rearFootY = groundY;
-        const rearKneeX = cx - 25;
-        const rearKneeY = groundY - 36 + drop;
-
-        const hipX = cx - 5;
-        const hipY = groundY - 74 + drop;
-        const shoulderX = hipX;
-        const shoulderY = hipY - 46;
-        const headX = shoulderX;
-        const headY = shoulderY - 14;
-
-        // Bones
-        drawBone(frontFootX, frontFootY, frontKneeX, frontKneeY, 5, true);
-        drawBone(frontKneeX, frontKneeY, hipX, hipY, 6, true);
-        drawBone(rearFootX, rearFootY, rearKneeX, rearKneeY, 4);
-        drawBone(rearKneeX, rearKneeY, hipX, hipY, 5);
-
-        drawBone(hipX, hipY, shoulderX, shoulderY, 7);
-        drawHead(headX, headY, 9);
-
-        // Arms at side
-        drawBone(shoulderX, shoulderY, shoulderX + 2, shoulderY + 28, 4);
-
-        drawJoint(frontKneeX, frontKneeY, 4, true);
-        drawJoint(rearKneeX, rearKneeY, 3.5);
-        drawJoint(hipX, hipY, 4.5);
-        break;
-      }
-
-      case 'glute_bridge': {
-        const groundY = floorY - 4;
-        const headX = cx - 60;
-        const headY = groundY - 8;
-        const shoulderX = cx - 45;
-        const shoulderY = groundY - 6;
-
-        const footX = cx + 45;
-        const footY = groundY;
-
-        // Hip thrust upward
-        const thrust = t * 32;
-        const hipX = cx + 5;
-        const hipY = groundY - 10 - thrust;
-        const kneeX = cx + 38;
-        const kneeY = groundY - 36 - thrust * 0.4;
-
-        drawBone(shoulderX, shoulderY, hipX, hipY, 6, true); // core & glutes
-        drawBone(hipX, hipY, kneeX, kneeY, 5, true); // hamstrings
-        drawBone(kneeX, kneeY, footX, footY, 5);
-        drawHead(headX, headY, 9);
-
-        drawJoint(footX, footY, 3);
-        drawJoint(kneeX, kneeY, 4);
-        drawJoint(hipX, hipY, 4.5, true);
-        drawJoint(shoulderX, shoulderY, 3.5);
-
-        if (!isEccentric) {
-          drawVectorArrow(hipX, hipY + 14, hipX, hipY - 10, 'SQUEEZE');
-        }
-        break;
-      }
-
-      case 'bent_row': {
-        const groundY = floorY - 4;
-        const footX = cx - 15;
-        const footY = groundY;
-        const kneeX = cx - 8;
-        const kneeY = groundY - 40;
-        const hipX = cx - 25;
-        const hipY = groundY - 70;
-
-        // Torso hinged 45°
-        const shoulderX = cx + 18;
-        const shoulderY = hipY - 25;
-        const headX = shoulderX + 10;
-        const headY = shoulderY - 8;
-
-        // Row motion (pull to hip)
-        const rowT = t * 24;
-        const handX = cx + 12 - rowT * 0.4;
-        const handY = groundY - 28 - rowT;
-        const elbowX = shoulderX - 10 - rowT * 0.5;
-        const elbowY = shoulderY - 5 - rowT * 0.8;
-
-        drawBone(footX, footY, kneeX, kneeY, 5);
-        drawBone(kneeX, kneeY, hipX, hipY, 5);
-        drawBone(hipX, hipY, shoulderX, shoulderY, 7, true); // lats
-        drawHead(headX, headY, 9);
-
-        // Arms pulling
-        drawBone(shoulderX, shoulderY, elbowX, elbowY, 4.5, true);
-        drawBone(elbowX, elbowY, handX, handY, 4);
-        drawDumbbell(handX, handY);
-
-        drawJoint(kneeX, kneeY, 4);
-        drawJoint(hipX, hipY, 4.5);
-        drawJoint(shoulderX, shoulderY, 4);
-        drawJoint(elbowX, elbowY, 4, true);
-
-        if (!isEccentric) {
-          drawVectorArrow(handX, handY + 12, elbowX, elbowY, 'PULL');
-        }
-        break;
-      }
-
-      case 'bicep_curl': {
-        const groundY = floorY - 4;
-        const footX = cx;
-        const footY = groundY;
-        const hipX = cx;
-        const hipY = groundY - 75;
-        const shoulderX = cx;
-        const shoulderY = hipY - 48;
-        const headX = cx;
-        const headY = shoulderY - 14;
-
-        // Stationary elbow pinned to side
-        const elbowX = cx + 4;
-        const elbowY = shoulderY + 28;
-
-        // Hand curls upward in arc
-        const curlAngle = -Math.PI / 2 + t * (Math.PI * 0.72);
-        const forearmLen = 26;
-        const handX = elbowX + Math.sin(curlAngle) * forearmLen;
-        const handY = elbowY - Math.cos(curlAngle) * forearmLen;
-
-        drawBone(footX - 8, footY, hipX - 4, hipY, 5);
-        drawBone(footX + 8, footY, hipX + 4, hipY, 5);
-        drawBone(hipX, hipY, shoulderX, shoulderY, 7);
-        drawHead(headX, headY, 9);
-
-        // Upper arm (still) & forearm (rotating)
-        drawBone(shoulderX, shoulderY, elbowX, elbowY, 5, true); // bicep
-        drawBone(elbowX, elbowY, handX, handY, 4);
-        drawDumbbell(handX, handY, curlAngle);
-
-        drawJoint(elbowX, elbowY, 4, true);
-        drawJoint(shoulderX, shoulderY, 4);
-
-        if (!isEccentric) {
-          drawVectorArrow(handX - 10, handY + 10, handX, handY - 6, 'CURL');
-        }
-        break;
-      }
-
-      case 'overhead_press': {
-        const groundY = floorY - 4;
-        const footX = cx;
-        const footY = groundY;
-        const hipX = cx;
-        const hipY = groundY - 75;
-        const shoulderX = cx;
-        const shoulderY = hipY - 48;
-        const headX = cx;
-        const headY = shoulderY - 14;
-
-        // Press upward
-        const pressHeight = (1 - t) * 35; // t=0 is top, t=1 is bottom
-        const handX = cx + 18;
-        const handY = shoulderY - 10 - pressHeight;
-        const elbowX = cx + 22;
-        const elbowY = (shoulderY + handY) / 2 + 10;
-
-        drawBone(footX - 8, footY, hipX - 4, hipY, 5);
-        drawBone(footX + 8, footY, hipX + 4, hipY, 5);
-        drawBone(hipX, hipY, shoulderX, shoulderY, 7);
-        drawHead(headX, headY, 9);
-
-        drawBone(shoulderX, shoulderY, elbowX, elbowY, 4.5, true); // deltoid
-        drawBone(elbowX, elbowY, handX, handY, 4);
-        drawDumbbell(handX, handY);
-
-        drawJoint(shoulderX, shoulderY, 4, true);
-        drawJoint(elbowX, elbowY, 3.5);
-
-        if (isEccentric) {
-          drawVectorArrow(handX + 12, handY - 15, handX + 12, handY + 10, 'CONTROL');
-        } else {
-          drawVectorArrow(handX + 12, handY + 10, handX + 12, handY - 15, 'PRESS');
-        }
-        break;
-      }
-
-      default: {
-        // High-fidelity versatile generic kinematic model for any custom exercise
-        const groundY = floorY - 4;
-        const wave = Math.sin(repPhase * Math.PI * 2);
-        const shiftY = wave * 16;
-
-        const footX = cx;
-        const footY = groundY;
-        const hipX = cx;
-        const hipY = groundY - 70 + shiftY * 0.4;
-        const shoulderX = cx;
-        const shoulderY = hipY - 46;
-        const headX = cx;
-        const headY = shoulderY - 14;
-
-        drawBone(footX - 10, footY, hipX - 4, hipY, 5);
-        drawBone(footX + 10, footY, hipX + 4, hipY, 5);
-        drawBone(hipX, hipY, shoulderX, shoulderY, 7, true);
-        drawHead(headX, headY, 9);
-
-        // Arms moving symmetrically
-        const armWave = Math.cos(repPhase * Math.PI * 2) * 20;
-        drawBone(shoulderX, shoulderY, shoulderX + 22, shoulderY + 20 + armWave, 4, true);
-        drawBone(shoulderX, shoulderY, shoulderX - 22, shoulderY + 20 + armWave, 4, true);
-
-        drawJoint(hipX, hipY, 4);
-        drawJoint(shoulderX, shoulderY, 4.5, true);
-        break;
-      }
-    }
-
-    ctx.restore();
-
-    // Visual HUD Overlays on Canvas
-    // Top-left: Movement phase badge
-    ctx.font = 'bold 9px monospace';
-    ctx.fillStyle = isEccentric ? '#38bdf8' : '#ef233c';
-    ctx.fillText(`● ${phaseLabel}`, 12, 18);
-
-    // Top-right: Joint alignment angle
-    ctx.font = 'bold 9px monospace';
-    ctx.fillStyle = '#94a3b8';
-    ctx.textAlign = 'right';
-    ctx.fillText(profile.angleTarget, width - 12, 18);
-    ctx.textAlign = 'left';
-
-    // Target muscle group label
-    ctx.font = '10px sans-serif';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-    ctx.fillText(`TARGET: ${profile.primaryMuscle}`, 12, height - 12);
-  }, [currentTime, profile, exerciseName]);
-
-  const progressPercent = Math.min(100, (currentTime / profile.duration) * 100);
-
-  const formatTime = (secs: number) => {
-    const s = Math.floor(secs);
-    const m = Math.floor(s / 60);
-    return `${m.toString().padStart(2, '0')}:${(s % 60).toString().padStart(2, '0')}`;
-  };
 
   return (
-    <div className="mt-3 rounded-2xl border border-white/10 bg-black/90 overflow-hidden shadow-lg transition-all">
-      {/* Video Header Strip */}
-      <div className="px-3.5 py-2 bg-gradient-to-r from-zinc-950 via-zinc-900 to-black border-b border-white/10 flex items-center justify-between">
+    <div className="space-y-3 bg-[#08101d] rounded-2xl border border-white/10 p-4 shadow-xl text-white">
+      {/* Header Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
         <div className="flex items-center gap-2">
-          <div className="w-5 h-5 rounded-md bg-[#ef233c]/20 border border-[#ef233c]/40 flex items-center justify-center text-[#ef233c]">
-            <Sparkles className="w-3 h-3" />
+          <div className="w-7 h-7 rounded-lg bg-[#ff3b00]/15 text-[#ff3b00] border border-[#ff3b00]/30 flex items-center justify-center shrink-0">
+            <Zap className="w-4 h-4" />
           </div>
           <div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs font-bold text-white font-manrope">AI Form Instruction Video</span>
-              <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-[#ef233c]/20 text-[#ef233c] font-mono font-bold">
-                12s HD LOOP
-              </span>
+            <div className="flex items-center gap-2">
+              <h4 className="font-extrabold text-sm text-white font-manrope">
+                3D Biomechanical Form & Muscle Activation
+              </h4>
+              <div
+                className="px-2.5 py-0.5 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-400 text-[10px] font-mono font-bold flex items-center gap-1"
+                title="Calibrated to 3D Biomechanical Studio Standard"
+              >
+                <ShieldCheck className="w-3 h-3 text-orange-400" />
+                <span>Reference Standard: 3D Anatomical Studio</span>
+              </div>
             </div>
+            <span className="text-[10px] text-zinc-400 font-mono">
+              Realistic 3D Athlete • Target Muscles Highlighted in Glowing Orange/Red • 60 FPS Orbit Controls
+            </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
-          {/* Slow-mo form review toggle */}
+        <div className="flex items-center gap-2">
+          {/* Reference Video Button (Restricted strictly to this area, never overrides the 3D model) */}
           <button
-            type="button"
-            onClick={() => setIsSlowMo(!isSlowMo)}
-            className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold transition border ${
-              isSlowMo
-                ? 'bg-[#ef233c] text-white border-red-500'
-                : 'bg-white/5 text-zinc-400 hover:text-white border-white/10'
+            onClick={() => setShowVideoModal(true)}
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-mono font-bold transition ${
+              videoData.hasVideo
+                ? 'bg-gradient-to-r from-orange-500/20 to-amber-500/20 text-orange-300 border-orange-500/40 hover:bg-orange-500/30'
+                : 'bg-white/5 text-zinc-400 border-white/10 hover:text-white'
             }`}
-            title="Toggle 0.5x Slow-Motion for Form Check"
+            title={
+              videoData.hasVideo
+                ? `Watch authentic recorded reference video for ${exercise?.name || exerciseName}`
+                : 'No pre-recorded video for this exercise — using real-time 3D simulation'
+            }
           >
-            {isSlowMo ? '0.5x SLOW' : '1.0x'}
+            <Film className="w-3.5 h-3.5 text-orange-400" />
+            <span>Reference Video</span>
+            {videoData.hasVideo ? (
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            ) : (
+              <span className="text-[9px] px-1 rounded bg-white/10 text-zinc-400 font-normal">N/A</span>
+            )}
           </button>
 
-          {/* Compact / Expand Toggle */}
           <button
-            type="button"
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="p-1 text-zinc-400 hover:text-white hover:bg-white/5 rounded transition"
-            title={isExpanded ? 'Collapse video' : 'Expand video'}
+            onClick={() => setIsDetailsExpanded(!isDetailsExpanded)}
+            className="text-xs text-zinc-400 hover:text-white flex items-center gap-1 font-mono transition"
           >
-            {isExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+            <span>{isDetailsExpanded ? 'Hide Details' : 'View Full Guide'}</span>
+            {isDetailsExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
         </div>
       </div>
 
-      {/* Video Viewport Canvas */}
-      <div className="relative w-full overflow-hidden bg-black select-none">
-        <canvas
-          ref={canvasRef}
-          width={480}
-          height={isExpanded ? 240 : 160}
-          className="w-full h-auto block object-cover"
-        />
+      {/* Main Animation Viewport: EXCLUSIVELY THE 3D ATHLETE ANIMATION */}
+      <Anatomy3DCanvas exercise={exercise} exerciseName={exerciseName} />
 
-        {/* Video Scrubber & Play Controls Bar */}
-        <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black via-black/80 to-transparent p-2.5 pt-4">
-          {/* Progress Bar (Scrubber) */}
-          <div
-            className="w-full h-1 bg-white/20 hover:h-2 rounded-full cursor-pointer relative mb-2 transition-all group"
-            onClick={(e) => {
-              const rect = e.currentTarget.getBoundingClientRect();
-              const clickPos = (e.clientX - rect.left) / rect.width;
-              setCurrentTime(clickPos * profile.duration);
-            }}
-          >
-            <div
-              className="h-full bg-[#ef233c] rounded-full relative"
-              style={{ width: `${progressPercent}%` }}
-            >
-              <div className="absolute -right-1.5 -top-1 w-3 h-3 bg-white rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity" />
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between text-[11px] text-zinc-300 font-mono">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setIsPlaying(!isPlaying)}
-                className="w-6 h-6 rounded-full bg-[#ef233c] text-white flex items-center justify-center hover:bg-red-600 transition shadow"
-                title={isPlaying ? 'Pause' : 'Play'}
-              >
-                {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3 fill-current ml-0.5" />}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setCurrentTime(0)}
-                className="p-1 hover:text-white transition"
-                title="Restart Rep Cycle"
-              >
-                <RotateCcw className="w-3 h-3" />
-              </button>
-
-              <span>
-                {formatTime(currentTime)} / {formatTime(profile.duration)}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] text-zinc-400 font-manrope hidden sm:inline">
-                Tempo: <span className="text-white font-mono">{profile.tempo}</span>
-              </span>
-              <span className="text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-zinc-300 font-mono">
-                LOOP ON
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Dynamic Key Technique Cue Strip */}
-      <div className="px-3.5 py-2 bg-zinc-950/90 border-t border-white/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5 text-xs">
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#ef233c] shrink-0" />
-          <span className="text-[11px] text-zinc-400 font-manrope">
-            Key Form Cue: <strong className="text-white">{profile.cues[activeCueIdx]}</strong>
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1 shrink-0 self-end sm:self-auto">
-          {profile.cues.map((cue, idx) => (
-            <button
+      {/* Target & Secondary Muscle Highlights Bar */}
+      <div className="p-3 bg-black/60 rounded-xl border border-white/5 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-bold text-zinc-400 uppercase font-mono">Muscles:</span>
+          {(exercise?.primaryMuscles || [targetMuscle || 'Target Muscle']).map((m, idx) => (
+            <span
               key={idx}
-              type="button"
-              onClick={() => setActiveCueIdx(idx)}
-              className={`w-2 h-2 rounded-full transition-all ${
-                activeCueIdx === idx ? 'bg-[#ef233c] w-4' : 'bg-white/20 hover:bg-white/40'
-              }`}
-              title={cue}
-            />
+              className="px-2.5 py-0.5 rounded-lg bg-[#ff3b00]/20 text-[#ff7043] border border-[#ff3b00]/40 font-bold text-[11px] font-manrope flex items-center gap-1"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#ff3b00] animate-pulse" />
+              <span>{m} (Primary)</span>
+            </span>
+          ))}
+          {exercise?.secondaryMuscles?.slice(0, 2).map((m, idx) => (
+            <span
+              key={idx}
+              className="px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-medium font-manrope"
+            >
+              {m} (Assisting)
+            </span>
           ))}
         </div>
+
+        <div className="text-[11px] text-zinc-400 font-mono">
+          Equipment: <strong className="text-white capitalize">{exercise?.equipment || 'Bodyweight'}</strong>
+        </div>
       </div>
+
+      {/* Expandable Deep Exercise Form Guidance System */}
+      {isDetailsExpanded && (
+        <div className="space-y-3 pt-1 animate-fade-in">
+          {/* Navigation Tabs */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-black/70 rounded-xl border border-white/5 text-xs font-manrope">
+            <button
+              onClick={() => setActiveTab('instructions')}
+              className={`py-2 px-2.5 rounded-lg font-bold text-center transition ${
+                activeTab === 'instructions'
+                  ? 'bg-white/15 text-white shadow'
+                  : 'text-zinc-400 hover:text-white hover:bg-white/5'
+              }`}
+            >
+              Step-by-Step Form
+            </button>
+            <button
+              onClick={() => setActiveTab('level')}
+              className={`py-2 px-2.5 rounded-lg font-bold text-center transition ${
+                activeTab === 'level'
+                  ? 'bg-white/15 text-white shadow'
+                  : 'text-zinc-400 hover:text-white hover:bg-white/5'
+              }`}
+            >
+              Sets & Reps
+            </button>
+            <button
+              onClick={() => setActiveTab('alternative')}
+              className={`py-2 px-2.5 rounded-lg font-bold text-center transition ${
+                activeTab === 'alternative'
+                  ? 'bg-white/15 text-white shadow'
+                  : 'text-zinc-400 hover:text-white hover:bg-white/5'
+              }`}
+            >
+              Home Alternative
+            </button>
+            <button
+              onClick={() => setActiveTab('safety')}
+              className={`py-2 px-2.5 rounded-lg font-bold text-center transition ${
+                activeTab === 'safety'
+                  ? 'bg-white/15 text-white shadow'
+                  : 'text-zinc-400 hover:text-white hover:bg-white/5'
+              }`}
+            >
+              Safety & Mistakes
+            </button>
+          </div>
+
+          {/* TAB 1: Step-by-Step Instructions */}
+          {activeTab === 'instructions' && (
+            <div className="p-4 bg-black/70 rounded-2xl border border-white/5 space-y-3 text-xs">
+              <div className="p-3 bg-white/5 rounded-xl border border-white/5 space-y-1">
+                <span className="text-[10px] uppercase font-mono text-[#00e5ff] font-bold flex items-center gap-1">
+                  <Activity className="w-3.5 h-3.5" />
+                  <span>Starting Setup & Posture:</span>
+                </span>
+                <p className="text-zinc-300 leading-relaxed font-manrope">
+                  {exercise?.startingPosition || instructions || 'Maintain neutral spine, engage core, and control the range of motion throughout each rep.'}
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <span className="text-[10px] uppercase font-mono text-zinc-400 block tracking-wider">
+                  Biomechanical Execution:
+                </span>
+                <div className="space-y-1.5">
+                  {(exercise?.stepByStepInstructions || [instructions || 'Perform controlled reps with full muscle contraction.']).map((step, idx) => (
+                    <div key={idx} className="flex items-start gap-2.5 text-zinc-300">
+                      <span className="w-5 h-5 rounded-md bg-white/10 text-[#00e5ff] font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        {idx + 1}
+                      </span>
+                      <span className="leading-relaxed font-manrope">{step}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-2.5 bg-blue-500/10 rounded-xl border border-blue-500/20 flex items-center gap-2 text-[11px] text-blue-300 font-mono">
+                <Wind className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                <span>
+                  <strong>Breathing:</strong> {exercise?.breathingPattern || 'Exhale on exertion (concentric drive); inhale on return (eccentric descent).'}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: Sets, Reps & Progression */}
+          {activeTab === 'level' && (
+            <div className="p-4 bg-black/70 rounded-2xl border border-white/5 space-y-3 text-xs">
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] uppercase font-mono text-zinc-400">Select Progression Level:</span>
+                <div className="inline-flex rounded-lg bg-white/5 p-0.5 border border-white/10 text-[11px] font-manrope">
+                  {(['beginner', 'intermediate', 'advanced'] as const).map((lvl) => (
+                    <button
+                      key={lvl}
+                      onClick={() => setSelectedExperience(lvl)}
+                      className={`px-2.5 py-1 rounded-md capitalize transition font-bold ${
+                        selectedExperience === lvl
+                          ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-black shadow'
+                          : 'text-zinc-400 hover:text-white'
+                      }`}
+                    >
+                      {lvl}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="p-2.5 bg-white/5 rounded-xl border border-white/5">
+                  <span className="text-[10px] uppercase font-mono text-zinc-400 block">Sets</span>
+                  <strong className="text-base text-white font-manrope">{currentLevelGuidance.sets}</strong>
+                </div>
+                <div className="p-2.5 bg-white/5 rounded-xl border border-white/5">
+                  <span className="text-[10px] uppercase font-mono text-zinc-400 block">Reps</span>
+                  <strong className="text-base text-white font-manrope">{currentLevelGuidance.reps}</strong>
+                </div>
+                <div className="p-2.5 bg-white/5 rounded-xl border border-white/5">
+                  <span className="text-[10px] uppercase font-mono text-zinc-400 block">Rest Period</span>
+                  <strong className="text-base text-white font-manrope">{currentLevelGuidance.restSeconds}s</strong>
+                </div>
+              </div>
+
+              <div className="p-3 bg-amber-500/10 rounded-xl border border-amber-500/20 text-amber-200 text-xs flex items-start gap-2">
+                <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <span className="font-manrope">
+                  <strong>Form Tip:</strong> {currentLevelGuidance.tip}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: Home & Equipment Alternative */}
+          {activeTab === 'alternative' && (
+            <div className="p-4 bg-black/70 rounded-2xl border border-white/5 space-y-3 text-xs font-manrope">
+              <div className="p-3 bg-[#a4ff78]/10 rounded-xl border border-[#a4ff78]/25 space-y-1">
+                <span className="text-[10px] uppercase font-mono text-[#a4ff78] font-bold flex items-center gap-1">
+                  <ArrowRightLeft className="w-3.5 h-3.5" />
+                  <span>Equipment-Free / Home Alternative:</span>
+                </span>
+                <h5 className="font-bold text-white text-sm">
+                  {exercise?.beginnerAlternative?.name || 'Bodyweight Floor Progression'}
+                </h5>
+                <p className="text-zinc-300 text-xs leading-relaxed">
+                  {exercise?.beginnerAlternative?.description || 'Can be performed with zero gym equipment using controlled tempo and bodyweight resistance.'}
+                </p>
+              </div>
+
+              <div className="p-3 bg-white/5 rounded-xl border border-white/5 text-xs text-zinc-300">
+                <span className="text-[10px] uppercase font-mono text-zinc-400 block mb-1">Equipment Details:</span>
+                <p>{exercise?.equipmentDetails || 'No special equipment required.'}</p>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 4: Safety & Common Mistakes */}
+          {activeTab === 'safety' && (
+            <div className="p-4 bg-black/70 rounded-2xl border border-white/5 space-y-3 text-xs font-manrope">
+              <div className="p-3 bg-rose-500/10 rounded-xl border border-rose-500/20 space-y-1.5">
+                <span className="text-[10px] uppercase font-mono text-rose-400 font-bold flex items-center gap-1">
+                  <AlertTriangle className="w-3.5 h-3.5" />
+                  <span>Common Biomechanical Mistakes to Avoid:</span>
+                </span>
+                <ul className="space-y-1 text-zinc-300 pl-4 list-disc text-xs">
+                  {(exercise?.commonMistakes || ['Rounding lower back or swinging torso for momentum.', 'Rushing eccentric return phase.']).map((mistake, idx) => (
+                    <li key={idx} className="leading-relaxed">{mistake}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="p-3 bg-emerald-500/10 rounded-xl border border-emerald-500/20 text-emerald-200 text-xs flex items-start gap-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                <span>
+                  <strong>Joint Safety Cue:</strong> {exercise?.safetyGuidance || 'Brace core, maintain neutral neck alignment, and stop immediately if sharp joint pain occurs.'}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Dedicated Reference Video Modal (The "Reference-Video Area" - strictly isolated from main 3D canvas) */}
+      {showVideoModal && (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-[#0b1322] border border-white/15 rounded-3xl max-w-2xl w-full p-5 space-y-4 shadow-2xl relative animate-scale-up">
+            <button
+              onClick={() => setShowVideoModal(false)}
+              className="absolute top-4 right-4 p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white transition"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-orange-500/20 text-orange-400 border border-orange-500/30 flex items-center justify-center">
+                <Film className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="font-extrabold text-base text-white font-manrope">
+                  {videoData.hasVideo ? videoData.title : `Reference Video: ${exercise?.name || exerciseName}`}
+                </h3>
+                <p className="text-xs text-zinc-400 font-mono">
+                  {videoData.hasVideo ? 'Authentic Recorded Biomechanical Reference' : 'Reference Video Status'}
+                </p>
+              </div>
+            </div>
+
+            {videoData.hasVideo && videoData.url ? (
+              <div className="space-y-3">
+                <div className="relative rounded-2xl overflow-hidden bg-black aspect-video max-h-[380px] flex items-center justify-center border border-white/10">
+                  <video
+                    src={videoData.url}
+                    autoPlay
+                    loop
+                    controls
+                    playsInline
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <div className="p-3 bg-white/5 rounded-xl border border-white/10 text-xs text-zinc-300 flex items-center justify-between">
+                  <span><strong>Primary Focus:</strong> {videoData.primaryMuscleFocus}</span>
+                  <span className="text-[10px] text-emerald-400 font-mono font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                    Exact Exercise Match
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className="p-8 bg-black/50 rounded-2xl border border-white/10 text-center space-y-3">
+                <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/25 text-amber-400 flex items-center justify-center mx-auto">
+                  <Film className="w-6 h-6" />
+                </div>
+                <h4 className="text-sm font-bold text-white">Reference Video Unavailable</h4>
+                <p className="text-xs text-zinc-400 max-w-md mx-auto leading-relaxed">
+                  No pre-recorded reference video exists for <strong>{exercise?.name || exerciseName}</strong>. FitBudget never displays another exercise&apos;s video as a fallback.
+                </p>
+                <p className="text-[11px] text-[#00e5ff] font-mono">
+                  The real-time 3D Anatomical Simulation is actively demonstrating the exact {exercise?.name || exerciseName} movement.
+                </p>
+              </div>
+            )}
+
+            <button
+              onClick={() => setShowVideoModal(false)}
+              className="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs font-manrope transition"
+            >
+              Return to 3D Form Simulation
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

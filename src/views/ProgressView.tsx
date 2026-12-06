@@ -16,10 +16,11 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { detectSmartAdjustments } from '../utils/smartAdjustments';
+import { analyzeBudget, applyCheaperAlternative } from '../utils/budgetOptimizer';
 import { ASSETS } from '../assets/images';
 
 export const ProgressView: React.FC = () => {
-  const { user, updatePlan, updateProfile, currency } = useApp();
+  const { user, updatePlan, updateProfile, updateNotificationSettings, currency } = useApp();
 
   const logs = user?.logs || [];
   const profile = user?.profile;
@@ -43,17 +44,64 @@ export const ProgressView: React.FC = () => {
   const weightEnd = visibleLogs[visibleLogs.length - 1]?.weightKg || profile?.weightKg || 65;
   const weightDelta = Number((weightEnd - weightStart).toFixed(1));
 
-  const smartAdjustments = user && plan ? detectSmartAdjustments(logs, profile!, plan) : [];
+  const [appliedAdjustments, setAppliedAdjustments] = useState<string[]>([]);
+  const [adjustmentFeedback, setAdjustmentFeedback] = useState<string>('');
+
+  const smartAdjustments = user && profile && plan ? detectSmartAdjustments(logs, profile, plan) : [];
 
   const handleApplyAdjustment = async (adj: any) => {
+    if (!profile || !plan) return;
     if (adj.type === 'breakfast_time') {
-      const updatedMeals = plan?.meals.map((m) => (m.id === 'm1' ? { ...m, time: '10:00' } : m)) || [];
-      const updatedRoutine = plan?.dailyRoutine.map((r) => (r.id === 'r-bfast' ? { ...r, time: '10:00' } : r)) || [];
+      const updatedMeals = plan.meals.map((m) => (m.id === 'm1' ? { ...m, time: '10:00' } : m));
+      const updatedRoutine = plan.dailyRoutine.map((r) => (r.id === 'r-bfast' ? { ...r, time: '10:00' } : r));
       await updatePlan({ meals: updatedMeals, dailyRoutine: updatedRoutine });
+      setAdjustmentFeedback('First meal shifted to 10:00 AM in your Diet and Routine.');
     } else if (adj.type === 'workout_time') {
       const newPreferred = adj.proposedChanges.newValue;
-      await updateProfile({ ...profile!, preferredWorkoutTime: newPreferred });
+      await updateProfile({ ...profile, preferredWorkoutTime: newPreferred });
+      setAdjustmentFeedback(`Preferred workout schedule updated to ${String(newPreferred).toUpperCase()}.`);
+    } else if (adj.type === 'budget_reduction') {
+      const dailyBudget = profile.calculatedMetrics?.targetDailyBudget || profile.budgetAmount || 150;
+      const analysis = analyzeBudget(plan.meals, dailyBudget, user?.customPrices);
+      let updatedMeals = plan.meals;
+      analysis.suggestions.forEach((sug) => {
+        updatedMeals = applyCheaperAlternative(
+          updatedMeals,
+          sug.mealId,
+          sug.originalFoodId,
+          sug.alternativeFoodId,
+          user?.customPrices
+        );
+      });
+      await updatePlan({ meals: updatedMeals });
+      setAdjustmentFeedback(
+        analysis.suggestions.length > 0
+          ? `Applied ${analysis.suggestions.length} budget-saving protein swap(s) to your daily meals.`
+          : 'Your current meal plan is already optimized for your daily budget.'
+      );
+    } else if (adj.type === 'hydration_boost') {
+      const baseNotifs = user?.notificationSettings || {
+        enabled: true,
+        breakfastReminder: true,
+        breakfastTime: '07:15',
+        lunchReminder: true,
+        lunchTime: '12:45',
+        dinnerReminder: true,
+        dinnerTime: '20:00',
+        snackReminder: true,
+        workoutReminder: true,
+        workoutTime: '17:45',
+        waterReminder: true,
+        checkInReminder: true,
+        checkInTime: '21:30',
+        sleepReminder: true,
+        sleepTime: '22:15',
+        weeklyProgress: true,
+      };
+      await updateNotificationSettings({ ...baseNotifs, enabled: true, waterReminder: true });
+      setAdjustmentFeedback('Regular hydration reminders enabled in your Preferences.');
     }
+    setAppliedAdjustments((prev) => (prev.includes(adj.id) ? prev : [...prev, adj.id]));
   };
 
   return (
@@ -160,27 +208,41 @@ export const ProgressView: React.FC = () => {
             <span>Smart Recommendations Based on Your Logged Habits</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {smartAdjustments.map((adj) => (
-              <div
-                key={adj.id}
-                className="p-4 bg-[#0d1736] rounded-2xl border border-[#1b2b54] shadow-md flex flex-col justify-between space-y-3 text-xs"
-              >
-                <div>
-                  <h4 className="font-bold text-white text-sm">{adj.title}</h4>
-                  <p className="text-xs text-slate-300 mt-1">{adj.message}</p>
+            {smartAdjustments.map((adj) => {
+              const isApplied = appliedAdjustments.includes(adj.id);
+              return (
+                <div
+                  key={adj.id}
+                  className="p-4 bg-[#0d1736] rounded-2xl border border-[#1b2b54] shadow-md flex flex-col justify-between space-y-3 text-xs"
+                >
+                  <div>
+                    <h4 className="font-bold text-white text-sm">{adj.title}</h4>
+                    <p className="text-xs text-slate-300 mt-1">{adj.message}</p>
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-[#1b2b54]">
+                    <span className="text-[11px] text-blue-400 font-medium">Always asks before changing</span>
+                    <button
+                      onClick={() => handleApplyAdjustment(adj)}
+                      disabled={isApplied}
+                      className={`px-3.5 py-1.5 font-extrabold rounded-xl transition active:scale-95 shadow-md ${
+                        isApplied
+                          ? 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 cursor-default shadow-none'
+                          : 'bg-blue-600 hover:bg-blue-500 text-white shadow-blue-600/30'
+                      }`}
+                    >
+                      {isApplied ? 'Applied ✓' : adj.actionText}
+                    </button>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between pt-2 border-t border-[#1b2b54]">
-                  <span className="text-[11px] text-blue-400 font-medium">Always asks before changing</span>
-                  <button
-                    onClick={() => handleApplyAdjustment(adj)}
-                    className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-extrabold rounded-xl transition active:scale-95 shadow-md shadow-blue-600/30"
-                  >
-                    {adj.actionText}
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
+          {adjustmentFeedback && (
+            <div className="p-3 bg-emerald-950/40 border border-emerald-500/30 rounded-xl text-xs text-emerald-300 font-semibold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{adjustmentFeedback}</span>
+            </div>
+          )}
         </div>
       )}
 
@@ -258,7 +320,7 @@ export const ProgressView: React.FC = () => {
                   />
 
                   <span className="text-[10px] font-semibold text-slate-400 mt-1">
-                    {new Date(log.date).toLocaleDateString([], { weekday: 'short' })}
+                    {new Date(`${log.date}T12:00:00`).toLocaleDateString([], { weekday: 'short' })}
                   </span>
                 </div>
               );

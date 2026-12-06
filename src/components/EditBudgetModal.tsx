@@ -16,6 +16,13 @@ export const EditBudgetModal: React.FC<{ isOpen: boolean; onClose: () => void }>
   const [amount, setAmount] = useState<number>(currentAmount);
   const [isUpdating, setIsUpdating] = useState(false);
 
+  React.useEffect(() => {
+    if (isOpen && user?.profile) {
+      setFrequency(user.profile.budgetFrequency || 'daily');
+      setAmount(user.profile.budgetAmount || 150);
+    }
+  }, [isOpen, user?.profile]);
+
   if (!isOpen) return null;
 
   // Calculate equivalent daily/weekly/monthly breakdown
@@ -47,7 +54,11 @@ export const EditBudgetModal: React.FC<{ isOpen: boolean; onClose: () => void }>
         },
       };
 
-      await regenerateAllPlans(updatedProfile);
+      if (user.plan?.isCustomized) {
+        await updateProfile(updatedProfile);
+      } else {
+        await regenerateAllPlans(updatedProfile);
+      }
       onClose();
     } catch (e) {
       console.error('Failed to update budget:', e);

@@ -5,6 +5,8 @@
  * not medical prescriptions.
  */
 
+import { HealthInfo } from '../../server/db';
+
 export interface CalculationInput {
   age: number;
   heightCm: number;
@@ -14,6 +16,12 @@ export interface CalculationInput {
   goal: 'maintain_weight' | 'lose_weight' | 'gain_weight' | 'improve_general_fitness';
   budgetFrequency: 'daily' | 'weekly' | 'monthly';
   budgetAmount: number;
+  workoutStatus?: 'workout_day' | 'rest_day' | 'light_activity' | 'unsure' | 'missed_workout';
+  isWorkoutDay?: boolean;
+  workoutDurationMinutes?: number;
+  workoutType?: string;
+  weeklyWorkoutDays?: number;
+  healthInfo?: HealthInfo;
 }
 
 export interface CalculationResult {
@@ -26,11 +34,18 @@ export interface CalculationResult {
   targetProteinGrams: number;
   targetCarbsGrams: number;
   targetFatGrams: number;
+  targetFiberGrams: number;
   dailyBudget: number;
   weeklyBudget: number;
   monthlyBudget: number;
   calorieAdjustmentNote: string;
   proteinRatioNote: string;
+  workoutStatus: 'workout_day' | 'rest_day' | 'light_activity' | 'unsure' | 'missed_workout';
+  isWorkoutDay: boolean;
+  isAdolescent: boolean;
+  adolescentAdvisory?: string;
+  medicalSafetyNotice?: string;
+  isEstimated: boolean;
   explanation: {
     bmrFormula: string;
     activityMultiplier: number;
@@ -102,50 +117,140 @@ export function calculatePersonalizedPlan(input: CalculationInput): CalculationR
   const { bmi, category: bmiCategory, tip: bmiHealthTip } = calculateBMI(input.weightKg, input.heightCm);
   const bmr = calculateBMR(input.weightKg, input.heightCm, input.age, input.gender);
 
-  const act = ACTIVITY_MULTIPLIERS[input.activityLevel] || ACTIVITY_MULTIPLIERS.moderately_active;
-  const tdee = Math.round(bmr * act.multiplier);
+  // Normalize workout status: 4 requested states
+  let workoutStatus: 'workout_day' | 'rest_day' | 'light_activity' | 'unsure' | 'missed_workout' = 'workout_day';
+  if (input.workoutStatus) {
+    workoutStatus = input.workoutStatus;
+  } else if (input.isWorkoutDay === false) {
+    workoutStatus = 'rest_day';
+  } else {
+    workoutStatus = 'workout_day';
+  }
 
-  // Target calories with safety guardrails (never extreme deficit/surplus)
-  let targetCalories = tdee;
+  const isWorkoutDay = workoutStatus === 'workout_day';
+  const workoutDuration = input.workoutDurationMinutes || 45;
+  const isAdolescent = input.age > 0 && input.age < 18;
+
+  // Baseline lifestyle multiplier without workout session
+  const act = ACTIVITY_MULTIPLIERS[input.activityLevel] || ACTIVITY_MULTIPLIERS.moderately_active;
+  let tdee = Math.round(bmr * act.multiplier);
+
   let calorieAdjustmentNote = 'Maintenance calories: estimated energy in matches energy out.';
   let goalStrategy = 'Sustaining body weight while refining body composition.';
 
-  if (input.goal === 'lose_weight') {
-    // Safe moderate deficit: ~15-20% deficit, max 500 kcal
-    const deficit = Math.min(500, Math.max(300, Math.round(tdee * 0.18)));
-    targetCalories = Math.max(1250, tdee - deficit);
-    calorieAdjustmentNote = `Moderate safe deficit (-${deficit} kcal/day) for sustainable fat loss without muscle depletion.`;
-    goalStrategy = 'Gentle deficit prioritizing satiety and lean tissue retention.';
+  if (workoutStatus === 'workout_day') {
+    // 1. Full planned workout day: fuels workout session expenditure & glycogen replenishment
+    const workoutKcal = Math.round(Math.min(300, Math.max(120, workoutDuration * 4.0)));
+    tdee = Math.round(tdee + workoutKcal * 0.4);
+    calorieAdjustmentNote = 'Full workout day: Training expenditure & post-exercise glycogen replenishment fully accounted for.';
+  } else if (workoutStatus === 'rest_day') {
+    // 2. Rest day: adjusts to restful baseline activity & muscle tissue remodeling
+    tdee = Math.max(Math.round(bmr * 1.25), Math.round(tdee - 180));
+    calorieAdjustmentNote = 'Rest day recovery calories: Calibrated for metabolic repair and lean mass retention without excess surplus.';
+  } else if (workoutStatus === 'light_activity') {
+    // 3. Light activity only: gentle walk, mobility, or casual movement (~60-90 kcal)
+    tdee = Math.max(Math.round(bmr * 1.30), Math.round(tdee - 90));
+    calorieAdjustmentNote = 'Light activity day: Sustains low-intensity movement (walks, stretching, mobility) with steady stamina.';
+  } else if (workoutStatus === 'unsure') {
+    // 4. Unsure: balanced moderate baseline that accommodates either outcome without over/under-fueling
+    tdee = Math.max(Math.round(bmr * 1.30), Math.round(tdee - 50));
+    calorieAdjustmentNote = 'Flexible day (unsure): Balanced nutrition baseline that adapts whether you choose light movement or take extra rest.';
+  } else {
+    // Missed workout fallback
+    tdee = Math.max(Math.round(bmr * 1.28), Math.round(tdee - 130));
+    calorieAdjustmentNote = 'Missed workout adjustment: Session exercise calories gently removed, but recovery nutrition and protein are preserved.';
+  }
+
+  // Target calories with safety guardrails (never extreme deficit/surplus)
+  let targetCalories = tdee;
+
+  if (isAdolescent) {
+    // Adolescent safety: NEVER apply adult crash deficits or restrictive targets
+    targetCalories = Math.max(1650, tdee);
+    calorieAdjustmentNote = 'Adolescent growth & vitality focus: Energy intake set to fully support natural physical growth, micronutrient density, and active daily performance.';
+    goalStrategy = 'Healthy growth, metabolic energy, and balanced adolescent development.';
+  } else if (input.goal === 'lose_weight') {
+    // Safe moderate deficit: ~15-20% deficit, max 450 kcal (never extreme crash restriction)
+    const deficit = Math.min(450, Math.max(250, Math.round(tdee * 0.16)));
+    targetCalories = Math.max(1300, tdee - deficit);
+    calorieAdjustmentNote = workoutStatus === 'workout_day'
+      ? `Moderate safe deficit (-${deficit} kcal/day) fueling workout exertion while supporting sustainable fat loss.`
+      : workoutStatus === 'light_activity'
+      ? `Light activity deficit (-${deficit - 30} kcal/day) supporting active mobility.`
+      : workoutStatus === 'unsure'
+      ? `Flexible deficit (-${deficit - 20} kcal/day) keeping energy steady.`
+      : `Rest-day deficit (-${deficit - 50} kcal/day) maintaining metabolic rate and recovery without extreme restriction.`;
+    goalStrategy = 'Gentle deficit prioritizing satiety, energy, and muscle retention.';
   } else if (input.goal === 'gain_weight') {
-    // Safe moderate surplus: ~300-400 kcal
-    const surplus = 350;
+    // Safe moderate surplus: ~200-350 kcal
+    const surplus = workoutStatus === 'workout_day' ? 350 : workoutStatus === 'light_activity' ? 260 : 200;
     targetCalories = tdee + surplus;
-    calorieAdjustmentNote = `Moderate surplus (+${surplus} kcal/day) to support progressive muscle growth without excessive fat gain.`;
+    calorieAdjustmentNote = workoutStatus === 'workout_day'
+      ? `Workout surplus (+${surplus} kcal/day) to fuel progressive training and muscle protein synthesis.`
+      : `Recovery surplus (+${surplus} kcal/day) to sustain tissue rebuilding.`;
     goalStrategy = 'Caloric surplus with protein emphasis to fuel recovery.';
   } else if (input.goal === 'improve_general_fitness') {
-    // Maintenance or slight recomposition (-100 kcal)
-    targetCalories = Math.round(tdee * 0.96);
-    calorieAdjustmentNote = 'Near-maintenance calories tailored for active energy, stamina, and metabolic health.';
+    targetCalories = workoutStatus === 'workout_day' ? tdee : workoutStatus === 'light_activity' ? Math.round(tdee * 0.98) : Math.round(tdee * 0.96);
+    calorieAdjustmentNote = workoutStatus === 'workout_day'
+      ? 'Balanced energy intake supporting active workout stamina and cardiovascular health.'
+      : 'Calibrated for systemic recovery and metabolic wellness.';
     goalStrategy = 'Balanced energy balance supporting steady physical progression.';
   }
 
-  // Target Protein (grams per kg of bodyweight)
-  // Non-extreme, evidence-based:
-  // Lose weight: 1.7 - 2.0 g/kg (preserves lean mass in deficit)
-  // Gain weight: 1.6 - 1.8 g/kg
-  // General fitness / maintenance: 1.3 - 1.6 g/kg
-  let proteinPerKg = 1.4;
-  if (input.goal === 'lose_weight') {
-    proteinPerKg = 1.8;
-  } else if (input.goal === 'gain_weight') {
-    proteinPerKg = 1.7;
-  } else {
-    proteinPerKg = 1.4;
+  // Medical conditions check & safety adjustments
+  const conditions = input.healthInfo?.medicalConditions || [];
+  const restrictions = input.healthInfo?.foodRestrictions || [];
+  const hasKidneyCondition = conditions.some((c) => c.toLowerCase().includes('kidney'));
+  const hasDiabetes = conditions.some((c) => c.toLowerCase().includes('diabetes') || c.toLowerCase().includes('prediabetes') || c.toLowerCase().includes('blood sugar')) || restrictions.includes('avoid_added_sugar');
+  const hasHeartOrCholesterol = conditions.some((c) => c.toLowerCase().includes('heart') || c.toLowerCase().includes('cholesterol'));
+  const hasHighBP = conditions.some((c) => c.toLowerCase().includes('blood pressure') || c.toLowerCase().includes('pressure')) || restrictions.includes('low_salt');
+  const hasCancer = conditions.some((c) => c.toLowerCase().includes('cancer'));
+  const hasDoctorPrescribed = Boolean(input.healthInfo?.doctorInstructions?.trim() || restrictions.includes('doctor_prescribed'));
+
+  let medicalSafetyNotice: string | undefined;
+  if (hasKidneyCondition) {
+    medicalSafetyNotice = 'Kidney Health Notice: High protein loads can strain compromised kidneys. Protein intake is safely capped at moderate baseline levels (~0.8–1.0 g/kg, maximum 75g). Please follow your nephrologist or renal dietitian’s specific guidelines.';
+  } else if (hasDoctorPrescribed) {
+    medicalSafetyNotice = `Clinical Prescription Notice: Your doctor-prescribed dietary instructions take top priority over standard fitness targets: "${input.healthInfo?.doctorInstructions || 'Adhering to medical directions'}".`;
+  } else if (hasDiabetes) {
+    medicalSafetyNotice = 'Blood Sugar Management Notice: Focuses on complex carbohydrates, unrefined whole grains, and dietary fiber rather than extreme carb elimination. Avoids added sugars and distributes steady fuel across meals.';
+  } else if (hasHeartOrCholesterol) {
+    medicalSafetyNotice = 'Cardioprotective Nutrition Notice: Emphasizes heart-healthy soluble fiber (oats, legumes), lean plant proteins, and heart-friendly unsaturated fats while limiting heavy saturated fats.';
+  } else if (hasHighBP) {
+    medicalSafetyNotice = 'Low-Sodium Dietary Notice: Prepared with wholesome natural foods, fresh produce, and herbs to support healthy blood pressure without excess sodium.';
+  } else if (hasCancer) {
+    medicalSafetyNotice = 'Oncology Nutrition Notice: Nutritional needs during or following cancer treatment vary widely. FitBudget provides general energy planning only; always consult your oncology care team or clinical dietitian.';
+  } else if (conditions.length > 0 && !conditions.includes('none') && !conditions.includes('None')) {
+    medicalSafetyNotice = 'General Health Notice: FitBudget is a fitness and nutrition planner, not a medical treatment system. Please consult your physician before making major dietary adjustments.';
   }
 
-  // Cap protein safely to prevent excessive strain: between 60g and 180g
-  const targetProteinGrams = Math.round(Math.min(180, Math.max(55, input.weightKg * proteinPerKg)));
-  const proteinRatioNote = `Estimated at ${proteinPerKg}g per kg of body weight (${targetProteinGrams}g total).`;
+  // Target Protein (grams per kg of bodyweight)
+  let proteinPerKg = 1.4;
+  if (hasKidneyCondition) {
+    // Kidney safety: Moderate safe protein between 0.8 and 1.0 g/kg, avoiding high-protein strain
+    proteinPerKg = 0.9;
+  } else if (isAdolescent) {
+    proteinPerKg = 1.3;
+  } else if (input.goal === 'lose_weight') {
+    proteinPerKg = workoutStatus === 'workout_day' ? 1.8 : 1.6;
+  } else if (input.goal === 'gain_weight') {
+    proteinPerKg = workoutStatus === 'workout_day' ? 1.7 : 1.5;
+  } else {
+    proteinPerKg = workoutStatus === 'workout_day' ? 1.5 : 1.4;
+  }
+
+  // Cap protein safely: if kidney condition, hard max 75g; otherwise between 55g and 180g
+  const maxProteinCap = hasKidneyCondition ? 75 : 180;
+  const minProteinCap = hasKidneyCondition ? 45 : 55;
+  const targetProteinGrams = Math.round(Math.min(maxProteinCap, Math.max(minProteinCap, input.weightKg * proteinPerKg)));
+
+  const proteinRatioNote = workoutStatus === 'workout_day'
+    ? `Workout Day: ${proteinPerKg}g per kg (${targetProteinGrams}g total) for training performance and recovery.`
+    : workoutStatus === 'light_activity'
+    ? `Light Activity: ${proteinPerKg}g per kg (${targetProteinGrams}g total) sustaining active tissue turnover.`
+    : workoutStatus === 'unsure'
+    ? `Flexible Day: ${proteinPerKg}g per kg (${targetProteinGrams}g total) maintaining stable nitrogen balance.`
+    : `Rest Day: ${proteinPerKg}g per kg (${targetProteinGrams}g total) for muscle repair and maintenance.`;
 
   // Fat target: ~25% of total calories (9 kcal/g)
   const targetFatCalories = targetCalories * 0.25;
@@ -154,6 +259,9 @@ export function calculatePersonalizedPlan(input: CalculationInput): CalculationR
   // Carbs target: Remaining calories (4 kcal/g)
   const remainingCaloriesForCarbs = Math.max(0, targetCalories - (targetProteinGrams * 4 + targetFatGrams * 9));
   const targetCarbsGrams = Math.round(remainingCaloriesForCarbs / 4);
+
+  // Fiber target: 28-32g daily
+  const targetFiberGrams = 28;
 
   // Budget conversions
   let dailyBudget = input.budgetAmount;
@@ -170,6 +278,10 @@ export function calculatePersonalizedPlan(input: CalculationInput): CalculationR
     monthlyBudget = input.budgetAmount;
   }
 
+  const adolescentAdvisory = isAdolescent
+    ? 'Adolescent Nutrition Guidance: For individuals under 18, nutrition targets prioritize healthy growth, bone density, micronutrient sufficiency, and safe energy balance rather than adult weight-loss restrictions. For personalized clinical advice, consult a qualified healthcare provider.'
+    : undefined;
+
   return {
     bmi,
     bmiCategory,
@@ -180,15 +292,30 @@ export function calculatePersonalizedPlan(input: CalculationInput): CalculationR
     targetProteinGrams,
     targetCarbsGrams,
     targetFatGrams,
+    targetFiberGrams,
     dailyBudget,
     weeklyBudget,
     monthlyBudget,
     calorieAdjustmentNote,
     proteinRatioNote,
+    workoutStatus,
+    isWorkoutDay,
+    isAdolescent,
+    adolescentAdvisory,
+    medicalSafetyNotice,
+    isEstimated: true,
     explanation: {
       bmrFormula: 'Mifflin-St Jeor formula (10 × wt + 6.25 × ht - 5 × age + gender offset)',
       activityMultiplier: act.multiplier,
-      activityDescription: act.name,
+      activityDescription: workoutStatus === 'workout_day'
+        ? `${act.name} + ${workoutDuration}m workout session`
+        : workoutStatus === 'light_activity'
+        ? `${act.name} (Light Activity Day: walks, stretching, casual movement)`
+        : workoutStatus === 'unsure'
+        ? `${act.name} (Flexible Activity Day)`
+        : workoutStatus === 'missed_workout'
+        ? `${act.name} (Planned Workout Missed — Recovery Maintained)`
+        : `${act.name} (Rest & Recovery Day)`,
       goalStrategy,
       macroDistribution: `Protein: ~${Math.round((targetProteinGrams * 400) / targetCalories)}%, Fats: ~25%, Carbs: ~${Math.round((targetCarbsGrams * 400) / targetCalories)}%`,
     },

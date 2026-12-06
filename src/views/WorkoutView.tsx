@@ -12,16 +12,20 @@ import {
   Sparkles,
   Info,
   Calendar,
+  Eye,
+  Box,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { WorkoutDayPlan, WorkoutExercise } from '../../server/db';
 import { EXERCISE_LIBRARY } from '../utils/workoutGenerator';
+import { DETAILED_EXERCISE_LIBRARY } from '../data/exerciseLibrary';
 import { ASSETS } from '../assets/images';
 import { ExerciseInstructionVideo } from '../components/ExerciseInstructionVideo';
 import { WorkoutTimer } from '../components/WorkoutTimer';
 
 export const WorkoutView: React.FC = () => {
   const { user, updatePlan, todayLog, saveTodayLog } = useApp();
+  const userExperience = user?.profile?.experience || 'beginner';
 
   const workoutSplit = user?.plan?.workoutSplit || [];
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -30,11 +34,23 @@ export const WorkoutView: React.FC = () => {
   const [selectedDayIdx, setSelectedDayIdx] = useState<number>(currentDayIndex);
 
   const activeDayPlan = workoutSplit[selectedDayIdx] || workoutSplit[0];
+  const [selectedExerciseId, setSelectedExerciseId] = useState<string>('');
 
-  // Rest & Exercise Timer State
-  const [timerSeconds, setTimerSeconds] = useState<number>(60);
-  const [timerInitial, setTimerInitial] = useState<number>(60);
-  const [isTimerRunning, setIsTimerRunning] = useState<boolean>(false);
+  useEffect(() => {
+    if (activeDayPlan?.exercises && activeDayPlan.exercises.length > 0) {
+      if (!activeDayPlan.exercises.some((e) => e.id === selectedExerciseId)) {
+        setSelectedExerciseId(activeDayPlan.exercises[0].id);
+      }
+    } else {
+      setSelectedExerciseId('');
+    }
+  }, [selectedDayIdx, activeDayPlan]);
+
+  const selectedExercise =
+    activeDayPlan?.exercises?.find((e) => e.id === selectedExerciseId) ||
+    activeDayPlan?.exercises?.[0];
+
+  // Rest & Exercise Timer State (delegated to WorkoutTimer)
   const [requestedRestSeconds, setRequestedRestSeconds] = useState<number | null>(null);
   const [activeExerciseName, setActiveExerciseName] = useState<string>('');
 
@@ -49,33 +65,10 @@ export const WorkoutView: React.FC = () => {
 
   // Replace Exercise modal
   const [replacingExerciseId, setReplacingExerciseId] = useState<string | null>(null);
-
-  // Rest timer countdown effect
-  useEffect(() => {
-    let interval: any = null;
-    if (isTimerRunning && timerSeconds > 0) {
-      interval = setInterval(() => {
-        setTimerSeconds((prev) => prev - 1);
-      }, 1000);
-    } else if (timerSeconds === 0 && isTimerRunning) {
-      setIsTimerRunning(false);
-      try {
-        const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(800, audioCtx.currentTime);
-        osc.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.3);
-      } catch (e) {}
-    }
-    return () => clearInterval(interval);
-  }, [isTimerRunning, timerSeconds]);
+  const [replaceCategoryFilter, setReplaceCategoryFilter] = useState<string>('all');
+  const [replaceSearchQuery, setReplaceSearchQuery] = useState<string>('');
 
   const startTimer = (seconds: number, exerciseName?: string) => {
-    setTimerInitial(seconds);
-    setTimerSeconds(seconds);
-    setIsTimerRunning(true);
     setRequestedRestSeconds(seconds);
     if (exerciseName) {
       setActiveExerciseName(exerciseName);
@@ -146,8 +139,21 @@ export const WorkoutView: React.FC = () => {
   };
 
   const handleReplaceExerciseSubmit = async (replacementLibId: string) => {
+    const detailedItem = DETAILED_EXERCISE_LIBRARY.find((e) => e.id === replacementLibId);
     const libItem = EXERCISE_LIBRARY.find((e) => e.id === replacementLibId);
-    if (!libItem || !replacingExerciseId) return;
+    if ((!detailedItem && !libItem) || !replacingExerciseId) return;
+
+    const userExp = (userExperience as 'beginner' | 'intermediate' | 'advanced') || 'beginner';
+    const guidance = detailedItem?.experienceGuidance[userExp] || {
+      sets: libItem?.defaultSets || 3,
+      reps: libItem?.defaultReps || '10-12 reps',
+      restSeconds: libItem?.restSeconds || 60,
+    };
+
+    const exName = detailedItem?.name || libItem?.name || '';
+    const exMuscle = detailedItem?.targetMuscle || libItem?.targetMuscle || '';
+    const exInstructions = detailedItem ? detailedItem.stepByStepInstructions.join(' ') : libItem?.instructions || '';
+    const exEquipment = detailedItem?.equipmentDetails || (libItem?.equipment === 'bodyweight' ? 'None (Bodyweight)' : 'Equipment Needed');
 
     const updatedSplit = workoutSplit.map((day, idx) => {
       if (idx !== selectedDayIdx) return day;
@@ -157,13 +163,15 @@ export const WorkoutView: React.FC = () => {
           if (ex.id !== replacingExerciseId) return ex;
           return {
             ...ex,
-            name: libItem.name,
-            targetMuscle: libItem.targetMuscle,
-            sets: libItem.defaultSets,
-            reps: libItem.defaultReps,
-            restSeconds: libItem.restSeconds,
-            instructions: libItem.instructions,
-            equipmentNeeded: libItem.equipment === 'bodyweight' ? 'None (Bodyweight)' : 'Equipment Needed',
+            id: `${replacementLibId}-${Date.now()}`,
+            exerciseId: replacementLibId,
+            name: exName,
+            targetMuscle: exMuscle,
+            sets: guidance.sets,
+            reps: guidance.reps,
+            restSeconds: guidance.restSeconds,
+            instructions: exInstructions,
+            equipmentNeeded: exEquipment,
           };
         }),
       };
@@ -358,6 +366,7 @@ export const WorkoutView: React.FC = () => {
 
                   {/* AI-Generated Instructional Exercise Video */}
                   <ExerciseInstructionVideo
+                    exerciseId={exercise.exerciseId || exercise.id}
                     exerciseName={exercise.name}
                     targetMuscle={exercise.targetMuscle}
                     instructions={exercise.instructions}
@@ -503,36 +512,111 @@ export const WorkoutView: React.FC = () => {
 
       {/* Replace Exercise Selector Modal */}
       {replacingExerciseId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in text-white">
-          <div className="w-full max-w-lg bg-[#0b142d] rounded-3xl p-6 shadow-2xl border border-[#1b2b54] space-y-4 max-h-[85vh] overflow-y-auto text-xs">
-            <div className="flex items-center justify-between pb-2 border-b border-[#17254a]">
-              <h3 className="font-extrabold text-base text-white">Choose Replacement Exercise</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in text-white">
+          <div className="w-full max-w-xl bg-[#08101d] rounded-3xl p-6 shadow-2xl border border-white/10 space-y-4 max-h-[88vh] overflow-y-auto text-xs">
+            <div className="flex items-center justify-between pb-2 border-b border-white/10">
+              <div className="flex items-center gap-2">
+                <ArrowRightLeft className="w-5 h-5 text-[#38bdf8]" />
+                <div>
+                  <h3 className="font-extrabold text-base text-white font-manrope">Choose Replacement Exercise</h3>
+                  <span className="text-[10px] text-zinc-400 font-mono">
+                    All exercises include 3D anatomical form animations & working muscle highlights
+                  </span>
+                </div>
+              </div>
               <button
                 onClick={() => setReplacingExerciseId(null)}
-                className="p-1 text-slate-400 hover:text-white"
+                className="p-1 text-zinc-400 hover:text-white"
               >
                 ✕
               </button>
             </div>
 
-            <div className="space-y-2">
-              {EXERCISE_LIBRARY.map((item) => (
-                <div
-                  key={item.id}
-                  onClick={() => handleReplaceExerciseSubmit(item.id)}
-                  className="p-3 rounded-2xl border border-[#17254a] hover:border-blue-500 bg-[#070e22] cursor-pointer transition flex items-center justify-between"
+            {/* Search Input */}
+            <div>
+              <input
+                type="text"
+                placeholder="Search curls, push-ups, squats, flyes, dips, crunches..."
+                value={replaceSearchQuery}
+                onChange={(e) => setReplaceSearchQuery(e.target.value)}
+                className="w-full px-3.5 py-2.5 bg-black border border-white/10 rounded-xl text-xs text-white placeholder-zinc-500 focus:ring-2 focus:ring-[#38bdf8]"
+              />
+            </div>
+
+            {/* Category Filter Pills */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-[11px] font-manrope">
+              {[
+                { id: 'all', label: 'All' },
+                { id: 'chest', label: 'Chest' },
+                { id: 'biceps', label: 'Biceps' },
+                { id: 'triceps', label: 'Triceps' },
+                { id: 'shoulders', label: 'Shoulders' },
+                { id: 'back', label: 'Back' },
+                { id: 'legs', label: 'Legs' },
+                { id: 'core', label: 'Core' },
+                { id: 'full_body', label: 'Full Body' },
+              ].map((cat) => (
+                <button
+                  key={cat.id}
+                  onClick={() => setReplaceCategoryFilter(cat.id)}
+                  className={`px-3 py-1.5 rounded-xl font-bold whitespace-nowrap transition ${
+                    replaceCategoryFilter === cat.id
+                      ? 'bg-[#38bdf8] text-black font-extrabold shadow'
+                      : 'bg-black/60 text-zinc-400 border border-white/5 hover:text-white hover:bg-white/5'
+                  }`}
                 >
-                  <div>
-                    <h5 className="font-bold text-white">{item.name}</h5>
-                    <span className="text-[11px] text-slate-400">
-                      {item.targetMuscle} • {item.equipment}
-                    </span>
-                  </div>
-                  <button className="px-3 py-1 bg-blue-600 text-white font-extrabold rounded-lg text-[11px]">
-                    Select
-                  </button>
-                </div>
+                  {cat.label}
+                </button>
               ))}
+            </div>
+
+            {/* Exercise List */}
+            <div className="space-y-2 pt-1">
+              {DETAILED_EXERCISE_LIBRARY.filter((item) => {
+                if (replaceCategoryFilter !== 'all' && item.category !== replaceCategoryFilter) return false;
+                if (replaceSearchQuery.trim()) {
+                  const q = replaceSearchQuery.toLowerCase();
+                  return (
+                    item.name.toLowerCase().includes(q) ||
+                    item.targetMuscle.toLowerCase().includes(q) ||
+                    item.primaryMuscles.some((m) => m.toLowerCase().includes(q))
+                  );
+                }
+                return true;
+              }).map((item) => {
+                const userExp = (userExperience as 'beginner' | 'intermediate' | 'advanced') || 'beginner';
+                const guidance = item.experienceGuidance[userExp] || item.experienceGuidance.beginner;
+
+                return (
+                  <div
+                    key={item.id}
+                    onClick={() => handleReplaceExerciseSubmit(item.id)}
+                    className="p-3.5 rounded-2xl border border-white/5 hover:border-[#38bdf8]/50 bg-black/60 hover:bg-zinc-950 cursor-pointer transition flex items-center justify-between gap-3 group"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <h5 className="font-extrabold text-white text-xs group-hover:text-[#38bdf8] transition font-manrope">
+                          {item.name}
+                        </h5>
+                        <span className="px-2 py-0.2 rounded bg-[#ff4500]/15 text-[#ff7043] border border-[#ff4500]/30 font-mono text-[9px] font-bold">
+                          {item.targetMuscle}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 text-[10px] text-zinc-400 font-mono">
+                        <span className="capitalize">{item.equipment}</span>
+                        <span>•</span>
+                        <span>{guidance.sets} sets × {guidance.reps}</span>
+                        <span>•</span>
+                        <span>{guidance.restSeconds}s rest</span>
+                      </div>
+                    </div>
+
+                    <button className="px-3.5 py-1.5 bg-[#38bdf8] hover:bg-[#0ea5e9] text-black font-extrabold rounded-xl text-xs font-manrope shrink-0 shadow transition active:scale-95">
+                      Select
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

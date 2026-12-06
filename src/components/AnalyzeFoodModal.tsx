@@ -10,6 +10,8 @@ import {
   CheckCircle,
   Utensils,
   Flame,
+  RotateCcw,
+  Loader2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
@@ -126,27 +128,75 @@ export const AnalyzeFoodModal: React.FC = () => {
   };
 
   const analyzeImage = async () => {
-    if (!selectedImage) return;
+    if (isAnalyzing || !selectedImage) return;
     setIsAnalyzing(true);
     setErrorMsg(null);
     setHasAnalyzed(false);
+    // Clear previous results to prevent showing stale or incorrect data
+    setDetectedItems([]);
+    setNotes('');
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 60000);
 
     try {
       const res = await fetch('/api/analyze-food', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           imageBase64: selectedImage,
           mimeType: selectedMimeType,
         }),
       });
 
-      if (!res.ok) {
-        const errJson = await res.json().catch(() => null);
-        throw new Error(errJson?.error || 'Analysis request failed. Please check the image and try again.');
+      clearTimeout(timeoutId);
+
+      // 1. Inspect Content-Type header and read body safely
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+      const rawText = await res.text();
+
+      // 2. Detect HTML responses (e.g., Nginx warmup.html, gateway proxies, or server error pages)
+      const isHtmlResponse =
+        contentType.includes('text/html') ||
+        rawText.trim().startsWith('<') ||
+        rawText.toLowerCase().includes('<!doctype') ||
+        rawText.toLowerCase().includes('<html');
+
+      if (isHtmlResponse) {
+        throw new Error('Food analysis is temporarily unavailable. Your photo is saved. Please try again shortly.');
       }
 
-      const data = await res.json();
+      // 3. Safely parse JSON without throwing unhandled syntax errors
+      let data: any = null;
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        throw new Error('Food analysis is temporarily unavailable. Your photo is saved. Please try again shortly.');
+      }
+
+      // 4. Handle non-200 HTTP status codes with clear, user-friendly messages
+      if (!res.ok) {
+        let errorText = 'Food analysis is temporarily unavailable. Your photo is saved. Please try again shortly.';
+        if (res.status === 413) {
+          errorText = 'The uploaded photo is too large. Please select a smaller photo or take a new picture.';
+        } else if (res.status === 401 || res.status === 403) {
+          errorText = 'AI vision authorization error. Please check your API key in Settings > Secrets.';
+        } else if (res.status === 404) {
+          errorText = 'Food recognition service endpoint not found. Please try again.';
+        } else if (res.status === 429) {
+          errorText = 'AI vision service is experiencing high demand. Your photo is saved. Please retry in a moment.';
+        } else if (data?.error) {
+          errorText = data.error;
+        }
+        throw new Error(errorText);
+      }
+
+      // 5. Handle structured application response
+      if (data.isTemporaryUnavailable) {
+        throw new Error(data.error || 'Food analysis is temporarily unavailable. Your photo is saved. Please try again shortly.');
+      }
+
       setHasAnalyzed(true);
       setIsFoodDetected(data.isFoodDetected !== false);
 
@@ -174,7 +224,13 @@ export const AnalyzeFoodModal: React.FC = () => {
       setDisclaimer(data.disclaimer || '');
       setDataSource(data.dataSource || '');
     } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to analyze food image with AI vision. Please try again.');
+      clearTimeout(timeoutId);
+      // Clean, user-friendly message without raw API error JSON, stack traces, or technical error messages
+      const isAbort = err?.name === 'AbortError';
+      const msg = isAbort
+        ? 'Food analysis is taking longer than usual. Your photo is saved. Please try again.'
+        : (err?.message || 'Food analysis is temporarily unavailable. Your photo is saved. Please try again shortly.');
+      setErrorMsg(msg);
       setHasAnalyzed(true);
     } finally {
       setIsAnalyzing(false);
@@ -377,19 +433,70 @@ export const AnalyzeFoodModal: React.FC = () => {
                 </button>
               </div>
 
-              {detectedItems.length === 0 && !hasAnalyzed && (
+              {/* During Scanning: show simple status "Analyzing your food…" */}
+              {isAnalyzing && (
+                <div className="w-full py-4 px-4 bg-[#a4ff78]/10 border border-[#a4ff78]/30 rounded-2xl flex items-center justify-center gap-2.5 font-manrope">
+                  <Loader2 className="w-4 h-4 animate-spin text-[#a4ff78] shrink-0" />
+                  <span className="font-bold text-sm text-white">Analyzing your food…</span>
+                </div>
+              )}
+
+              {/* Initial Action: Analyze Food Now button */}
+              {detectedItems.length === 0 && !hasAnalyzed && !isAnalyzing && !errorMsg && (
                 <button
                   type="button"
                   onClick={analyzeImage}
                   disabled={isAnalyzing}
-                  className="w-full py-3.5 bg-[#ef233c] hover:bg-red-700 disabled:opacity-60 text-white font-extrabold rounded-xl text-sm shadow-lg shadow-red-600/30 transition flex items-center justify-center gap-2 font-manrope"
+                  className="w-full py-3.5 bg-[#a4ff78] hover:bg-[#8ee663] disabled:opacity-60 text-black font-extrabold rounded-xl text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2 font-manrope cursor-pointer"
                 >
-                  <Sparkles className="w-4 h-4" />
-                  <span>{isAnalyzing ? 'Detecting visible foods & calculating portion nutrition...' : 'Analyze Food Now'}</span>
+                  <Sparkles className="w-4 h-4 text-black" />
+                  <span>Analyze Food Now</span>
                 </button>
               )}
 
-              {detectedItems.length === 0 && hasAnalyzed && !isFoodDetected && (
+              {/* Error or Temporary Unavailability: preserved image with Retry button */}
+              {errorMsg && !isAnalyzing && (
+                <div className="p-4 bg-amber-950/25 border border-amber-500/30 rounded-2xl space-y-3">
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0 text-sm font-bold">
+                      ⚠️
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="font-bold text-white text-sm font-manrope">Notice</h4>
+                      <p className="text-xs text-amber-200/90 mt-0.5 leading-relaxed">
+                        {errorMsg}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={analyzeImage}
+                      disabled={isAnalyzing}
+                      className="px-4 py-2 bg-[#a4ff78] hover:bg-[#8ee663] disabled:opacity-50 text-black font-extrabold rounded-xl text-xs transition flex items-center gap-1.5 shadow-md shadow-emerald-500/20 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Retry</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={addItem}
+                      className="px-3.5 py-2 bg-zinc-900 hover:bg-zinc-800 text-white font-bold rounded-xl text-xs transition border border-zinc-700 cursor-pointer"
+                    >
+                      + Add Food Manually
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="px-3.5 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-medium rounded-xl text-xs transition border border-zinc-800 cursor-pointer"
+                    >
+                      Change Photo
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {detectedItems.length === 0 && hasAnalyzed && !isFoodDetected && !errorMsg && !isAnalyzing && (
                 <div className="p-4 bg-black rounded-2xl border border-zinc-800 text-center space-y-3">
                   <div className="w-10 h-10 mx-auto rounded-full bg-red-500/10 text-[#ef233c] flex items-center justify-center font-bold text-lg">
                     🍽️
@@ -411,26 +518,13 @@ export const AnalyzeFoodModal: React.FC = () => {
                     <button
                       type="button"
                       onClick={addItem}
-                      className="px-4 py-2 bg-[#ef233c] hover:bg-red-700 text-white font-extrabold rounded-xl text-xs shadow-md shadow-red-600/30 transition font-manrope"
+                      className="px-4 py-2 bg-[#a4ff78] hover:bg-[#8ee663] text-black font-extrabold rounded-xl text-xs shadow-md shadow-emerald-500/20 transition font-manrope"
                     >
                       + Add Food Manually
                     </button>
                   </div>
                 </div>
               )}
-            </div>
-          )}
-
-          {errorMsg && (
-            <div className="p-3 bg-red-950/40 text-red-300 border border-red-800 rounded-xl text-xs flex items-center justify-between gap-2">
-              <span>{errorMsg}</span>
-              <button
-                type="button"
-                onClick={analyzeImage}
-                className="px-2.5 py-1 bg-red-900/60 hover:bg-red-900 text-white font-bold rounded-lg text-[10px] shrink-0"
-              >
-                Retry
-              </button>
             </div>
           )}
 

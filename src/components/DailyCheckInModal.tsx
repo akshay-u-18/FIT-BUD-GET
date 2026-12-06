@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, CheckCircle, Scale, Zap, Dumbbell, Droplets, Moon, FileText, Sparkles } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
@@ -13,6 +13,20 @@ export const DailyCheckInModal: React.FC = () => {
   const [notes, setNotes] = useState<string>(todayLog.notes || '');
   const [mealsCompleted, setMealsCompleted] = useState<string[]>(todayLog.mealsCompleted || ['m1', 'm2', 'm3']);
   const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isCheckInModalOpen) {
+      setWeight(todayLog.weightKg || user?.profile?.weightKg || 65);
+      setEnergy(todayLog.energyLevel || 4);
+      setWorkoutCompleted(todayLog.workoutCompleted || false);
+      setWaterMl(todayLog.waterIntakeMl || 2000);
+      setSleepHours(todayLog.sleepHours || 7.5);
+      setNotes(todayLog.notes || '');
+      setMealsCompleted(todayLog.mealsCompleted || ['m1', 'm2', 'm3']);
+      setSaveError(null);
+    }
+  }, [isCheckInModalOpen, todayLog, user?.profile?.weightKg]);
 
   if (!isCheckInModalOpen) return null;
 
@@ -62,6 +76,7 @@ export const DailyCheckInModal: React.FC = () => {
       setIsCheckInModalOpen(false);
     } catch (e) {
       console.error('Failed to save log:', e);
+      setSaveError('Could not save your daily check-in right now. Please try again.');
     } finally {
       setIsSaving(false);
     }
@@ -258,6 +273,12 @@ export const DailyCheckInModal: React.FC = () => {
               className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white placeholder-zinc-600 focus:ring-2 focus:ring-[#ef233c] focus:outline-none"
             />
           </div>
+
+          {saveError && (
+            <div className="p-3 bg-red-950/50 border border-red-500/40 rounded-xl text-xs text-red-300 font-semibold">
+              {saveError}
+            </div>
+          )}
         </div>
 
         {/* Footer */}
