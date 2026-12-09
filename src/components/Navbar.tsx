@@ -19,6 +19,7 @@ import { useApp } from '../context/AppContext';
 
 export const Navbar: React.FC = () => {
   const {
+    user,
     activeTab,
     setActiveTab,
     unreadNotifsCount,
@@ -28,11 +29,13 @@ export const Navbar: React.FC = () => {
     setIsSlidesModalOpen,
   } = useApp();
 
+  const hasProfile = Boolean(user && user.profile);
   const [isNotifDropdownOpen, setIsNotifDropdownOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const scrollToSection = (sectionId: string) => {
     setIsMobileMenuOpen(false);
+    if (!hasProfile) return;
     if (activeTab !== 'home') {
       setActiveTab('home');
       setTimeout(() => {
@@ -55,6 +58,7 @@ export const Navbar: React.FC = () => {
 
   const handleNavClick = (tab: 'home' | 'diet' | 'workout') => {
     setIsMobileMenuOpen(false);
+    if (!hasProfile) return;
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -75,7 +79,13 @@ export const Navbar: React.FC = () => {
           </span>
         </div>
 
-        {/* Right Actions: Notifications & My Profile */}
+        {/* Right Actions: Notifications & My Profile (or Setup Required badge) */}
+        {!hasProfile ? (
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#a4ff78]/15 border border-[#a4ff78]/35 text-[#a4ff78] text-[11px] font-bold font-manrope">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Profile Setup Required</span>
+          </div>
+        ) : (
         <div className="flex items-center gap-3">
           {/* Notifications Bell */}
           <div className="relative">
@@ -149,10 +159,11 @@ export const Navbar: React.FC = () => {
             {isMobileMenuOpen ? <X className="w-4 h-4 text-[#a4ff78]" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
+        )}
       </nav>
 
       {/* Mobile Drawer */}
-      {isMobileMenuOpen && (
+      {hasProfile && isMobileMenuOpen && (
         <div className="max-w-5xl mx-auto mt-2 bg-black/95 border border-white/10 rounded-2xl p-4 shadow-2xl backdrop-blur-2xl animate-fade-up">
           <div className="grid grid-cols-2 gap-2 pb-3 border-b border-zinc-800">
             <button

@@ -24,6 +24,8 @@ interface AppContextType {
   updatePlan: (plan: Partial<UserPlan>) => Promise<void>;
   regenerateAllPlans: (profile: UserProfile, userName?: string, userEmail?: string) => Promise<void>;
   startNewProfileCreation: () => void;
+  welcomeMessage: string | null;
+  dismissWelcomeMessage: () => void;
   // Daily Logs & Check-in
   todayLog: DailyLog;
   saveTodayLog: (logUpdate: Partial<DailyLog>) => Promise<void>;
@@ -87,9 +89,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [activeTab, setActiveTab] = useState<'home' | 'diet' | 'workout' | 'routine' | 'progress' | 'foods' | 'settings'>('home');
+  const [activeTabState, setActiveTabState] = useState<'home' | 'diet' | 'workout' | 'routine' | 'progress' | 'foods' | 'settings'>('home');
   const [notifications, setNotifications] = useState<InAppNotification[]>([]);
   const [alreadyTriggeredReminders] = useState<Set<string>>(new Set());
+  const [welcomeMessage, setWelcomeMessage] = useState<string | null>(null);
+
+  const setActiveTab = (tab: 'home' | 'diet' | 'workout' | 'routine' | 'progress' | 'foods' | 'settings') => {
+    if (!user || !user.profile) {
+      setActiveTabState('home');
+      return;
+    }
+    setActiveTabState(tab);
+  };
+  const activeTab = !user || !user.profile ? 'home' : activeTabState;
+  const dismissWelcomeMessage = () => setWelcomeMessage(null);
 
   // Modals
   const [isCheckInModalOpen, setIsCheckInModalOpen] = useState(false);
@@ -109,11 +122,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const currency = user?.profile?.currency || '₹';
 
-  // Load current user profile from server
+  // Load current user profile from server (never bypass setup with demo user)
   const loadUserData = async (activeId?: string) => {
     const id = activeId || token;
     if (!id) {
-      await loadDemoUser();
+      setUser(null);
       setIsLoading(false);
       return;
     }
@@ -127,16 +140,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (data?.user) {
           setUser(data.user);
         } else {
-          await loadDemoUser();
+          localStorage.removeItem(TOKEN_KEY);
+          setToken(null);
+          setUser(null);
         }
       } else {
         localStorage.removeItem(TOKEN_KEY);
         setToken(null);
-        await loadDemoUser();
+        setUser(null);
       }
     } catch (err) {
       console.warn('Failed to load user from backend:', err);
-      await loadDemoUser();
+      setUser(null);
     } finally {
       setIsLoading(false);
     }
@@ -167,23 +182,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [user?.notificationSettings]);
 
   const loginWithEmail = async (email: string) => {
-    try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      });
-      if (res.ok) {
-        const data = await safeParseJson<{ token: string; user: User }>(res);
-        if (data?.token && data?.user) {
-          localStorage.setItem(TOKEN_KEY, data.token);
-          setToken(data.token);
-          setUser(data.user);
-          setIsOnboardingOpen(!data.user.profile);
-        }
-      }
-    } catch (err) {
-      console.error('Login failed:', err);
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    const data = await safeParseJson<{ token?: string; user?: User; error?: string }>(res);
+    if (!res.ok || !data?.token || !data?.user) {
+      throw new Error(data?.error || 'No profile found with that email.');
+    }
+    localStorage.setItem(TOKEN_KEY, data.token);
+    setToken(data.token);
+    setUser(data.user);
+    setIsOnboardingOpen(false);
+    if (data.user.profile) {
+      setWelcomeMessage(`Welcome back, ${data.user.name}! Your personalised fitness plan is loaded.`);
+      setActiveTabState('home');
     }
   };
 
@@ -228,6 +242,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     localStorage.removeItem(TOKEN_KEY);
     setToken(null);
     setUser(null);
+    setWelcomeMessage(null);
+    setActiveTabState('home');
   };
 
   const updateAccount = async (name: string, email?: string) => {
@@ -296,6 +312,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const regenerateAllPlans = async (profile: UserProfile, userName?: string, userEmail?: string) => {
+    const wasProfileConfigured = Boolean(user?.profile);
     let activeUser = user;
     let activeId = activeUser?.id;
 
@@ -303,48 +320,53 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!activeUser || !activeId) {
       const chosenName = userName?.trim() || 'My Profile';
       const chosenEmail = userEmail?.trim() || `athlete_${Date.now()}@fitbudget.app`;
-      try {
-        const regRes = await fetch('/api/auth/register', {
+      const regRes = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: chosenName, email: chosenEmail }),
+      });
+      if (regRes.ok) {
+        const regData = await safeParseJson<{ token: string; user: User }>(regRes);
+        if (regData?.token && regData?.user) {
+          localStorage.setItem(TOKEN_KEY, regData.token);
+          setToken(regData.token);
+          activeUser = regData.user;
+          activeId = regData.token;
+          setUser(regData.user);
+        }
+      } else {
+        // If exists, login with email
+        const logRes = await fetch('/api/auth/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: chosenName, email: chosenEmail }),
+          body: JSON.stringify({ email: chosenEmail }),
         });
-        if (regRes.ok) {
-          const regData = await safeParseJson<{ token: string; user: User }>(regRes);
-          if (regData?.token && regData?.user) {
-            localStorage.setItem(TOKEN_KEY, regData.token);
-            setToken(regData.token);
-            activeUser = regData.user;
-            activeId = regData.token;
-            setUser(regData.user);
-          }
-        } else {
-          // If exists, login with email
-          const logRes = await fetch('/api/auth/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: chosenEmail }),
-          });
-          if (logRes.ok) {
-            const logData = await safeParseJson<{ token: string; user: User }>(logRes);
-            if (logData?.token && logData?.user) {
-              localStorage.setItem(TOKEN_KEY, logData.token);
-              setToken(logData.token);
-              activeUser = logData.user;
-              activeId = logData.token;
-              setUser(logData.user);
-            }
+        if (logRes.ok) {
+          const logData = await safeParseJson<{ token: string; user: User }>(logRes);
+          if (logData?.token && logData?.user) {
+            localStorage.setItem(TOKEN_KEY, logData.token);
+            setToken(logData.token);
+            activeUser = logData.user;
+            activeId = logData.token;
+            setUser(logData.user);
           }
         }
-      } catch (err) {
-        console.error('Error during profile registration:', err);
       }
-    } else if (userName && userName.trim() && activeUser.name !== userName.trim()) {
-      // Update account name if user changed it in onboarding
-      await updateAccount(userName.trim(), userEmail?.trim());
+    } else if (
+      (userName && userName.trim() && activeUser.name !== userName.trim()) ||
+      (userEmail && userEmail.trim() && activeUser.email !== userEmail.trim())
+    ) {
+      await updateAccount(userName?.trim() || activeUser.name, userEmail?.trim());
+      activeUser = {
+        ...activeUser,
+        name: userName?.trim() || activeUser.name,
+        email: userEmail?.trim() || activeUser.email,
+      };
     }
 
-    if (!activeId) return;
+    if (!activeId || !activeUser) {
+      throw new Error('Could not initialize user profile session.');
+    }
 
     const calc = calculatePersonalizedPlan({
       age: profile.age,
@@ -382,10 +404,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       healthInfo: profile.healthInfo,
       dailyBudget: calc.dailyBudget,
       customPrices: activeUser?.customPrices,
+      goal: profile.goal,
     });
 
     const newWorkoutSplit = generatePersonalizedWorkout({
       goal: profile.goal,
+      activityLevel: profile.activityLevel,
       experience: profile.experience,
       equipment: profile.equipment,
       workoutDaysPerWeek: profile.workoutDaysPerWeek,
@@ -399,6 +423,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       workEndTime: profile.workEndTime,
       preferredWorkoutTime: profile.preferredWorkoutTime,
       workoutDurationMinutes: profile.workoutDurationMinutes,
+      goal: profile.goal,
+      activityLevel: profile.activityLevel,
+      meals: newMeals,
+      workoutSplit: newWorkoutSplit,
     });
 
     const newPlan: UserPlan = {
@@ -406,23 +434,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       workoutSplit: newWorkoutSplit,
       dailyRoutine: newDailyRoutine,
       updatedAt: new Date().toISOString(),
+      isCustomized: false,
     };
 
     // Save profile and plan to backend
     await updateProfile(enrichedProfile, activeId);
     await updatePlan(newPlan, activeId);
 
-    // Refresh state
+    const finalName = userName?.trim() || activeUser.name;
+    // Refresh state atomically
     setUser((prev) => {
-      if (!prev) return null;
+      const base = prev || activeUser!;
       return {
-        ...prev,
+        ...base,
+        name: finalName,
+        email: userEmail?.trim() || base.email,
         profile: enrichedProfile,
         plan: newPlan,
       };
     });
-    if (!user?.profile) {
-      setActiveTab('home');
+
+    if (!wasProfileConfigured) {
+      const msg = `Welcome, ${finalName}! Your personalised plan is ready (${calc.targetCalories} kcal/day · ${calc.targetProteinGrams}g protein · within ${profile.currency || '₹'}${calc.dailyBudget}/day).`;
+      setWelcomeMessage(msg);
+      const welcomeNotif = sendNotification('Personalised Plan Created!', msg, '🎉');
+      setNotifications((prev) => [welcomeNotif, ...prev]);
+      setActiveTabState('home');
     }
   };
 
@@ -487,6 +524,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       isWorkoutDay,
       workoutType,
       workoutDuration,
+      goal: profile.goal,
     });
 
     const updatedPlan: UserPlan = {
@@ -770,6 +808,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         startNewPlanWithBudget,
         updateAccount,
         startNewProfileCreation,
+        welcomeMessage,
+        dismissWelcomeMessage,
         setTodayWorkoutActivity,
         regenerateDietOnly,
       }}

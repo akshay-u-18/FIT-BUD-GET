@@ -1,5 +1,6 @@
 import express, { Request, Response } from 'express';
 import path from 'path';
+import crypto from 'crypto';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
 import {
@@ -256,18 +257,30 @@ async function callGeminiVision(contents: any, config: any) {
   throw lastErr || new Error('All vision models unavailable');
 }
 
-// Authentication helper
-function getUserIdFromReq(req: Request): string {
+// Sanitize user objects before returning to client (never expose passwordHash)
+function sanitizeUser(user: User): Omit<User, 'passwordHash'> {
+  const { passwordHash: _omitted, ...safeUser } = user;
+  return safeUser;
+}
+
+function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+// Authentication helper: extracts explicit Bearer token or x-user-id header
+function getUserIdFromReq(req: Request): string | null {
   const authHeader = req.headers.authorization;
   if (authHeader && authHeader.startsWith('Bearer ')) {
-    return authHeader.substring(7);
+    const token = authHeader.substring(7).trim();
+    if (token) return token;
   }
   const customHeader = req.headers['x-user-id'];
-  if (typeof customHeader === 'string' && customHeader) {
-    return customHeader;
+  if (typeof customHeader === 'string' && customHeader.trim()) {
+    return customHeader.trim();
   }
-  // Default to demo-user-123 if not provided
-  return 'demo-user-123';
+  return null;
 }
 
 // ==================== SYSTEM & HEALTH ROUTES ====================
@@ -286,14 +299,17 @@ app.get('/api/health', (_req: Request, res: Response) => {
 
 app.post('/api/auth/register', (req: Request, res: Response) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password } = req.body || {};
     if (!email || !name) {
       return res.status(400).json({ error: 'Name and email are required' });
     }
 
-    const cleanEmail = String(email).trim().toLowerCase();
-    const cleanName = String(name).trim();
+    const cleanEmail = String(email).trim().toLowerCase().slice(0, 180);
+    const cleanName = String(name).trim().slice(0, 100);
 
+    if (!cleanName || cleanName.length < 1) {
+      return res.status(400).json({ error: 'A valid name is required' });
+    }
     if (!cleanEmail.includes('@') || cleanEmail.length < 5) {
       return res.status(400).json({ error: 'A valid email address is required' });
     }
@@ -304,38 +320,42 @@ app.post('/api/auth/register', (req: Request, res: Response) => {
     }
 
     const newUser: User = {
-      id: `usr-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+      id: `usr-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`,
       name: cleanName,
       email: cleanEmail,
-      passwordHash: password ? 'hashed_' + password : undefined,
+      passwordHash: typeof password === 'string' && password.length > 0 ? hashPassword(password) : undefined,
+      isDemo: false,
       createdAt: new Date().toISOString(),
       logs: [],
       customPrices: {},
     };
 
     saveUser(newUser);
-    return res.json({ token: newUser.id, user: newUser });
+    return res.json({ token: newUser.id, user: sanitizeUser(newUser) });
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: 'Failed to register user' });
   }
 });
 
 app.post('/api/auth/login', (req: Request, res: Response) => {
   try {
-    const { email } = req.body;
-    if (!email) {
+    const { email } = req.body || {};
+    if (!email || typeof email !== 'string') {
       return res.status(400).json({ error: 'Email is required' });
     }
 
-    const cleanEmail = String(email).trim().toLowerCase();
+    const cleanEmail = email.trim().toLowerCase().slice(0, 180);
+    if (!cleanEmail.includes('@') || cleanEmail.length < 5) {
+      return res.status(400).json({ error: 'A valid email address is required' });
+    }
 
     let user = getUserByEmail(cleanEmail);
     if (!user) {
-      // Auto-create for convenience if not existing
       user = {
-        id: `usr-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+        id: `usr-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`,
         name: cleanEmail.split('@')[0],
         email: cleanEmail,
+        isDemo: false,
         createdAt: new Date().toISOString(),
         logs: [],
         customPrices: {},
@@ -343,9 +363,9 @@ app.post('/api/auth/login', (req: Request, res: Response) => {
       saveUser(user);
     }
 
-    return res.json({ token: user.id, user });
+    return res.json({ token: user.id, user: sanitizeUser(user) });
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: 'Login failed' });
   }
 });
 
@@ -355,25 +375,29 @@ app.post('/api/auth/demo', (_req: Request, res: Response) => {
     if (!demoUser) {
       return res.status(404).json({ error: 'Demo user unavailable' });
     }
-    return res.json({ token: demoUser.id, user: demoUser });
+    return res.json({ token: demoUser.id, user: sanitizeUser(demoUser) });
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: 'Failed to load demo profile' });
   }
 });
 
 app.get('/api/auth/me', (req: Request, res: Response) => {
   const userId = getUserIdFromReq(req);
+  if (!userId) {
+    return res.status(401).json({ error: 'Authentication token required' });
+  }
   const user = getUserById(userId);
   if (!user) {
     return res.status(404).json({ error: 'User not found' });
   }
-  return res.json({ user });
+  return res.json({ user: sanitizeUser(user) });
 });
 
 // ==================== USER PROFILE & PLAN ROUTES ====================
 
 app.get('/api/user/profile', (req: Request, res: Response) => {
   const userId = getUserIdFromReq(req);
+  if (!userId) return res.status(401).json({ error: 'Unauthorized' });
   const user = getUserById(userId);
   if (!user) return res.status(404).json({ error: 'User not found' });
   return res.json({ profile: user.profile });
@@ -381,30 +405,55 @@ app.get('/api/user/profile', (req: Request, res: Response) => {
 
 app.post('/api/user/profile', (req: Request, res: Response) => {
   const userId = getUserIdFromReq(req);
+  if (!userId) return res.status(401).json({ error: 'Unauthorized' });
   const user = getUserById(userId);
   if (!user) return res.status(404).json({ error: 'User not found' });
 
-  const profile: UserProfile = req.body.profile;
-  user.profile = profile;
+  const profile: UserProfile = req.body?.profile;
+  if (!profile || typeof profile !== 'object') {
+    return res.status(400).json({ error: 'Valid profile payload required' });
+  }
+  const age = Number(profile.age);
+  const heightCm = Number(profile.heightCm);
+  const weightKg = Number(profile.weightKg);
+  const budgetAmount = Number(profile.budgetAmount);
+  if (
+    !Number.isFinite(age) || age < 10 || age > 110 ||
+    !Number.isFinite(heightCm) || heightCm < 80 || heightCm > 260 ||
+    !Number.isFinite(weightKg) || weightKg < 20 || weightKg > 350 ||
+    !Number.isFinite(budgetAmount) || budgetAmount < 20
+  ) {
+    return res.status(400).json({ error: 'Profile metrics (age, height, weight, budget) are outside valid ranges' });
+  }
+
+  user.profile = {
+    ...profile,
+    age,
+    heightCm,
+    weightKg,
+    budgetAmount,
+  };
   saveUser(user);
   return res.json({ success: true, profile: user.profile });
 });
 
 app.post('/api/user/account', (req: Request, res: Response) => {
   const userId = getUserIdFromReq(req);
+  if (!userId) return res.status(401).json({ error: 'Unauthorized' });
   const user = getUserById(userId);
   if (!user) return res.status(404).json({ error: 'User not found' });
 
-  const { name, email } = req.body;
-  if (name) user.name = name.trim();
-  if (email) user.email = email.trim();
+  const { name, email } = req.body || {};
+  if (typeof name === 'string' && name.trim()) user.name = name.trim().slice(0, 100);
+  if (typeof email === 'string' && email.trim() && email.includes('@')) user.email = email.trim().toLowerCase().slice(0, 180);
   user.isDemo = false;
   saveUser(user);
-  return res.json({ success: true, user });
+  return res.json({ success: true, user: sanitizeUser(user) });
 });
 
 app.get('/api/user/plan', (req: Request, res: Response) => {
   const userId = getUserIdFromReq(req);
+  if (!userId) return res.status(401).json({ error: 'Unauthorized' });
   const user = getUserById(userId);
   if (!user) return res.status(404).json({ error: 'User not found' });
   return res.json({ plan: user.plan });
@@ -412,15 +461,16 @@ app.get('/api/user/plan', (req: Request, res: Response) => {
 
 app.post('/api/user/plan', (req: Request, res: Response) => {
   const userId = getUserIdFromReq(req);
+  if (!userId) return res.status(401).json({ error: 'Unauthorized' });
   const user = getUserById(userId);
   if (!user) return res.status(404).json({ error: 'User not found' });
 
   user.plan = {
-    meals: req.body.meals || user.plan?.meals || [],
-    workoutSplit: req.body.workoutSplit || user.plan?.workoutSplit || [],
-    dailyRoutine: req.body.dailyRoutine || user.plan?.dailyRoutine || [],
+    meals: Array.isArray(req.body?.meals) ? req.body.meals : user.plan?.meals || [],
+    workoutSplit: Array.isArray(req.body?.workoutSplit) ? req.body.workoutSplit : user.plan?.workoutSplit || [],
+    dailyRoutine: Array.isArray(req.body?.dailyRoutine) ? req.body.dailyRoutine : user.plan?.dailyRoutine || [],
     updatedAt: new Date().toISOString(),
-    isCustomized: req.body.isCustomized !== undefined ? req.body.isCustomized : user.plan?.isCustomized,
+    isCustomized: req.body?.isCustomized !== undefined ? Boolean(req.body.isCustomized) : user.plan?.isCustomized,
   };
 
   saveUser(user);
@@ -429,6 +479,7 @@ app.post('/api/user/plan', (req: Request, res: Response) => {
 
 app.get('/api/user/logs', (req: Request, res: Response) => {
   const userId = getUserIdFromReq(req);
+  if (!userId) return res.status(401).json({ error: 'Unauthorized' });
   const user = getUserById(userId);
   if (!user) return res.status(404).json({ error: 'User not found' });
   return res.json({ logs: user.logs || [] });
@@ -436,6 +487,7 @@ app.get('/api/user/logs', (req: Request, res: Response) => {
 
 app.get('/api/user/logs/:date', (req: Request, res: Response) => {
   const userId = getUserIdFromReq(req);
+  if (!userId) return res.status(401).json({ error: 'Unauthorized' });
   const user = getUserById(userId);
   if (!user) return res.status(404).json({ error: 'User not found' });
 
@@ -449,6 +501,7 @@ app.get('/api/user/logs/:date', (req: Request, res: Response) => {
 
 app.delete('/api/user/logs/:date', (req: Request, res: Response) => {
   const userId = getUserIdFromReq(req);
+  if (!userId) return res.status(401).json({ error: 'Unauthorized' });
   const user = getUserById(userId);
   if (!user) return res.status(404).json({ error: 'User not found' });
 
@@ -466,12 +519,13 @@ app.delete('/api/user/logs/:date', (req: Request, res: Response) => {
 
 app.post('/api/user/logs', (req: Request, res: Response) => {
   const userId = getUserIdFromReq(req);
+  if (!userId) return res.status(401).json({ error: 'Unauthorized' });
   const user = getUserById(userId);
   if (!user) return res.status(404).json({ error: 'User not found' });
 
-  const logEntry: DailyLog = req.body.log;
-  if (!logEntry || !logEntry.date) {
-    return res.status(400).json({ error: 'Log date is required' });
+  const logEntry: DailyLog = req.body?.log;
+  if (!logEntry || typeof logEntry.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(logEntry.date)) {
+    return res.status(400).json({ error: 'Valid YYYY-MM-DD log date is required' });
   }
 
   user.logs = user.logs || [];
@@ -482,7 +536,6 @@ app.post('/api/user/logs', (req: Request, res: Response) => {
     user.logs.push(logEntry);
   }
 
-  // Sort logs by date ascending
   user.logs.sort((a, b) => a.date.localeCompare(b.date));
 
   saveUser(user);
@@ -491,16 +544,18 @@ app.post('/api/user/logs', (req: Request, res: Response) => {
 
 app.post('/api/user/custom-prices', (req: Request, res: Response) => {
   const userId = getUserIdFromReq(req);
+  if (!userId) return res.status(401).json({ error: 'Unauthorized' });
   const user = getUserById(userId);
   if (!user) return res.status(404).json({ error: 'User not found' });
 
-  const { foodId, price } = req.body;
-  if (!foodId || price === undefined) {
-    return res.status(400).json({ error: 'foodId and price are required' });
+  const { foodId, price } = req.body || {};
+  const numericPrice = Number(price);
+  if (!foodId || typeof foodId !== 'string' || !Number.isFinite(numericPrice) || numericPrice < 0 || numericPrice > 50000) {
+    return res.status(400).json({ error: 'Valid foodId and non-negative price are required' });
   }
 
   user.customPrices = user.customPrices || {};
-  user.customPrices[foodId] = Number(price);
+  user.customPrices[foodId] = numericPrice;
   saveUser(user);
 
   return res.json({ success: true, customPrices: user.customPrices });
@@ -508,22 +563,26 @@ app.post('/api/user/custom-prices', (req: Request, res: Response) => {
 
 app.post('/api/user/notifications', (req: Request, res: Response) => {
   const userId = getUserIdFromReq(req);
+  if (!userId) return res.status(401).json({ error: 'Unauthorized' });
   const user = getUserById(userId);
   if (!user) return res.status(404).json({ error: 'User not found' });
 
-  user.notificationSettings = req.body.settings;
+  user.notificationSettings = req.body?.settings;
   saveUser(user);
   return res.json({ success: true, settings: user.notificationSettings });
 });
 
 app.post('/api/user/export', (req: Request, res: Response) => {
   const userId = getUserIdFromReq(req);
+  if (!userId) return res.status(401).json({ error: 'Unauthorized' });
   const user = getUserById(userId);
   if (!user) return res.status(404).json({ error: 'User not found' });
 
   const safeExport = {
     app: 'FitBudget',
     exportedAt: new Date().toISOString(),
+    name: user.name,
+    email: user.email,
     profile: user.profile,
     plan: user.plan,
     logs: user.logs,
@@ -536,8 +595,8 @@ app.post('/api/user/export', (req: Request, res: Response) => {
 
 app.delete('/api/user/delete', (req: Request, res: Response) => {
   const userId = getUserIdFromReq(req);
+  if (!userId) return res.status(401).json({ error: 'Unauthorized' });
   if (userId === 'demo-user-123') {
-    // Reset demo user rather than deleting permanently
     initDB();
     return res.json({ success: true, message: 'Demo profile reset to default' });
   }

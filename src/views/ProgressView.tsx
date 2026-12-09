@@ -20,11 +20,18 @@ import { analyzeBudget, applyCheaperAlternative } from '../utils/budgetOptimizer
 import { ASSETS } from '../assets/images';
 
 export const ProgressView: React.FC = () => {
-  const { user, updatePlan, updateProfile, updateNotificationSettings, currency } = useApp();
+  const { user, todayLog, saveTodayLog, setIsCheckInModalOpen, updatePlan, updateProfile, updateNotificationSettings, currency } = useApp();
 
   const logs = user?.logs || [];
   const profile = user?.profile;
   const plan = user?.plan;
+
+  const [quickWeight, setQuickWeight] = useState<string>(String(todayLog.weightKg || profile?.weightKg || 65));
+  const [quickSavedMsg, setQuickSavedMsg] = useState<string>('');
+
+  React.useEffect(() => {
+    setQuickWeight(String(todayLog.weightKg || profile?.weightKg || 65));
+  }, [todayLog.weightKg, profile?.weightKg]);
 
   const [timeRange, setTimeRange] = useState<'7' | '30'>('7');
   const [activeChart, setActiveChart] = useState<'weight' | 'calories' | 'protein' | 'spending' | 'water'>('weight');
@@ -125,7 +132,7 @@ export const ProgressView: React.FC = () => {
           <button
             onClick={() => setTimeRange('7')}
             className={`px-3 py-1.5 text-xs font-bold rounded-xl transition font-manrope ${
-              timeRange === '7' ? 'bg-[#ef233c] text-white shadow-md shadow-red-600/30' : 'text-zinc-400 hover:text-white hover:bg-white/5'
+              timeRange === '7' ? 'bg-[#a4ff78] text-[#07100d] shadow-md' : 'text-zinc-400 hover:text-white hover:bg-white/5'
             }`}
           >
             Last 7 Days
@@ -133,11 +140,93 @@ export const ProgressView: React.FC = () => {
           <button
             onClick={() => setTimeRange('30')}
             className={`px-3 py-1.5 text-xs font-bold rounded-xl transition font-manrope ${
-              timeRange === '30' ? 'bg-[#ef233c] text-white shadow-md shadow-red-600/30' : 'text-zinc-400 hover:text-white hover:bg-white/5'
+              timeRange === '30' ? 'bg-[#a4ff78] text-[#07100d] shadow-md' : 'text-zinc-400 hover:text-white hover:bg-white/5'
             }`}
           >
             Last 30 Days
           </button>
+        </div>
+      </div>
+
+      {/* Connected Profile Targets & Quick Progress Updater */}
+      <div className="bg-[#0a1511] rounded-3xl p-5 border border-[#a4ff78]/25 space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <span className="text-[11px] font-bold text-[#a4ff78] uppercase tracking-wider font-mono block">
+              Profile Targets ({profile?.goal?.replace('_', ' ') || 'Fitness'})
+            </span>
+            <p className="text-xs text-zinc-300 mt-0.5">
+              Target: <strong className="text-white">{profile?.calculatedMetrics?.targetCalories || 2000} kcal</strong> ·{' '}
+              <strong className="text-[#a4ff78]">{profile?.calculatedMetrics?.targetProteinGrams || 90}g protein</strong> ·{' '}
+              <strong className="text-amber-300">{currency}{profile?.calculatedMetrics?.targetDailyBudget || profile?.budgetAmount || 150}/day</strong>
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsCheckInModalOpen(true)}
+            className="self-start md:self-auto px-4 py-2 rounded-xl bg-[#a4ff78] hover:bg-[#8def5c] text-[#07100d] text-xs font-black transition active:scale-95"
+          >
+            Log Full Daily Check-In
+          </button>
+        </div>
+
+        {/* Inline Quick Log Controls */}
+        <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-white/10 text-xs">
+          <div className="flex items-center gap-2">
+            <span className="text-zinc-400 font-semibold">Today&apos;s Weight (kg):</span>
+            <input
+              type="number"
+              step="0.1"
+              min="25"
+              max="250"
+              value={quickWeight}
+              onChange={(e) => setQuickWeight(e.target.value)}
+              className="w-20 px-2.5 py-1.5 bg-black/60 border border-white/15 rounded-xl font-bold text-white focus:outline-none focus:ring-2 focus:ring-[#a4ff78]"
+            />
+            <button
+              type="button"
+              onClick={async () => {
+                const w = Number(quickWeight);
+                if (!w || w < 25 || w > 250) return;
+                await saveTodayLog({ weightKg: w });
+                setQuickSavedMsg('Weight updated!');
+                setTimeout(() => setQuickSavedMsg(''), 1800);
+              }}
+              className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold border border-white/10 transition"
+            >
+              Update
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={async () => {
+              await saveTodayLog({ waterIntakeMl: (todayLog.waterIntakeMl || 0) + 250 });
+              setQuickSavedMsg('+250ml water logged!');
+              setTimeout(() => setQuickSavedMsg(''), 1800);
+            }}
+            className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-sky-300 font-bold border border-white/10 transition"
+          >
+            +250ml Water ({todayLog.waterIntakeMl || 0}ml)
+          </button>
+
+          <button
+            type="button"
+            onClick={async () => {
+              await saveTodayLog({ workoutCompleted: !todayLog.workoutCompleted });
+              setQuickSavedMsg(!todayLog.workoutCompleted ? 'Workout marked complete!' : 'Workout status updated');
+              setTimeout(() => setQuickSavedMsg(''), 1800);
+            }}
+            className={`px-3 py-1.5 rounded-xl font-bold border transition ${
+              todayLog.workoutCompleted
+                ? 'bg-[#a4ff78]/20 text-[#a4ff78] border-[#a4ff78]/40'
+                : 'bg-white/5 text-zinc-300 border-white/10 hover:bg-white/10'
+            }`}
+          >
+            {todayLog.workoutCompleted ? '✓ Workout Completed Today' : 'Mark Workout Done'}
+          </button>
+
+          {quickSavedMsg && <span className="text-[#a4ff78] font-bold">{quickSavedMsg}</span>}
         </div>
       </div>
 

@@ -25,13 +25,11 @@ export const BottomNavBox: React.FC = () => {
     setActiveTab,
     setIsCheckInModalOpen,
     setIsAnalyzeFoodModalOpen,
-    loadDemoUser,
   } = useApp();
 
-  const handleTabClick = async (key: 'home' | 'diet' | 'workout' | 'routine' | 'progress' | 'foods' | 'settings') => {
-    if (!user || !user.profile) {
-      await loadDemoUser();
-    }
+  if (!user || !user.profile) return null;
+
+  const handleTabClick = (key: 'home' | 'diet' | 'workout' | 'routine' | 'progress' | 'foods' | 'settings') => {
     setActiveTab(key);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };

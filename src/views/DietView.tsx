@@ -43,6 +43,7 @@ export const DietView: React.FC = () => {
     user,
     updateProfile,
     updatePlan,
+    regenerateAllPlans,
     setIsAnalyzeFoodModalOpen,
     currency,
     todayLog,
@@ -142,6 +143,20 @@ export const DietView: React.FC = () => {
     allergies: (profile?.allergies || []).join(', '),
   });
 
+  useEffect(() => {
+    if (!profile) return;
+    setProfileForm({
+      age: profile.age || 25,
+      heightCm: profile.heightCm || 172,
+      weightKg: profile.weightKg || 68,
+      goal: profile.goal || 'improve_general_fitness',
+      activityLevel: profile.activityLevel || 'moderately_active',
+      foodPreference: (profile.foodPreference as any) || 'vegetarian',
+      budgetAmount: profile.budgetAmount || 150,
+      allergies: (profile.allergies || []).join(', '),
+    });
+  }, [profile, isEditProfileModalOpen]);
+
   // Macro totals calculated directly from meal items
   const totalCalories = meals.reduce((sum, m) => sum + m.totalCalories, 0);
   const totalProtein = Number(meals.reduce((sum, m) => sum + m.totalProtein, 0).toFixed(1));
@@ -227,8 +242,7 @@ export const DietView: React.FC = () => {
       allergies: allergiesArray,
     };
 
-    await updateProfile(updatedProfile);
-    await regenerateDietOnly(activeWorkoutStatus, currentWorkoutType, currentDuration);
+    await regenerateAllPlans(updatedProfile);
     setIsEditProfileModalOpen(false);
   };
 

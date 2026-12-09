@@ -50,20 +50,42 @@ export const HomePage: React.FC = () => {
     setIsOnboardingOpen,
     setIsSlidesModalOpen,
     currency,
+    welcomeMessage,
+    dismissWelcomeMessage,
   } = useApp();
 
   const [isEditBudgetOpen, setIsEditBudgetOpen] = useState(false);
   const [waitlistEmail, setWaitlistEmail] = useState('');
   const [waitlistSuccess, setWaitlistSuccess] = useState(false);
 
-  // Interactive Protein Calculator state
+  // Interactive Protein Calculator state (synced to profile)
   const [calcWeight, setCalcWeight] = useState<number>(user?.profile?.weightKg || 70);
   const [calcGoal, setCalcGoal] = useState<'lose_weight' | 'maintain_weight' | 'gain_weight'>(
-    (user?.profile?.goal as 'lose_weight' | 'maintain_weight' | 'gain_weight') || 'lose_weight'
+    user?.profile?.goal === 'gain_weight' || user?.profile?.goal === 'lose_weight' || user?.profile?.goal === 'maintain_weight'
+      ? user.profile.goal
+      : 'lose_weight'
   );
 
-  // Interactive Budget Simulator state
-  const [simulatedBudget, setSimulatedBudget] = useState<number>(100);
+  // Interactive Budget Simulator state (synced to profile)
+  const [simulatedBudget, setSimulatedBudget] = useState<number>(
+    user?.profile?.calculatedMetrics?.targetDailyBudget || user?.profile?.budgetAmount || 100
+  );
+
+  React.useEffect(() => {
+    if (!user?.profile) return;
+    setCalcWeight(user.profile.weightKg || 70);
+    if (
+      user.profile.goal === 'lose_weight' ||
+      user.profile.goal === 'maintain_weight' ||
+      user.profile.goal === 'gain_weight'
+    ) {
+      setCalcGoal(user.profile.goal);
+    }
+    const b = user.profile.calculatedMetrics?.targetDailyBudget || user.profile.budgetAmount;
+    if (b) {
+      setSimulatedBudget(Math.min(250, Math.max(50, b)));
+    }
+  }, [user?.profile]);
 
   // FAQ Accordion state
   const [expandedFaq, setExpandedFaq] = useState<number | null>(0);
@@ -71,6 +93,26 @@ export const HomePage: React.FC = () => {
   // Metrics from current profile
   const profile = user?.profile;
   const metrics = profile?.calculatedMetrics;
+  const userMeals = user?.plan?.meals || [];
+  const workoutSplit = user?.plan?.workoutSplit || [];
+  const todayIdx = (new Date().getDay() + 6) % 7;
+  const todayWorkout = workoutSplit[todayIdx] || workoutSplit[0];
+  const routineDoneCount = todayLog.routineEventsCompleted?.length || 0;
+  const routineTotalCount = user?.plan?.dailyRoutine?.length || 0;
+
+  const formatGoalLabel = (g?: string) => {
+    if (g === 'gain_weight') return 'Weight Gain';
+    if (g === 'lose_weight') return 'Weight Loss';
+    if (g === 'maintain_weight') return 'Maintain Weight';
+    return 'General Fitness';
+  };
+
+  const formatActivityLabel = (a?: string) => {
+    if (a === 'lightly_active' || a === 'sedentary') return 'Low Activity';
+    if (a === 'moderately_active') return 'Moderate Activity';
+    if (a === 'very_active') return 'High Activity';
+    return 'Moderate Activity';
+  };
 
   const targetCal = metrics?.targetCalories || 2150;
   const targetProt = metrics?.targetProteinGrams || 135;
@@ -190,6 +232,33 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-black tracking-[-0.02em] text-white font-inter selection-red pb-20">
+      {/* Post-Setup Welcome Toast / Banner */}
+      {welcomeMessage && (
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-3xl bg-[#0b1f16]/95 border border-[#a4ff78]/50 rounded-2xl px-4 py-3 shadow-2xl backdrop-blur-xl flex items-center justify-between gap-3 animate-fade-in">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Sparkles className="w-5 h-5 text-[#a4ff78] shrink-0" />
+            <p className="text-xs sm:text-sm font-bold text-white truncate sm:whitespace-normal">{welcomeMessage}</p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => scrollToSection('explore-dashboard')}
+              className="px-3 py-1 rounded-lg bg-[#a4ff78] text-[#07100d] text-[11px] font-black transition"
+            >
+              View Plan
+            </button>
+            <button
+              type="button"
+              onClick={dismissWelcomeMessage}
+              className="text-xs text-zinc-400 hover:text-white px-2 py-1"
+              aria-label="Dismiss welcome message"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* ========================================================================= */}
       {/* 1. SIGNATURE FULL-SCREEN SPOTLIGHT HERO SECTION                            */}
       {/* ========================================================================= */}
@@ -199,6 +268,186 @@ export const HomePage: React.FC = () => {
       {/* 2. EXPLORE DASHBOARD & LIVE TELEMETRY                                      */}
       {/* ========================================================================= */}
       <div id="explore-dashboard" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-24 sm:space-y-36 pt-12 sm:pt-20">
+        {/* Personalised Profile & Plan Summary Card */}
+        {profile && (
+          <section className="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-[#0e2118] via-[#091510] to-[#07100d] border border-[#a4ff78]/30 shadow-2xl space-y-6">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-white/10">
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center gap-2 text-xs font-bold text-[#a4ff78] uppercase tracking-wider font-manrope">
+                  <Sparkles className="w-4 h-4" />
+                  <span>Personalised Fitness Dashboard</span>
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-black text-white font-manrope tracking-tight">
+                  Welcome, {user?.name || 'Athlete'}!
+                </h2>
+                <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
+                  <span className="px-2.5 py-1 rounded-lg bg-[#a4ff78]/15 border border-[#a4ff78]/35 text-[#a4ff78] font-bold">
+                    Goal: {formatGoalLabel(profile.goal)}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-zinc-200 font-semibold">
+                    {formatActivityLabel(profile.activityLevel)}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-zinc-200 font-semibold capitalize">
+                    {profile.foodPreference.replace('_', ' ')}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">
+                    Budget: {currency}{dailyBudget}/day
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={() => setActiveTab('settings')}
+                  className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-white transition"
+                >
+                  Edit Profile
+                </button>
+                <button
+                  onClick={() => setActiveTab('diet')}
+                  className="px-4 py-2 rounded-xl bg-[#a4ff78] hover:bg-[#8def5c] text-[#07100d] text-xs font-black transition shadow-md shadow-[#a4ff78]/25"
+                >
+                  View Full Diet Plan
+                </button>
+              </div>
+            </div>
+
+            {/* 3-Column Personalised Today Summary: Meals · Workout · Activity */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              {/* Today's Meal Suggestions */}
+              <div className="p-5 rounded-2xl bg-black/55 border border-white/10 space-y-3 flex flex-col justify-between">
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-extrabold text-[#a4ff78] flex items-center gap-1.5 uppercase tracking-wider">
+                      <UtensilsCrossed className="w-3.5 h-3.5" />
+                      <span>Today&apos;s Meal Suggestions</span>
+                    </span>
+                    <span className="text-[11px] font-mono text-zinc-400">
+                      {userMeals.reduce((s, m) => s + m.totalCalories, 0)} kcal · {currency}{userMeals.reduce((s, m) => s + m.totalCost, 0)}
+                    </span>
+                  </div>
+                  <div className="space-y-1.5">
+                    {userMeals.slice(0, 5).map((meal) => (
+                      <div key={meal.id} className="flex items-center justify-between text-xs py-1.5 border-b border-white/5 last:border-b-0 gap-2">
+                        <div className="min-w-0">
+                          <span className="text-zinc-400 font-semibold mr-1.5">{meal.name}:</span>
+                          <span className="text-zinc-200 truncate">
+                            {meal.items.map((i) => i.name).slice(0, 2).join(' + ')}
+                          </span>
+                        </div>
+                        <span className="text-[11px] font-mono text-[#a4ff78] shrink-0">{currency}{meal.totalCost}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <button
+                  onClick={() => setActiveTab('diet')}
+                  className="text-[11px] font-bold text-[#a4ff78] hover:underline text-left pt-1 flex items-center gap-1"
+                >
+                  <span>Customize 5-Meal Budget Plan</span>
+                  <ArrowRight className="w-3 h-3" />
+                </button>
+              </div>
+
+              {/* Today's Workout Recommendation */}
+              <div className="p-5 rounded-2xl bg-black/55 border border-white/10 space-y-3 flex flex-col justify-between">
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-extrabold text-[#a4ff78] flex items-center gap-1.5 uppercase tracking-wider">
+                      <Dumbbell className="w-3.5 h-3.5" />
+                      <span>Today&apos;s Workout</span>
+                    </span>
+                    <span className="text-[11px] font-mono text-zinc-400">
+                      {todayWorkout?.estimatedTotalMinutes || 45} mins
+                    </span>
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-black text-white font-manrope">
+                      {todayWorkout?.isRestDay ? 'Active Recovery & Mobility' : todayWorkout?.focus || 'Full Body Training'}
+                    </h4>
+                    <p className="text-[11px] text-zinc-400 mt-0.5 capitalize">
+                      {profile.equipment.replace('_', ' ')} · {profile.experience} level
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    {(todayWorkout?.exercises || []).slice(0, 3).map((ex) => (
+                      <div key={ex.id} className="flex items-center justify-between text-xs py-1 border-b border-white/5 last:border-b-0">
+                        <span className="text-zinc-200 truncate pr-2">{ex.name}</span>
+                        <span className="text-[11px] font-mono text-zinc-400 shrink-0">{ex.sets} × {ex.reps}</span>
+                      </div>
+                    ))}
+                    {(!todayWorkout?.exercises || todayWorkout.exercises.length === 0) && (
+                      <p className="text-xs text-zinc-400">Light walking, hydration, and gentle stretching recommended today.</p>
+                    )}
+                  </div>
+                </div>
+                <button
+                  onClick={() => setActiveTab('workout')}
+                  className="text-[11px] font-bold text-[#a4ff78] hover:underline text-left pt-1 flex items-center gap-1"
+                >
+                  <span>Start Animated Workout &amp; Timer</span>
+                  <ArrowRight className="w-3 h-3" />
+                </button>
+              </div>
+
+              {/* Today's Progress & Routine Summary */}
+              <div className="p-5 rounded-2xl bg-black/55 border border-white/10 space-y-3 flex flex-col justify-between">
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-extrabold text-[#a4ff78] flex items-center gap-1.5 uppercase tracking-wider">
+                      <Activity className="w-3.5 h-3.5" />
+                      <span>Activity &amp; Progress</span>
+                    </span>
+                    <button
+                      onClick={handleToggleWorkout}
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold border transition ${
+                        todayLog.workoutCompleted
+                          ? 'bg-[#a4ff78]/20 text-[#a4ff78] border-[#a4ff78]/40'
+                          : 'bg-white/5 text-zinc-300 border-white/15 hover:border-[#a4ff78]/40'
+                      }`}
+                    >
+                      {todayLog.workoutCompleted ? '✓ Workout Logged' : 'Mark Workout Done'}
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5">
+                      <span className="text-[10px] text-zinc-500 block">Target Energy</span>
+                      <strong className="text-white font-manrope">{targetCal} kcal</strong>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5">
+                      <span className="text-[10px] text-zinc-500 block">Target Protein</span>
+                      <strong className="text-[#a4ff78] font-manrope">{targetProt}g / day</strong>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5">
+                      <span className="text-[10px] text-zinc-500 block">Current Weight</span>
+                      <strong className="text-white font-manrope">{todayLog.weightKg || profile.weightKg} kg</strong>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5">
+                      <span className="text-[10px] text-zinc-500 block">Routine Tasks</span>
+                      <strong className="text-white font-manrope">{routineDoneCount}/{routineTotalCount} done</strong>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between pt-1">
+                  <button
+                    onClick={() => setActiveTab('routine')}
+                    className="text-[11px] font-bold text-[#a4ff78] hover:underline flex items-center gap-1"
+                  >
+                    <span>Daily Routine</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('progress')}
+                    className="text-[11px] font-bold text-zinc-300 hover:text-white hover:underline flex items-center gap-1"
+                  >
+                    <span>Progress Analytics</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
         {/* Scientific Standards Strip */}
         <div className="w-full border-y border-white/5 bg-white/[0.015] py-5 px-6 rounded-2xl text-zinc-400">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
@@ -453,13 +702,21 @@ export const HomePage: React.FC = () => {
 
                 {/* Micro Preview Row */}
                 <div className="p-4 rounded-2xl bg-black/50 border border-white/5 space-y-2 mt-4">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-zinc-300">Breakfast: Rolled Oats with Milk + Banana</span>
-                    <span className="font-mono text-[#a4ff78]">14.1g Protein · ₹25</span>
+                  <div className="flex justify-between text-xs gap-2">
+                    <span className="text-zinc-300 truncate">
+                      Breakfast: {userMeals[0]?.items?.[0]?.name || 'Rolled Oats with Milk + Banana'}
+                    </span>
+                    <span className="font-mono text-[#a4ff78] shrink-0">
+                      {userMeals[0]?.totalProtein || 14.1}g Protein · {currency}{userMeals[0]?.totalCost || 25}
+                    </span>
                   </div>
-                  <div className="flex justify-between text-xs">
-                    <span className="text-zinc-300">Evening: Sautéed Soya Chunks (40g)</span>
-                    <span className="font-mono text-[#a4ff78]">21.0g Protein · ₹5</span>
+                  <div className="flex justify-between text-xs gap-2">
+                    <span className="text-zinc-300 truncate">
+                      Evening: {userMeals[3]?.items?.[0]?.name || 'Sautéed Soya Chunks (40g)'}
+                    </span>
+                    <span className="font-mono text-[#a4ff78] shrink-0">
+                      {userMeals[3]?.totalProtein || 21.0}g Protein · {currency}{userMeals[3]?.totalCost || 5}
+                    </span>
                   </div>
                 </div>
               </div>

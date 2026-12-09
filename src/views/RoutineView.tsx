@@ -13,13 +13,16 @@ import {
   Dumbbell,
   Moon,
   Info,
+  RotateCcw,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { DailyRoutineEvent } from '../../server/db';
 
 export const RoutineView: React.FC = () => {
-  const { user, updatePlan, todayLog, saveTodayLog } = useApp();
+  const { user, updatePlan, todayLog, saveTodayLog, regenerateAllPlans } = useApp();
+  const [isSyncingRoutine, setIsSyncingRoutine] = useState(false);
 
+  const profile = user?.profile;
   const routine = user?.plan?.dailyRoutine || [];
   const completedEvents = todayLog.routineEventsCompleted || [];
 
@@ -98,25 +101,66 @@ export const RoutineView: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2 font-manrope">
+          <h1 className="text-2xl font-black text-white tracking-tight flex flex-wrap items-center gap-2 font-manrope">
             <span>Daily Integrated Schedule</span>
-            <span className="text-xs font-bold px-2 py-0.5 bg-[#ef233c]/15 text-[#ef233c] border border-[#ef233c]/30 rounded-md font-mono">
+            <span className="text-xs font-bold px-2 py-0.5 bg-[#a4ff78]/15 text-[#a4ff78] border border-[#a4ff78]/30 rounded-md font-mono">
               {routine.length} Scheduled Events
             </span>
           </h1>
           <p className="text-xs text-zinc-400 mt-1 font-light">
-            Combines meals, workouts, work productivity blocks, hydration, and sleep into a seamless 24-hour timeline.
+            Combines your personalised meals, scheduled workout, work blocks, hydration, and sleep into a seamless 24-hour timeline.
           </p>
         </div>
 
-        <button
-          onClick={() => setIsAddEventOpen(true)}
-          className="flex items-center gap-1.5 px-4 py-2 bg-[#ef233c] hover:bg-red-700 text-white font-extrabold text-xs rounded-xl shadow-md shadow-red-600/30 transition active:scale-95 font-manrope"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Custom Event</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {profile && (
+            <button
+              onClick={async () => {
+                setIsSyncingRoutine(true);
+                try {
+                  await regenerateAllPlans(profile);
+                } finally {
+                  setIsSyncingRoutine(false);
+                }
+              }}
+              disabled={isSyncingRoutine}
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-white/5 hover:bg-white/10 text-white border border-white/10 font-bold text-xs rounded-xl transition active:scale-95 font-manrope"
+            >
+              <RotateCcw className={`w-3.5 h-3.5 text-[#a4ff78] ${isSyncingRoutine ? 'animate-spin' : ''}`} />
+              <span>{isSyncingRoutine ? 'Syncing...' : 'Sync with Profile'}</span>
+            </button>
+          )}
+          <button
+            onClick={() => setIsAddEventOpen(true)}
+            className="flex items-center gap-1.5 px-4 py-2 bg-[#a4ff78] hover:bg-[#8def5c] text-[#07100d] font-extrabold text-xs rounded-xl shadow-md shadow-[#a4ff78]/25 transition active:scale-95 font-manrope"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Custom Event</span>
+          </button>
+        </div>
       </div>
+
+      {/* Profile Schedule Strip */}
+      {profile && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#0a1511] p-4 rounded-2xl border border-white/10 text-xs">
+          <div>
+            <span className="text-[10px] text-zinc-500 block font-mono uppercase">Wake / Sleep</span>
+            <strong className="text-white">{profile.wakeTime} – {profile.sleepTime}</strong>
+          </div>
+          <div>
+            <span className="text-[10px] text-zinc-500 block font-mono uppercase">Workout Window</span>
+            <strong className="text-[#a4ff78] capitalize">{profile.preferredWorkoutTime} ({profile.workoutDurationMinutes}m)</strong>
+          </div>
+          <div>
+            <span className="text-[10px] text-zinc-500 block font-mono uppercase">Fitness Goal</span>
+            <strong className="text-white capitalize">{profile.goal.replace('_', ' ')}</strong>
+          </div>
+          <div>
+            <span className="text-[10px] text-zinc-500 block font-mono uppercase">Completed Today</span>
+            <strong className="text-[#a4ff78]">{completedEvents.length} / {routine.length}</strong>
+          </div>
+        </div>
+      )}
 
       {/* Routine Timeline */}
       <div className="bg-zinc-950/80 rounded-3xl p-6 sm:p-8 border border-zinc-800 shadow-xl space-y-6">

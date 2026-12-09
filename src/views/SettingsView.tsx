@@ -51,8 +51,38 @@ export const SettingsView: React.FC = () => {
   const [editGender, setEditGender] = useState(profile?.gender || 'male');
   const [editActivity, setEditActivity] = useState(profile?.activityLevel || 'moderately_active');
   const [editGoal, setEditGoal] = useState(profile?.goal || 'maintain_weight');
+  const [editFoodPref, setEditFoodPref] = useState(profile?.foodPreference || 'vegetarian');
+  const [editBudget, setEditBudget] = useState(profile?.budgetAmount || 150);
+  const [editAllergies, setEditAllergies] = useState((profile?.allergies || []).join(', '));
+  const [editEquipment, setEditEquipment] = useState(profile?.equipment || 'home_no_equipment');
+  const [editExperience, setEditExperience] = useState(profile?.experience || 'beginner');
+  const [editWorkoutDays, setEditWorkoutDays] = useState(profile?.workoutDaysPerWeek || 4);
+  const [editPreferredWorkoutTime, setEditPreferredWorkoutTime] = useState(profile?.preferredWorkoutTime || 'evening');
+  const [editWakeTime, setEditWakeTime] = useState(profile?.wakeTime || '07:00');
+  const [editSleepTime, setEditSleepTime] = useState(profile?.sleepTime || '22:30');
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileSuccessMsg, setProfileSuccessMsg] = useState('');
+
+  React.useEffect(() => {
+    if (!user || !profile) return;
+    setEditName(user.name || '');
+    setEditEmail(user.email || '');
+    setEditAge(profile.age || 22);
+    setEditHeightCm(profile.heightCm || 172);
+    setEditWeightKg(profile.weightKg || 68);
+    setEditGender(profile.gender || 'prefer_not_to_say');
+    setEditActivity(profile.activityLevel || 'moderately_active');
+    setEditGoal(profile.goal || 'maintain_weight');
+    setEditFoodPref(profile.foodPreference || 'vegetarian');
+    setEditBudget(profile.budgetAmount || 150);
+    setEditAllergies((profile.allergies || []).join(', '));
+    setEditEquipment(profile.equipment || 'home_no_equipment');
+    setEditExperience(profile.experience || 'beginner');
+    setEditWorkoutDays(profile.workoutDaysPerWeek || 4);
+    setEditPreferredWorkoutTime(profile.preferredWorkoutTime || 'evening');
+    setEditWakeTime(profile.wakeTime || '07:00');
+    setEditSleepTime(profile.sleepTime || '22:30');
+  }, [user, profile]);
 
   const initialNotifs: NotificationSettings = user?.notificationSettings || {
     enabled: true,
@@ -96,24 +126,36 @@ export const SettingsView: React.FC = () => {
     if (!profile) return;
     setIsSavingProfile(true);
     try {
-      if (editName.trim()) {
-        await updateAccount(editName.trim(), editEmail.trim());
-      }
+      const allergiesArr = editAllergies
+        .split(/[,;\n]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
       const updatedProfile: UserProfile = {
         ...profile,
-        age: editAge,
-        heightCm: editHeightCm,
-        weightKg: editWeightKg,
+        age: Math.max(10, Math.min(100, Number(editAge) || profile.age)),
+        heightCm: Math.max(100, Math.min(240, Number(editHeightCm) || profile.heightCm)),
+        weightKg: Math.max(25, Math.min(250, Number(editWeightKg) || profile.weightKg)),
         gender: editGender as any,
         activityLevel: editActivity as any,
         goal: editGoal as any,
+        foodPreference: editFoodPref as any,
+        budgetFrequency: 'daily',
+        budgetAmount: Math.max(30, Number(editBudget) || profile.budgetAmount),
+        allergies: allergiesArr,
+        equipment: editEquipment as any,
+        experience: editExperience as any,
+        workoutDaysPerWeek: Math.max(2, Math.min(6, Number(editWorkoutDays) || 4)),
+        preferredWorkoutTime: editPreferredWorkoutTime as any,
+        wakeTime: editWakeTime || profile.wakeTime,
+        sleepTime: editSleepTime || profile.sleepTime,
       };
       await regenerateAllPlans(updatedProfile, editName.trim(), editEmail.trim());
-      setProfileSuccessMsg('Profile updated and nutritional blueprint recalculated!');
+      setProfileSuccessMsg('Profile updated! Dashboard, Diet, Workout, Routine & Food recommendations have been recalculated.');
       setTimeout(() => {
         setProfileSuccessMsg('');
         setIsEditingProfile(false);
-      }, 1500);
+      }, 1400);
     } catch (err) {
       console.error('Failed to update profile:', err);
     } finally {
@@ -161,16 +203,17 @@ export const SettingsView: React.FC = () => {
     setIsResetting(true);
     setDataStatusMsg(null);
     try {
-      const res = await fetch('/api/user/delete', {
-        method: 'DELETE',
-        headers: { 'x-user-id': user?.id || 'demo-user-123' },
-      });
-      if (!res.ok) {
-        throw new Error('Failed to reset account data. Please try again.');
+      if (user?.id) {
+        const res = await fetch('/api/user/delete', {
+          method: 'DELETE',
+          headers: { 'x-user-id': user.id },
+        });
+        if (!res.ok) {
+          throw new Error('Failed to reset account data. Please try again.');
+        }
       }
-      await loadDemoUser();
+      logout();
       setIsConfirmingReset(false);
-      setDataStatusMsg({ type: 'success', text: 'Data reset successfully. Initial sample records restored.' });
     } catch (e: any) {
       console.error('Reset failed:', e);
       setDataStatusMsg({ type: 'error', text: e?.message || 'Failed to reset account data.' });
@@ -253,14 +296,23 @@ export const SettingsView: React.FC = () => {
                   setEditAge(profile?.age || 22);
                   setEditHeightCm(profile?.heightCm || 172);
                   setEditWeightKg(profile?.weightKg || 68);
-                  setEditGender(profile?.gender || 'male');
+                  setEditGender(profile?.gender || 'prefer_not_to_say');
                   setEditActivity(profile?.activityLevel || 'moderately_active');
                   setEditGoal(profile?.goal || 'maintain_weight');
+                  setEditFoodPref(profile?.foodPreference || 'vegetarian');
+                  setEditBudget(profile?.budgetAmount || 150);
+                  setEditAllergies((profile?.allergies || []).join(', '));
+                  setEditEquipment(profile?.equipment || 'home_no_equipment');
+                  setEditExperience(profile?.experience || 'beginner');
+                  setEditWorkoutDays(profile?.workoutDaysPerWeek || 4);
+                  setEditPreferredWorkoutTime(profile?.preferredWorkoutTime || 'evening');
+                  setEditWakeTime(profile?.wakeTime || '07:00');
+                  setEditSleepTime(profile?.sleepTime || '22:30');
                   setIsEditingProfile(true);
                 }}
                 className="px-4 py-2 bg-[#0e1a3a] hover:bg-[#16254c] text-white font-bold text-xs rounded-xl border border-[#1b2b54] transition flex items-center gap-1.5"
               >
-                <Edit2 className="w-3.5 h-3.5 text-blue-400" />
+                <Edit2 className="w-3.5 h-3.5 text-[#a4ff78]" />
                 <span>Edit Profile</span>
               </button>
             ) : (
@@ -369,12 +421,12 @@ export const SettingsView: React.FC = () => {
                 <select
                   value={editActivity}
                   onChange={(e: any) => setEditActivity(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
                 >
-                  <option value="sedentary">Sedentary (Desk work, little exercise)</option>
-                  <option value="lightly_active">Lightly Active (1–3 exercise days/wk)</option>
-                  <option value="moderately_active">Moderately Active (3–5 exercise days/wk)</option>
-                  <option value="very_active">Very Active (6–7 heavy exercise days/wk)</option>
+                  <option value="lightly_active">Low Activity (Desk work / light walks)</option>
+                  <option value="moderately_active">Moderate Activity (3–5 workouts/wk)</option>
+                  <option value="very_active">High Activity (6–7 intense workouts/wk)</option>
+                  <option value="sedentary">Sedentary (Minimal exercise)</option>
                 </select>
               </div>
 
@@ -383,13 +435,125 @@ export const SettingsView: React.FC = () => {
                 <select
                   value={editGoal}
                   onChange={(e: any) => setEditGoal(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
                 >
-                  <option value="lose_weight">Lose Weight (Safe Calorie Deficit)</option>
+                  <option value="lose_weight">Weight Loss (Safe Calorie Deficit)</option>
                   <option value="maintain_weight">Maintain Weight</option>
-                  <option value="gain_weight">Gain Weight / Muscle (Safe Surplus)</option>
+                  <option value="gain_weight">Weight Gain / Muscle (Clean Surplus)</option>
                   <option value="improve_general_fitness">Improve General Fitness & Energy</option>
                 </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">Food Preference</label>
+                <select
+                  value={editFoodPref}
+                  onChange={(e: any) => setEditFoodPref(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                >
+                  <option value="vegetarian">Vegetarian</option>
+                  <option value="eggetarian">Eggetarian (Veg + Eggs)</option>
+                  <option value="non_vegetarian">Non-Vegetarian</option>
+                  <option value="vegan">100% Vegan</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">Daily Food Budget ({currency}/day)</label>
+                <input
+                  type="number"
+                  min="30"
+                  max="10000"
+                  value={editBudget}
+                  onChange={(e) => setEditBudget(parseInt(e.target.value, 10) || 100)}
+                  className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl font-bold text-white text-xs focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-semibold text-slate-300 mb-1">Food Allergies &amp; Excluded Foods (comma-separated)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Milk, Peanuts, Gluten"
+                  value={editAllergies}
+                  onChange={(e) => setEditAllergies(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">Workout Equipment</label>
+                <select
+                  value={editEquipment}
+                  onChange={(e: any) => setEditEquipment(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                >
+                  <option value="home_no_equipment">Home / No Equipment</option>
+                  <option value="dumbbells">Dumbbells</option>
+                  <option value="resistance_bands">Resistance Bands</option>
+                  <option value="full_gym">Full Commercial Gym</option>
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">Experience</label>
+                  <select
+                    value={editExperience}
+                    onChange={(e: any) => setEditExperience(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                  >
+                    <option value="beginner">Beginner</option>
+                    <option value="intermediate">Intermediate</option>
+                    <option value="advanced">Advanced</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">Workout Days/Wk</label>
+                  <input
+                    type="number"
+                    min="2"
+                    max="6"
+                    value={editWorkoutDays}
+                    onChange={(e) => setEditWorkoutDays(parseInt(e.target.value, 10) || 4)}
+                    className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl font-bold text-white text-xs focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">Preferred Workout Time</label>
+                <select
+                  value={editPreferredWorkoutTime}
+                  onChange={(e: any) => setEditPreferredWorkoutTime(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                >
+                  <option value="morning">Morning</option>
+                  <option value="afternoon">Afternoon</option>
+                  <option value="evening">Evening</option>
+                  <option value="night">Night</option>
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">Wake Time</label>
+                  <input
+                    type="time"
+                    value={editWakeTime}
+                    onChange={(e) => setEditWakeTime(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">Sleep Time</label>
+                  <input
+                    type="time"
+                    value={editSleepTime}
+                    onChange={(e) => setEditSleepTime(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:outline-none"
+                  />
+                </div>
               </div>
             </div>
 
@@ -411,9 +575,9 @@ export const SettingsView: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSavingProfile}
-                className="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs rounded-xl shadow-md shadow-blue-600/30 transition"
+                className="px-5 py-2 bg-[#a4ff78] hover:bg-[#8def5c] text-[#07100d] font-black text-xs rounded-xl shadow-md transition"
               >
-                {isSavingProfile ? 'Saving...' : 'Save Profile & Recalculate Blueprint'}
+                {isSavingProfile ? 'Saving...' : 'Save Profile & Recalculate All Plans'}
               </button>
             </div>
           </form>
@@ -612,11 +776,11 @@ export const SettingsView: React.FC = () => {
               className="px-4 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-bold text-xs rounded-xl border border-rose-500/30 transition flex items-center gap-1.5"
             >
               <Trash2 className="w-4 h-4 text-rose-400" />
-              <span>Reset Demo Data / Clear Cache</span>
+              <span>Reset &amp; Start New Profile</span>
             </button>
           ) : (
             <div className="flex flex-wrap items-center gap-2 px-3 py-1.5 bg-rose-950/40 border border-rose-500/40 rounded-xl">
-              <span className="text-xs font-semibold text-rose-200">Restore sample records?</span>
+              <span className="text-xs font-semibold text-rose-200">Erase profile &amp; restart setup?</span>
               <button
                 onClick={handleConfirmResetData}
                 disabled={isResetting}

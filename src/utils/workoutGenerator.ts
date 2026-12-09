@@ -1,7 +1,14 @@
 import { WorkoutDayPlan, WorkoutExercise } from '../../server/db';
+import {
+  DETAILED_EXERCISE_LIBRARY,
+  DetailedExercise,
+  EquipmentType,
+  DifficultyLevel,
+} from '../data/exerciseLibrary';
 
 export interface WorkoutGeneratorInput {
   goal: 'maintain_weight' | 'lose_weight' | 'gain_weight' | 'improve_general_fitness';
+  activityLevel?: 'sedentary' | 'lightly_active' | 'moderately_active' | 'very_active';
   experience: 'beginner' | 'intermediate' | 'advanced';
   equipment: 'full_gym' | 'dumbbells' | 'resistance_bands' | 'home_no_equipment';
   workoutDaysPerWeek: number; // 1-7
@@ -12,439 +19,278 @@ interface ExerciseLibraryItem {
   id: string;
   name: string;
   targetMuscle: string;
-  equipment: 'gym' | 'dumbbells' | 'bands' | 'bodyweight';
-  difficulty: 'beginner' | 'intermediate' | 'advanced';
+  equipment: EquipmentType;
+  difficulty: DifficultyLevel;
   defaultSets: number;
   defaultReps: string;
   restSeconds: number;
   instructions: string;
 }
 
-export const EXERCISE_LIBRARY: ExerciseLibraryItem[] = [
-  // Bodyweight / Home
-  {
-    id: 'bw-squat',
-    name: 'Bodyweight Squats',
-    targetMuscle: 'Quadriceps, Glutes',
-    equipment: 'bodyweight',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '12-15 reps',
-    restSeconds: 60,
-    instructions: 'Stand tall with feet shoulder-width. Lower hips back and down until thighs are parallel to the floor, driving knees out.',
-  },
-  {
-    id: 'bw-pushup',
-    name: 'Standard Push-ups',
-    targetMuscle: 'Chest, Shoulders, Triceps',
-    equipment: 'bodyweight',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '8-12 reps',
-    restSeconds: 60,
-    instructions: 'Keep body in a tight plank line. Lower chest until it hovers an inch above floor, elbows at ~45 degrees.',
-  },
-  {
-    id: 'bw-incline-pushup',
-    name: 'Incline / Knee Push-ups',
-    targetMuscle: 'Chest & Core',
-    equipment: 'bodyweight',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '10-12 reps',
-    restSeconds: 60,
-    instructions: 'Hands placed on an elevated surface like a bench or bed to reduce load while perfecting push mechanics.',
-  },
-  {
-    id: 'bw-glute-bridge',
-    name: 'Glute Bridges',
-    targetMuscle: 'Glutes, Hamstrings',
-    equipment: 'bodyweight',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '15 reps',
-    restSeconds: 45,
-    instructions: 'Lie on your back with knees bent and feet flat. Drive through heels to raise your hips until knees, hips and shoulders form a line.',
-  },
-  {
-    id: 'bw-lunges',
-    name: 'Walking or Reverse Lunges',
-    targetMuscle: 'Quads, Glutes, Hamstrings',
-    equipment: 'bodyweight',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '10 each leg',
-    restSeconds: 60,
-    instructions: 'Step back smoothly, lowering rear knee towards floor while front shin remains vertical.',
-  },
-  {
-    id: 'bw-plank',
-    name: 'Forearm Plank Hold',
-    targetMuscle: 'Core, Abdominals, Shoulders',
-    equipment: 'bodyweight',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '30-45 secs',
-    restSeconds: 60,
-    instructions: 'Rest on elbows directly under shoulders. Squeeze glutes and brace core as if bracing for a punch.',
-  },
-  {
-    id: 'bw-pike-pushup',
-    name: 'Pike Push-ups',
-    targetMuscle: 'Shoulders, Triceps',
-    equipment: 'bodyweight',
-    difficulty: 'intermediate',
-    defaultSets: 3,
-    defaultReps: '8-10 reps',
-    restSeconds: 75,
-    instructions: 'From a downward dog position, bend elbows to lower crown of head toward floor, pressing back up.',
-  },
-  {
-    id: 'bw-superman',
-    name: 'Superman Back Extensions',
-    targetMuscle: 'Erector Spinae, Posterior Chain',
-    equipment: 'bodyweight',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '12 reps',
-    restSeconds: 45,
-    instructions: 'Lie prone face down. Lift chest and legs slightly off floor, holding peak contraction for 2 seconds.',
-  },
-  {
-    id: 'bw-mountain-climbers',
-    name: 'Mountain Climbers',
-    targetMuscle: 'Cardio & Abdominals',
-    equipment: 'bodyweight',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '30 secs',
-    restSeconds: 45,
-    instructions: 'In a tall plank, drive knees alternately toward chest in a smooth, rhythmic sprint.',
-  },
-
-  // Dumbbell Exercises
-  {
-    id: 'db-goblet-squat',
-    name: 'Dumbbell Goblet Squat',
-    targetMuscle: 'Quads, Glutes, Core',
-    equipment: 'dumbbells',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '10-12 reps',
-    restSeconds: 75,
-    instructions: 'Hold dumbbell vertically against chest. Squat between knees keeping torso tall.',
-  },
-  {
-    id: 'db-bench-press',
-    name: 'Dumbbell Floor / Bench Press',
-    targetMuscle: 'Chest, Triceps',
-    equipment: 'dumbbells',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '10-12 reps',
-    restSeconds: 75,
-    instructions: 'Lie on bench or carpet floor. Press dumbbells up until arms are extended, lower slowly with control.',
-  },
-  {
-    id: 'db-bent-row',
-    name: 'Dumbbell Bent-Over Row',
-    targetMuscle: 'Lats, Rhomboids, Biceps',
-    equipment: 'dumbbells',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '10-12 reps',
-    restSeconds: 60,
-    instructions: 'Hinge forward at hips with flat back. Pull dumbbells to sides of ribcage, squeezing shoulder blades.',
-  },
-  {
-    id: 'db-overhead-press',
-    name: 'Dumbbell Overhead Shoulder Press',
-    targetMuscle: 'Deltoids, Triceps',
-    equipment: 'dumbbells',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '10 reps',
-    restSeconds: 75,
-    instructions: 'Press dumbbells vertically overhead without arching lower back. Control descent.',
-  },
-  {
-    id: 'db-rdl',
-    name: 'Dumbbell Romanian Deadlift (RDL)',
-    targetMuscle: 'Hamstrings, Glutes, Lower Back',
-    equipment: 'dumbbells',
-    difficulty: 'intermediate',
-    defaultSets: 3,
-    defaultReps: '10-12 reps',
-    restSeconds: 75,
-    instructions: 'Keep slight bend in knees, push hips back horizontally until feeling stretch in hamstrings.',
-  },
-  {
-    id: 'db-bicep-curl',
-    name: 'Dumbbell Bicep Curls',
-    targetMuscle: 'Biceps, Forearms',
-    equipment: 'dumbbells',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '12 reps',
-    restSeconds: 45,
-    instructions: 'Pin elbows to your ribs and curl weights smoothly without swinging torso.',
-  },
-  {
-    id: 'db-hammer-curl',
-    name: 'Dumbbell Hammer Curls',
-    targetMuscle: 'Brachialis, Forearms, Biceps',
-    equipment: 'dumbbells',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '12 reps',
-    restSeconds: 45,
-    instructions: 'Hold dumbbells with neutral palms facing each other. Curl smoothly maintaining neutral wrists.',
-  },
-  {
-    id: 'bb-bicep-curl',
-    name: 'Barbell Bicep Curls',
-    targetMuscle: 'Biceps Brachii',
-    equipment: 'dumbbells',
-    difficulty: 'intermediate',
-    defaultSets: 3,
-    defaultReps: '8-10 reps',
-    restSeconds: 60,
-    instructions: 'Grip bar shoulder-width, elbows tucked into sides. Curl bar to upper chest in controlled arc.',
-  },
-  {
-    id: 'db-flyes',
-    name: 'Dumbbell Chest Flyes',
-    targetMuscle: 'Chest (Pectoral Stretch)',
-    equipment: 'dumbbells',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '12 reps',
-    restSeconds: 60,
-    instructions: 'Lie flat, open arms in wide hugging arc with slight bend in elbows, squeeze chest at top.',
-  },
-  {
-    id: 'db-tricep-extension',
-    name: 'Overhead Triceps Extension',
-    targetMuscle: 'Triceps Brachii (Long Head)',
-    equipment: 'dumbbells',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '10-12 reps',
-    restSeconds: 60,
-    instructions: 'Hold dumbbell vertically overhead, lower behind head keeping elbows pointed forward.',
-  },
-  {
-    id: 'bw-dips',
-    name: 'Parallel Bar / Bench Dips',
-    targetMuscle: 'Triceps, Lower Chest',
-    equipment: 'bodyweight',
-    difficulty: 'intermediate',
-    defaultSets: 3,
-    defaultReps: '8-12 reps',
-    restSeconds: 60,
-    instructions: 'Lower body until elbows bend to 90 degrees, press through palms to full arm extension.',
-  },
-  {
-    id: 'db-lateral-raises',
-    name: 'Dumbbell Lateral Raises',
-    targetMuscle: 'Lateral Deltoids (Shoulders)',
-    equipment: 'dumbbells',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '12-15 reps',
-    restSeconds: 45,
-    instructions: 'Raise dumbbells out to sides up to shoulder level leading with elbows; lower under control.',
-  },
-  {
-    id: 'bw-calf-raises',
-    name: 'Standing Calf Raises',
-    targetMuscle: 'Calves (Gastrocnemius)',
-    equipment: 'bodyweight',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '15-20 reps',
-    restSeconds: 45,
-    instructions: 'Stand on balls of feet, drive heels up as high as possible, pausing for 1s at top.',
-  },
-  {
-    id: 'bw-crunches',
-    name: 'Abdominal Crunches',
-    targetMuscle: 'Upper Abdominals',
-    equipment: 'bodyweight',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '15 reps',
-    restSeconds: 45,
-    instructions: 'Lie supine with knees bent, curl shoulders off floor towards knees without pulling neck.',
-  },
-  {
-    id: 'bw-leg-raises',
-    name: 'Lying Leg Raises',
-    targetMuscle: 'Lower Abdominals & Core',
-    equipment: 'bodyweight',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '10-12 reps',
-    restSeconds: 45,
-    instructions: 'Raise straight legs to 90 degrees, lowering slowly until hovering 2 inches from floor.',
-  },
-  {
-    id: 'bw-burpees',
-    name: 'Full-Body Burpees',
-    targetMuscle: 'Full Body Conditioning',
-    equipment: 'bodyweight',
-    difficulty: 'intermediate',
-    defaultSets: 3,
-    defaultReps: '8-12 reps',
-    restSeconds: 60,
-    instructions: 'Squat down, kick back into plank push-up, jump feet forward, and explode upward with overhead reach.',
-  },
-  {
-    id: 'bw-jumping-jacks',
-    name: 'Jumping Jacks',
-    targetMuscle: 'Cardio, Calves & Shoulders',
-    equipment: 'bodyweight',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '45 secs',
-    restSeconds: 30,
-    instructions: 'Jump feet wide while circling arms overhead in continuous rhythmic bouncing cadence.',
-  },
-
-  // Gym / Resistance Bands equivalents
-  {
-    id: 'gym-lat-pulldown',
-    name: 'Lat Pulldown / Band Pulls',
-    targetMuscle: 'Latissimus Dorsi',
-    equipment: 'gym',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '10-12 reps',
-    restSeconds: 60,
-    instructions: 'Pull bar or band smoothly to upper chest, retracting shoulder blades.',
-  },
-  {
-    id: 'gym-leg-press',
-    name: 'Leg Press Machine',
-    targetMuscle: 'Quads, Glutes',
-    equipment: 'gym',
-    difficulty: 'beginner',
-    defaultSets: 3,
-    defaultReps: '10-12 reps',
-    restSeconds: 75,
-    instructions: 'Lower sled until knees reach 90 degrees, press smoothly through midfoot and heels.',
-  },
-];
+export const EXERCISE_LIBRARY: ExerciseLibraryItem[] = DETAILED_EXERCISE_LIBRARY.map((item) => ({
+  id: item.id,
+  name: item.name,
+  targetMuscle: item.targetMuscle,
+  equipment: item.equipment,
+  difficulty: item.difficulty,
+  defaultSets: item.experienceGuidance.beginner.sets,
+  defaultReps: item.experienceGuidance.beginner.reps,
+  restSeconds: item.experienceGuidance.beginner.restSeconds,
+  instructions: item.stepByStepInstructions.join(' '),
+}));
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 export function generatePersonalizedWorkout(input: WorkoutGeneratorInput): WorkoutDayPlan[] {
-  const daysPerWeek = Math.min(7, Math.max(1, input.workoutDaysPerWeek));
+  const daysPerWeek = Math.min(7, Math.max(1, input.workoutDaysPerWeek || 4));
+  const activity = input.activityLevel || 'moderately_active';
+  const isLowActivity = activity === 'sedentary' || activity === 'lightly_active';
+  const isHighActivity = activity === 'very_active';
+  const exp = input.experience || 'beginner';
 
-  // Determine workout days indices
+  // Determine active workout day indices across Mon-Sun
   const activeDayIndices: number[] = [];
-  if (daysPerWeek === 1) activeDayIndices.push(0); // Mon
-  else if (daysPerWeek === 2) activeDayIndices.push(0, 3); // Mon, Thu
-  else if (daysPerWeek === 3) activeDayIndices.push(0, 2, 4); // Mon, Wed, Fri
-  else if (daysPerWeek === 4) activeDayIndices.push(0, 1, 3, 4); // Mon, Tue, Thu, Fri
-  else if (daysPerWeek === 5) activeDayIndices.push(0, 1, 2, 3, 4); // Mon-Fri
-  else if (daysPerWeek === 6) activeDayIndices.push(0, 1, 2, 3, 4, 5); // Mon-Sat
+  if (daysPerWeek === 1) activeDayIndices.push(0);
+  else if (daysPerWeek === 2) activeDayIndices.push(0, 3);
+  else if (daysPerWeek === 3) activeDayIndices.push(0, 2, 4);
+  else if (daysPerWeek === 4) activeDayIndices.push(0, 1, 3, 4);
+  else if (daysPerWeek === 5) activeDayIndices.push(0, 1, 2, 3, 4);
+  else if (daysPerWeek === 6) activeDayIndices.push(0, 1, 2, 3, 4, 5);
   else activeDayIndices.push(0, 1, 2, 3, 4, 5, 6);
 
-  // Filter exercises suitable for equipment
-  const equipKey = input.equipment === 'full_gym' ? 'gym' : input.equipment === 'dumbbells' ? 'dumbbells' : input.equipment === 'resistance_bands' ? 'bands' : 'bodyweight';
+  // Filter exercises strictly matching user's available equipment
+  const equipmentFilteredPool = DETAILED_EXERCISE_LIBRARY.filter((ex) => {
+    if (input.equipment === 'home_no_equipment') return ex.equipment === 'bodyweight';
+    if (input.equipment === 'resistance_bands') return ex.equipment === 'bands' || ex.equipment === 'bodyweight';
+    if (input.equipment === 'dumbbells') return ex.equipment === 'dumbbells' || ex.equipment === 'bodyweight';
+    // full_gym has access to all modalities
+    return true;
+  });
 
-  const getSuitableExercises = (category: string) => {
-    let pool = EXERCISE_LIBRARY.filter((ex) => {
-      if (equipKey === 'bodyweight') return ex.equipment === 'bodyweight';
-      if (equipKey === 'dumbbells') return ex.equipment === 'dumbbells' || ex.equipment === 'bodyweight';
-      return true;
+  // Apply difficulty / activity-level safety prioritization
+  const sortForUser = (list: DetailedExercise[]): DetailedExercise[] => {
+    return [...list].sort((a, b) => {
+      // Prioritize selected equipment over bodyweight fallback when user owns dumbbells/bands/gym
+      const aEquipScore =
+        input.equipment === 'dumbbells' && a.equipment === 'dumbbells'
+          ? 2
+          : input.equipment === 'resistance_bands' && a.equipment === 'bands'
+          ? 2
+          : input.equipment === 'full_gym' && (a.equipment === 'gym' || a.equipment === 'dumbbells')
+          ? 2
+          : 1;
+      const bEquipScore =
+        input.equipment === 'dumbbells' && b.equipment === 'dumbbells'
+          ? 2
+          : input.equipment === 'resistance_bands' && b.equipment === 'bands'
+          ? 2
+          : input.equipment === 'full_gym' && (b.equipment === 'gym' || b.equipment === 'dumbbells')
+          ? 2
+          : 1;
+      if (aEquipScore !== bEquipScore) return bEquipScore - aEquipScore;
+
+      // For low activity or beginner, favor beginner-friendly joint-safe movements
+      if (exp === 'beginner' || isLowActivity) {
+        const aSafe = a.isBeginnerFriendly || a.difficulty === 'beginner' ? 1 : 0;
+        const bSafe = b.isBeginnerFriendly || b.difficulty === 'beginner' ? 1 : 0;
+        if (aSafe !== bSafe) return bSafe - aSafe;
+      }
+
+      // For advanced/high activity, allow intermediate/advanced moves
+      if (exp === 'advanced' || isHighActivity) {
+        const scoreDiff = (d: string) => (d === 'advanced' ? 3 : d === 'intermediate' ? 2 : 1);
+        return scoreDiff(b.difficulty) - scoreDiff(a.difficulty);
+      }
+
+      return 0;
     });
-
-    if (category === 'upper') {
-      return pool.filter((e) => e.targetMuscle.includes('Chest') || e.targetMuscle.includes('Shoulders') || e.targetMuscle.includes('Lats') || e.targetMuscle.includes('Biceps'));
-    }
-    if (category === 'lower') {
-      return pool.filter((e) => e.targetMuscle.includes('Quads') || e.targetMuscle.includes('Glutes') || e.targetMuscle.includes('Hamstrings'));
-    }
-    if (category === 'core') {
-      return pool.filter((e) => e.targetMuscle.includes('Core') || e.targetMuscle.includes('Abdominals') || e.targetMuscle.includes('Cardio'));
-    }
-    return pool;
   };
 
-  const toWorkoutExercise = (item: ExerciseLibraryItem): WorkoutExercise => {
-    // Adjust sets according to experience
-    const sets = input.experience === 'advanced' ? item.defaultSets + 1 : item.defaultSets;
+  const pickByCategories = (
+    categories: DetailedExercise['category'][],
+    count: number,
+    usedIds: Set<string>
+  ): DetailedExercise[] => {
+    const candidates = sortForUser(
+      equipmentFilteredPool.filter(
+        (ex) => categories.includes(ex.category) && !usedIds.has(ex.id)
+      )
+    );
+    const chosen: DetailedExercise[] = [];
+    for (const ex of candidates) {
+      if (chosen.length >= count) break;
+      usedIds.add(ex.id);
+      chosen.push(ex);
+    }
+    return chosen;
+  };
+
+  const toWorkoutExercise = (item: DetailedExercise, daySeed: number): WorkoutExercise => {
+    const baseGuidance = item.experienceGuidance[exp] || item.experienceGuidance.beginner;
+
+    let sets = baseGuidance.sets;
+    let reps = baseGuidance.reps;
+    let restSeconds = baseGuidance.restSeconds;
+
+    // Adapt prescription cleanly to Goal & Activity Level
+    if (input.goal === 'lose_weight') {
+      restSeconds = Math.max(30, Math.round(restSeconds * 0.75));
+      if (!reps.includes('sec') && !reps.includes('min') && !reps.includes('15')) {
+        reps = exp === 'beginner' ? '12-15 reps' : '15-18 reps';
+      }
+      if (isHighActivity) sets = Math.min(4, sets + 1);
+    } else if (input.goal === 'gain_weight') {
+      restSeconds = Math.min(105, Math.max(60, restSeconds + 15));
+      if (!reps.includes('sec') && !reps.includes('min') && item.category !== 'core' && item.category !== 'warmup_cooldown') {
+        reps = exp === 'beginner' ? '8-12 reps' : '8-10 heavy reps';
+      }
+      if (isHighActivity || exp !== 'beginner') {
+        sets = Math.min(4, sets + 1);
+      }
+    } else {
+      // maintain_weight / improve_general_fitness
+      if (isLowActivity && sets > 3) sets = 3;
+    }
+
+    const estMinutes = Math.max(4, Math.round((sets * (40 + restSeconds)) / 60) + 1);
+
     return {
-      id: `${item.id}-${Math.random().toString(36).substring(2, 6)}`,
+      id: `${item.id}-d${daySeed}`,
       exerciseId: item.id,
       name: item.name,
       targetMuscle: item.targetMuscle,
       sets,
-      reps: item.defaultReps,
-      restSeconds: item.restSeconds,
-      estimatedMinutes: Math.round((sets * (45 + item.restSeconds)) / 60) + 2,
-      instructions: item.instructions,
-      equipmentNeeded: item.equipment === 'bodyweight' ? 'None (Bodyweight)' : item.equipment === 'dumbbells' ? 'Pair of Dumbbells' : 'Gym Equipment',
+      reps,
+      restSeconds,
+      estimatedMinutes: estMinutes,
+      instructions: item.stepByStepInstructions.join(' '),
+      equipmentNeeded: item.equipmentDetails || (item.equipment === 'bodyweight' ? 'None (Bodyweight)' : item.equipment),
       completed: false,
     };
   };
+
+  // Determine target exercises per active session from activity + availableMinutes
+  const baseCount =
+    (input.availableMinutes || 45) >= 60 ? 6 : (input.availableMinutes || 45) <= 30 ? 4 : 5;
+  const targetExCount = isLowActivity ? Math.max(4, baseCount - 1) : isHighActivity ? Math.min(6, baseCount + 1) : baseCount;
 
   const schedule: WorkoutDayPlan[] = DAYS.map((dayName, idx) => {
     const isActive = activeDayIndices.includes(idx);
     if (!isActive) {
       return {
         dayName,
-        focus: 'Active Rest & Recovery',
+        focus:
+          input.goal === 'lose_weight'
+            ? 'Active Recovery, Steps & Mobility'
+            : input.goal === 'gain_weight'
+            ? 'Muscle Recovery & Tissue Repair'
+            : 'Active Rest & Mobility',
         isRestDay: true,
         exercises: [],
         estimatedTotalMinutes: 0,
       };
     }
 
-    // Split scheme
-    let focus = 'Full Body Conditioning';
-    const exercises: WorkoutExercise[] = [];
+    const activeOrder = activeDayIndices.indexOf(idx);
+    const usedIds = new Set<string>();
+    const picked: DetailedExercise[] = [];
+    let focus = 'Full Body & Core';
 
-    if (daysPerWeek >= 4) {
-      const activeOrder = activeDayIndices.indexOf(idx);
-      if (activeOrder % 2 === 0) {
-        focus = 'Upper Body Strength & Posture';
-        const upperList = getSuitableExercises('upper');
-        const coreList = getSuitableExercises('core');
-        upperList.slice(0, 3).forEach((e) => exercises.push(toWorkoutExercise(e)));
-        if (coreList[0]) exercises.push(toWorkoutExercise(coreList[0]));
+    if (input.goal === 'lose_weight') {
+      // Weight loss: blend warm-up + compound resistance + metabolic cardio + core
+      const warmup = pickByCategories(['warmup_cooldown'], 1, usedIds);
+      picked.push(...warmup);
+
+      if (daysPerWeek >= 4 && activeOrder % 2 === 0) {
+        focus = 'Fat Burn Upper Body & Cardio Conditioning';
+        picked.push(...pickByCategories(['chest', 'back', 'shoulders'], 2, usedIds));
+        picked.push(...pickByCategories(['cardio', 'full_body'], 2, usedIds));
+        picked.push(...pickByCategories(['core'], 1, usedIds));
+      } else if (daysPerWeek >= 4) {
+        focus = 'Lower Body Metabolic Burn & Core';
+        picked.push(...pickByCategories(['legs'], 2, usedIds));
+        picked.push(...pickByCategories(['cardio', 'full_body'], 2, usedIds));
+        picked.push(...pickByCategories(['core'], 1, usedIds));
       } else {
-        focus = 'Lower Body & Core Mobility';
-        const lowerList = getSuitableExercises('lower');
-        const coreList = getSuitableExercises('core');
-        lowerList.slice(0, 3).forEach((e) => exercises.push(toWorkoutExercise(e)));
-        if (coreList[1]) exercises.push(toWorkoutExercise(coreList[1]));
+        focus = `Full Body Fat-Loss Circuit (${activeOrder === 0 ? 'A' : activeOrder === 1 ? 'B' : 'C'})`;
+        picked.push(...pickByCategories(['legs', 'chest', 'back'], 2, usedIds));
+        picked.push(...pickByCategories(['cardio', 'full_body'], 2, usedIds));
+        picked.push(...pickByCategories(['core'], 1, usedIds));
+      }
+    } else if (input.goal === 'gain_weight') {
+      // Weight gain: structured hypertrophy splits across major muscle groups
+      if (daysPerWeek >= 4) {
+        const mod = activeOrder % 3;
+        if (mod === 0) {
+          focus = 'Push Hypertrophy (Chest, Shoulders & Triceps)';
+          picked.push(...pickByCategories(['chest'], 2, usedIds));
+          picked.push(...pickByCategories(['shoulders'], 1, usedIds));
+          picked.push(...pickByCategories(['triceps'], 2, usedIds));
+        } else if (mod === 1) {
+          focus = 'Pull Hypertrophy (Back, Biceps & Forearms)';
+          picked.push(...pickByCategories(['back'], 2, usedIds));
+          picked.push(...pickByCategories(['biceps'], 2, usedIds));
+          picked.push(...pickByCategories(['forearms', 'core'], 1, usedIds));
+        } else {
+          focus = 'Leg Strength & Core Stability';
+          picked.push(...pickByCategories(['legs'], 3, usedIds));
+          picked.push(...pickByCategories(['core'], 2, usedIds));
+        }
+      } else {
+        focus = `Full Body Muscle Growth (${activeOrder === 0 ? 'A' : activeOrder === 1 ? 'B' : 'C'})`;
+        picked.push(...pickByCategories(['chest'], 1, usedIds));
+        picked.push(...pickByCategories(['back'], 1, usedIds));
+        picked.push(...pickByCategories(['legs'], 1, usedIds));
+        picked.push(...pickByCategories(['shoulders', 'biceps', 'triceps'], 2, usedIds));
+        picked.push(...pickByCategories(['core'], 1, usedIds));
       }
     } else {
-      focus = `Full Body Circuit (${idx === 0 ? 'A' : idx === 2 ? 'B' : 'C'})`;
-      const lower = getSuitableExercises('lower')[0];
-      const upperPush = getSuitableExercises('upper')[0];
-      const upperPull = getSuitableExercises('upper')[1];
-      const core = getSuitableExercises('core')[0];
-
-      if (lower) exercises.push(toWorkoutExercise(lower));
-      if (upperPush) exercises.push(toWorkoutExercise(upperPush));
-      if (upperPull) exercises.push(toWorkoutExercise(upperPull));
-      if (core) exercises.push(toWorkoutExercise(core));
+      // Maintain weight / improve general fitness: balanced strength + cardio + mobility
+      if (daysPerWeek >= 4 && activeOrder % 2 === 0) {
+        focus = 'Upper Body Balance & Mobility';
+        picked.push(...pickByCategories(['warmup_cooldown'], 1, usedIds));
+        picked.push(...pickByCategories(['chest', 'back', 'shoulders'], 3, usedIds));
+        picked.push(...pickByCategories(['core', 'stretching_mobility'], 1, usedIds));
+      } else if (daysPerWeek >= 4) {
+        focus = 'Lower Body, Core & Stamina';
+        picked.push(...pickByCategories(['legs'], 2, usedIds));
+        picked.push(...pickByCategories(['cardio', 'core'], 2, usedIds));
+        picked.push(...pickByCategories(['stretching_mobility'], 1, usedIds));
+      } else {
+        focus = `Balanced Total Body & Mobility (${activeOrder === 0 ? 'A' : activeOrder === 1 ? 'B' : 'C'})`;
+        picked.push(...pickByCategories(['warmup_cooldown'], 1, usedIds));
+        picked.push(...pickByCategories(['legs', 'chest', 'back'], 2, usedIds));
+        picked.push(...pickByCategories(['core', 'cardio'], 1, usedIds));
+        picked.push(...pickByCategories(['stretching_mobility'], 1, usedIds));
+      }
     }
 
-    const estimatedTotalMinutes = exercises.reduce((acc, e) => acc + e.estimatedMinutes, 0);
+    // Backfill up to targetExCount cleanly if any category lacked matches for current equipment
+    if (picked.length < targetExCount) {
+      picked.push(
+        ...pickByCategories(
+          ['full_body', 'core', 'legs', 'chest', 'back', 'stretching_mobility'],
+          targetExCount - picked.length,
+          usedIds
+        )
+      );
+    }
+
+    const finalExercises = picked
+      .slice(0, targetExCount)
+      .map((item) => toWorkoutExercise(item, idx));
+
+    const estimatedTotalMinutes = finalExercises.reduce((acc, e) => acc + e.estimatedMinutes, 0);
 
     return {
       dayName,
       focus,
       isRestDay: false,
-      exercises,
-      estimatedTotalMinutes: Math.min(input.availableMinutes || 45, Math.max(25, estimatedTotalMinutes)),
+      exercises: finalExercises,
+      estimatedTotalMinutes: Math.min(input.availableMinutes || 45, Math.max(20, estimatedTotalMinutes)),
     };
   });
 
   return schedule;
 }
+

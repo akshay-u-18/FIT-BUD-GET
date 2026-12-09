@@ -8,6 +8,8 @@
  * Portions are mathematically calculated using: (nutrientPer100g * portionGrams) / 100.
  */
 
+import { NUTRITION_DATABASE_EXTRA } from './nutritionDatabaseExtra';
+
 export interface NutritionReferenceItem {
   id: string;
   name: string;
@@ -23,7 +25,8 @@ export interface NutritionReferenceItem {
     | 'Nuts & Seeds'
     | 'Snacks & Prepared Foods'
     | 'Chutneys & Sauces'
-    | 'Beverages';
+    | 'Beverages'
+    | 'Packaged Foods';
   // Standard typical serving description
   standardPortion: string;
   portionGrams: number;
@@ -2110,6 +2113,7 @@ export const NUTRITION_DATABASE: NutritionReferenceItem[] = [
     dietType: 'vegan',
     source: 'USDA FoodData Central #169288',
   },
+  ...NUTRITION_DATABASE_EXTRA,
 ];
 
 const STOP_WORDS = new Set([

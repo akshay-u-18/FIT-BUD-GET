@@ -13,6 +13,7 @@ export interface DietGeneratorInput {
   isWorkoutDay?: boolean;
   workoutType?: string;
   workoutDuration?: number;
+  goal?: 'maintain_weight' | 'lose_weight' | 'gain_weight' | 'improve_general_fitness';
 }
 
 /**
@@ -536,6 +537,62 @@ export function generatePersonalizedDiet(input: DietGeneratorInput): MealPlan[] 
   }
 
   // ==========================================
+  // 1.7. GOAL & TARGET CALORIE CALIBRATION
+  // ==========================================
+  const sumItemsCalories = () =>
+    [...breakfastItems, ...midMorningItems, ...lunchItems, ...eveningItems, ...dinnerItems].reduce(
+      (sum, item) => sum + item.calories,
+      0
+    );
+  const sumItemsCost = () =>
+    [...breakfastItems, ...midMorningItems, ...lunchItems, ...eveningItems, ...dinnerItems].reduce(
+      (sum, item) => sum + item.cost,
+      0
+    );
+
+  const isWeightGainGoal =
+    input.goal === 'gain_weight' ||
+    (input.targetCalories > 0 && sumItemsCalories() < input.targetCalories - 250);
+  const isWeightLossGoal =
+    input.goal === 'lose_weight' ||
+    (input.targetCalories > 0 && sumItemsCalories() > input.targetCalories + 220);
+
+  if (isWeightGainGoal && sumItemsCost() < targetBudget - 6) {
+    // Boost clean calories and protein with affordable staples within remaining budget
+    if (chapati && sumItemsCost() + chapati.cost <= targetBudget) {
+      lunchItems.push(toEntry(chapati, 1));
+    }
+    if (!hasDiabetes && banana && sumItemsCost() + banana.cost <= targetBudget && !breakfastItems.some((i) => i.foodId === 'banana-1')) {
+      breakfastItems.push(toEntry(banana, 1));
+    }
+    if (peanuts && sumItemsCost() + peanuts.cost <= targetBudget && !eveningItems.some((i) => i.foodId === 'roasted-peanuts-1')) {
+      eveningItems.push(toEntry(peanuts, 1));
+    }
+    if (stapleRice && sumItemsCalories() < input.targetCalories - 150 && sumItemsCost() + stapleRice.cost <= targetBudget) {
+      dinnerItems = dinnerItems.map((i) =>
+        i.foodId === stapleRice.id ? toEntry(stapleRice, Math.min(2, i.quantity + 0.5)) : i
+      );
+    }
+  } else if (isWeightLossGoal) {
+    // Moderate starchy carbs while preserving protein and adding low-kcal satiety
+    const trimStaples = (items: MealItemEntry[]) =>
+      items.map((item) => {
+        if (item.foodId === 'white-rice-1' || item.foodId === 'brown-rice-1' || item.foodId === 'chapati-1') {
+          const foodDef = availableFoods.find((f) => f.id === item.foodId);
+          if (foodDef && item.quantity > 0.75) {
+            return toEntry(foodDef, Math.max(0.75, Number((item.quantity * 0.75).toFixed(2))));
+          }
+        }
+        return item;
+      });
+    lunchItems = trimStaples(lunchItems);
+    dinnerItems = trimStaples(dinnerItems);
+    if (salad && !dinnerItems.some((i) => i.foodId === salad.id) && sumItemsCost() + salad.cost <= targetBudget) {
+      dinnerItems.push(toEntry(salad, 1));
+    }
+  }
+
+  // ==========================================
   // 1.8. SAFE FALLBACK GUARD FOR HEAVILY RESTRICTED PROFILES
   // ==========================================
   // If extensive allergies or doctor restrictions emptied any meal, ensure a safe compliant item is included
@@ -659,7 +716,7 @@ export function generatePersonalizedDiet(input: DietGeneratorInput): MealPlan[] 
 
   // Optimization Pass 2: Gentle portion scaling if still over budget
   if (currentTotalCost > targetBudget) {
-    const scaleFactor = Math.max(0.75, targetBudget / currentTotalCost);
+    const scaleFactor = Math.max(0.55, targetBudget / currentTotalCost);
 
     meals = meals.map((meal) => {
       const scaledItems = meal.items.map((item) => {
@@ -671,6 +728,38 @@ export function generatePersonalizedDiet(input: DietGeneratorInput): MealPlan[] 
 
       return compileMeal(meal.id, meal.name, meal.time, scaledItems);
     });
+
+    currentTotalCost = getPlannedTotal(meals);
+  }
+
+  // Optimization Pass 3: Trim secondary items if tight budget still exceeded (keep >= 1 food per meal)
+  if (currentTotalCost > targetBudget) {
+    let safetyCounter = 0;
+    while (currentTotalCost > targetBudget && safetyCounter < 20) {
+      safetyCounter++;
+      let trimmed = false;
+      // Pick the meal with more than 1 item and remove its highest-cost item
+      const candidateMeals = meals
+        .filter((m) => m.items.length > 1)
+        .sort((a, b) => b.totalCost - a.totalCost);
+
+      if (candidateMeals.length === 0) break;
+
+      const targetMealId = candidateMeals[0].id;
+      meals = meals.map((meal) => {
+        if (meal.id !== targetMealId || meal.items.length <= 1) return meal;
+        let maxIdx = 0;
+        for (let i = 1; i < meal.items.length; i++) {
+          if (meal.items[i].cost > meal.items[maxIdx].cost) maxIdx = i;
+        }
+        const remaining = meal.items.filter((_, idx) => idx !== maxIdx);
+        trimmed = true;
+        return compileMeal(meal.id, meal.name, meal.time, remaining);
+      });
+
+      if (!trimmed) break;
+      currentTotalCost = getPlannedTotal(meals);
+    }
   }
 
   // Final exact cost reconciliation
