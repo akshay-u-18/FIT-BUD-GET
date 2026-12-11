@@ -13,6 +13,10 @@ import {
   ChevronDown,
   ChevronUp,
   LogIn,
+  HeartPulse,
+  ShieldCheck,
+  Stethoscope,
+  Lock,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { UserProfile } from '../../server/db';
@@ -43,6 +47,15 @@ export const ProfileSetupView: React.FC = () => {
   const [avoidAddedSugar, setAvoidAddedSugar] = useState(false);
   const [lowSaltDiet, setLowSaltDiet] = useState(false);
 
+  // Optional Health Conditions & Special Dietary Needs (Section 3 subsection)
+  const [hasHealthConditions, setHasHealthConditions] = useState<'no' | 'yes' | ''>('');
+  const [selectedHealthConditions, setSelectedHealthConditions] = useState<string[]>([]);
+  const [otherHealthCondition, setOtherHealthCondition] = useState('');
+  const [doctorRecommendedDiet, setDoctorRecommendedDiet] = useState('');
+  const [doctorAvoidFoods, setDoctorAvoidFoods] = useState('');
+  const [specialDietaryInstructions, setSpecialDietaryInstructions] = useState('');
+  const [healthConsent, setHealthConsent] = useState(false);
+
   // Optional Training & Schedule Preferences
   const [showOptionalSchedule, setShowOptionalSchedule] = useState(false);
   const [equipment, setEquipment] = useState<'home_no_equipment' | 'dumbbells' | 'resistance_bands' | 'full_gym'>(
@@ -69,8 +82,38 @@ export const ProfileSetupView: React.FC = () => {
 
   const allergyChips = ['Milk / Dairy', 'Peanuts', 'Eggs', 'Gluten / Wheat', 'Soy', 'Seafood / Fish', 'Nuts'];
 
+  const healthConditionOptions = [
+    { id: 'diabetes_blood_sugar', label: 'Diabetes (Type 1 / Type 2)' },
+    { id: 'high_blood_pressure', label: 'High blood pressure' },
+    { id: 'heart', label: 'Heart-related conditions' },
+    { id: 'kidney', label: 'Kidney-related conditions' },
+    { id: 'liver', label: 'Liver-related conditions' },
+    { id: 'thyroid', label: 'Thyroid disorders' },
+    { id: 'pcos_pcod', label: 'PCOS / PCOD' },
+    { id: 'cancer', label: 'Cancer (currently undergoing treatment / recovery)' },
+    { id: 'high_cholesterol', label: 'High cholesterol' },
+    { id: 'digestive', label: 'Digestive disorders' },
+    { id: 'food_intolerance', label: 'Food intolerance' },
+    { id: 'other', label: 'Other health conditions' },
+  ];
+
   const toggleAllergy = (chip: string) => {
     setAllergies((prev) => (prev.includes(chip) ? prev.filter((item) => item !== chip) : [...prev, chip]));
+  };
+
+  const toggleHealthCondition = (id: string) => {
+    setSelectedHealthConditions((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const clearHealthDetails = () => {
+    setSelectedHealthConditions([]);
+    setOtherHealthCondition('');
+    setDoctorRecommendedDiet('');
+    setDoctorAvoidFoods('');
+    setSpecialDietaryInstructions('');
+    setHealthConsent(false);
   };
 
   // Live preview once core numeric + card fields are filled
@@ -97,6 +140,19 @@ export const ProfileSetupView: React.FC = () => {
       return null;
     }
 
+    const consentedHealthInfo =
+      hasHealthConditions === 'yes' && healthConsent
+        ? {
+            medicalConditions: selectedHealthConditions,
+            otherMedicalCondition: otherHealthCondition.trim() || undefined,
+            doctorInstructions:
+              [doctorAvoidFoods.trim(), doctorRecommendedDiet.trim(), specialDietaryInstructions.trim()]
+                .filter(Boolean)
+                .join('; ') || undefined,
+            consentGiven: true,
+          }
+        : undefined;
+
     return calculatePersonalizedPlan({
       age: numAge,
       heightCm: numHeight,
@@ -106,8 +162,24 @@ export const ProfileSetupView: React.FC = () => {
       goal,
       budgetFrequency: 'daily',
       budgetAmount: numBudget,
+      healthInfo: consentedHealthInfo,
     });
-  }, [age, heightCm, weightKg, gender, goal, activityLevel, dailyBudget]);
+  }, [
+    age,
+    heightCm,
+    weightKg,
+    gender,
+    goal,
+    activityLevel,
+    dailyBudget,
+    hasHealthConditions,
+    healthConsent,
+    selectedHealthConditions,
+    otherHealthCondition,
+    doctorAvoidFoods,
+    doctorRecommendedDiet,
+    specialDietaryInstructions,
+  ]);
 
   const validate = (): boolean => {
     const nextErrors: Record<string, string> = {};
@@ -176,6 +248,41 @@ export const ProfileSetupView: React.FC = () => {
       if (foodPreference === 'vegan') foodRestrictions.push('vegan');
       if (foodPreference === 'vegetarian') foodRestrictions.push('vegetarian');
 
+      const saveConsentedHealthDetails = hasHealthConditions === 'yes' && healthConsent;
+      const consentedConditions = saveConsentedHealthDetails ? selectedHealthConditions : [];
+      const consentedOtherCondition = saveConsentedHealthDetails ? otherHealthCondition.trim() : '';
+      const consentedDoctorDiet = saveConsentedHealthDetails ? doctorRecommendedDiet.trim() : '';
+      const consentedDoctorAvoid = saveConsentedHealthDetails ? doctorAvoidFoods.trim() : '';
+      const consentedSpecialNotes = saveConsentedHealthDetails ? specialDietaryInstructions.trim() : '';
+
+      if (saveConsentedHealthDetails) {
+        if (consentedConditions.includes('food_intolerance') && !foodRestrictions.includes('food_intolerances')) {
+          foodRestrictions.push('food_intolerances');
+        }
+        if (
+          (consentedDoctorDiet || consentedDoctorAvoid) &&
+          !foodRestrictions.includes('doctor_prescribed')
+        ) {
+          foodRestrictions.push('doctor_prescribed');
+        }
+        if (consentedSpecialNotes && !foodRestrictions.includes('other_restrictions')) {
+          foodRestrictions.push('other_restrictions');
+        }
+      }
+
+      const combinedDoctorInstructions = saveConsentedHealthDetails
+        ? [consentedDoctorAvoid, consentedDoctorDiet, consentedSpecialNotes].filter(Boolean).join('; ')
+        : '';
+
+      const hasAnyHealthOrRestrictionData =
+        combinedAllergies.length > 0 ||
+        foodRestrictions.length > 0 ||
+        Boolean(customAvoidText.trim()) ||
+        (saveConsentedHealthDetails &&
+          (consentedConditions.length > 0 ||
+            Boolean(consentedOtherCondition) ||
+            Boolean(combinedDoctorInstructions)));
+
       const profile: UserProfile = {
         age: Math.round(Number(age)),
         heightCm: Math.round(Number(heightCm)),
@@ -185,17 +292,24 @@ export const ProfileSetupView: React.FC = () => {
         goal: goal as GoalOption,
         foodPreference: foodPreference as FoodPrefOption,
         allergies: combinedAllergies,
-        healthInfo:
-          combinedAllergies.length > 0 || foodRestrictions.length > 0 || customAvoidText.trim()
-            ? {
-                medicalConditions: [],
-                foodRestrictions,
-                foodsToAvoid: customAvoidText.trim() || undefined,
-                hasFoodAllergies: combinedAllergies.length > 0,
-                allergyDetails: combinedAllergies.join(', ') || undefined,
-                updatedAt: new Date().toISOString(),
-              }
-            : undefined,
+        healthInfo: hasAnyHealthOrRestrictionData
+          ? {
+              medicalConditions: consentedConditions,
+              otherMedicalCondition: consentedOtherCondition || undefined,
+              foodRestrictions,
+              foodsToAvoid: customAvoidText.trim() || undefined,
+              hasFoodAllergies: combinedAllergies.length > 0,
+              allergyDetails: combinedAllergies.join(', ') || undefined,
+              isFollowingPrescribedDiet: saveConsentedHealthDetails ? Boolean(consentedDoctorDiet) : undefined,
+              prescribedDietDetails: consentedDoctorDiet || undefined,
+              hasDoctorAdvisedRestrictions: saveConsentedHealthDetails ? Boolean(consentedDoctorAvoid) : undefined,
+              doctorRestrictionsDetails: consentedDoctorAvoid || undefined,
+              doctorInstructions: combinedDoctorInstructions || undefined,
+              additionalHealthInfo: consentedSpecialNotes || undefined,
+              consentGiven: saveConsentedHealthDetails ? true : undefined,
+              updatedAt: new Date().toISOString(),
+            }
+          : undefined,
         budgetFrequency: 'daily',
         budgetAmount: Math.round(Number(dailyBudget)),
         currency: '₹',
@@ -696,6 +810,225 @@ export const ProfileSetupView: React.FC = () => {
                   onChange={(e) => setCustomAvoidText(e.target.value)}
                   className="w-full px-3.5 py-2.5 bg-black/60 border border-white/10 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#a4ff78]"
                 />
+              </div>
+            </div>
+
+            {/* Subsection: Health Conditions & Special Dietary Needs */}
+            <div className="space-y-4 pt-4 border-t border-white/10">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-[#a4ff78]/10 border border-[#a4ff78]/25 text-[#a4ff78] flex items-center justify-center shrink-0 mt-0.5">
+                    <HeartPulse className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-xs sm:text-sm font-extrabold text-white font-manrope">
+                      Health Conditions &amp; Special Dietary Needs{' '}
+                      <span className="text-zinc-500 font-normal text-[11px]">(optional)</span>
+                    </h3>
+                    <p className="text-[11px] text-zinc-400 mt-0.5">
+                      Optional health context helps display relevant food &amp; wellness notes. Never mandatory.
+                    </p>
+                  </div>
+                </div>
+                {hasHealthConditions === 'yes' &&
+                  (selectedHealthConditions.length > 0 ||
+                    otherHealthCondition.trim() ||
+                    doctorRecommendedDiet.trim() ||
+                    doctorAvoidFoods.trim() ||
+                    specialDietaryInstructions.trim()) && (
+                    <button
+                      type="button"
+                      onClick={clearHealthDetails}
+                      className="text-[11px] font-semibold text-zinc-400 hover:text-rose-300 transition shrink-0"
+                    >
+                      Clear selections
+                    </button>
+                  )}
+              </div>
+
+              {/* Health Condition Screening Question */}
+              <div className="space-y-2">
+                <label className="block text-xs font-bold text-zinc-200">
+                  Do you have any existing health conditions that affect your food or diet?
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHasHealthConditions('no');
+                      clearHealthDetails();
+                    }}
+                    className={`p-3.5 rounded-2xl border text-left transition ${
+                      hasHealthConditions === 'no'
+                        ? 'bg-[#a4ff78]/15 border-[#a4ff78] ring-1 ring-[#a4ff78]/40'
+                        : 'bg-black/50 border-white/10 hover:bg-white/5'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-white">
+                        No, I don&apos;t have any known health conditions.
+                      </span>
+                      {hasHealthConditions === 'no' && <Check className="w-4 h-4 text-[#a4ff78] shrink-0" />}
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setHasHealthConditions('yes')}
+                    className={`p-3.5 rounded-2xl border text-left transition ${
+                      hasHealthConditions === 'yes'
+                        ? 'bg-[#a4ff78]/15 border-[#a4ff78] ring-1 ring-[#a4ff78]/40'
+                        : 'bg-black/50 border-white/10 hover:bg-white/5'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-white">
+                        Yes, I have a health condition.
+                      </span>
+                      {hasHealthConditions === 'yes' && <Check className="w-4 h-4 text-[#a4ff78] shrink-0" />}
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              {/* Conditional Details when "Yes" is selected */}
+              {hasHealthConditions === 'yes' && (
+                <div className="space-y-4 p-4 sm:p-5 rounded-2xl bg-black/40 border border-white/10">
+                  <div className="space-y-2">
+                    <label className="block text-xs font-bold text-zinc-200">
+                      Select any health conditions that apply <span className="text-zinc-500 font-normal">(select all that apply)</span>
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                      {healthConditionOptions.map((cond) => {
+                        const selected = selectedHealthConditions.includes(cond.id);
+                        return (
+                          <button
+                            type="button"
+                            key={cond.id}
+                            onClick={() => toggleHealthCondition(cond.id)}
+                            className={`px-3 py-2.5 rounded-xl border text-left text-xs font-semibold transition flex items-center justify-between gap-2 ${
+                              selected
+                                ? 'bg-[#a4ff78]/15 border-[#a4ff78] text-[#a4ff78] font-bold'
+                                : 'bg-black/50 border-white/10 text-zinc-300 hover:bg-white/5'
+                            }`}
+                          >
+                            <span className="leading-snug">{cond.label}</span>
+                            {selected && <Check className="w-3.5 h-3.5 text-[#a4ff78] shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Other Health Conditions Optional Input */}
+                  <div>
+                    <label htmlFor="setup-other-health" className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                      Other health conditions (optional)
+                    </label>
+                    <input
+                      id="setup-other-health"
+                      type="text"
+                      placeholder="Specify any other condition or context (optional)"
+                      value={otherHealthCondition}
+                      onChange={(e) => setOtherHealthCondition(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-black/60 border border-white/10 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#a4ff78]"
+                    />
+                  </div>
+
+                  {/* Additional Optional Dietary Questions */}
+                  <div className="space-y-3 pt-2 border-t border-white/10">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-200">
+                      <Stethoscope className="w-3.5 h-3.5 text-[#a4ff78]" />
+                      <span>Doctor &amp; Special Dietary Guidance (Optional)</span>
+                    </div>
+
+                    <div>
+                      <label htmlFor="setup-doctor-diet" className="block text-xs font-semibold text-zinc-300 mb-1">
+                        Are you following any doctor-recommended diet?
+                      </label>
+                      <input
+                        id="setup-doctor-diet"
+                        type="text"
+                        placeholder="e.g. Low-sodium diet, DASH diet, diabetic-friendly meal spacing, or leave blank"
+                        value={doctorRecommendedDiet}
+                        onChange={(e) => setDoctorRecommendedDiet(e.target.value)}
+                        className="w-full px-3.5 py-2 bg-black/60 border border-white/10 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#a4ff78]"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="setup-doctor-avoid" className="block text-xs font-semibold text-zinc-300 mb-1">
+                        Has your doctor advised you to avoid any specific foods?
+                      </label>
+                      <input
+                        id="setup-doctor-avoid"
+                        type="text"
+                        placeholder="e.g. Refined sugar, fried foods, high-potassium foods, excess salt (optional)"
+                        value={doctorAvoidFoods}
+                        onChange={(e) => setDoctorAvoidFoods(e.target.value)}
+                        className="w-full px-3.5 py-2 bg-black/60 border border-white/10 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#a4ff78]"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="setup-special-diet-notes" className="block text-xs font-semibold text-zinc-300 mb-1">
+                        Are there any special dietary instructions you want FitBudget to consider?
+                      </label>
+                      <input
+                        id="setup-special-diet-notes"
+                        type="text"
+                        placeholder="e.g. Small frequent meals, soft/light foods, no spicy food (optional)"
+                        value={specialDietaryInstructions}
+                        onChange={(e) => setSpecialDietaryInstructions(e.target.value)}
+                        className="w-full px-3.5 py-2 bg-black/60 border border-white/10 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#a4ff78]"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Privacy & Explicit Consent Checkbox */}
+                  <div className="p-3.5 rounded-xl bg-[#07100d] border border-white/10 space-y-2">
+                    <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={healthConsent}
+                        onChange={(e) => setHealthConsent(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 rounded border-white/20 bg-black/60 text-[#a4ff78] focus:ring-[#a4ff78]"
+                      />
+                      <span className="text-xs text-zinc-200 leading-relaxed">
+                        <strong className="text-white">Consent to save health details:</strong> I consent to FitBudget privately saving the health conditions and dietary guidance I entered above with my profile so my food preferences and safety notices stay up to date. You can edit or remove these anytime in Profile Settings.
+                      </span>
+                    </label>
+                    <p className="text-[11px] text-zinc-400 flex items-center gap-1.5 pl-6">
+                      <Lock className="w-3 h-3 text-[#a4ff78] shrink-0" />
+                      <span>
+                        Stored privately with your profile only if consent is checked. Not shared with external AI services without consent.
+                      </span>
+                    </p>
+                    {!healthConsent &&
+                      (selectedHealthConditions.length > 0 ||
+                        otherHealthCondition.trim() ||
+                        doctorRecommendedDiet.trim() ||
+                        doctorAvoidFoods.trim() ||
+                        specialDietaryInstructions.trim()) && (
+                        <p className="text-[11px] text-amber-300 pl-6">
+                          Consent is currently unchecked — your selected health conditions will not be saved unless you check the consent box above.
+                        </p>
+                      )}
+                  </div>
+                </div>
+              )}
+
+              {/* Prominent Medical Disclaimer & Wellness Notice */}
+              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                <div className="space-y-1 text-[11px] text-amber-100/90 leading-relaxed">
+                  <p className="font-semibold text-amber-200">
+                    FitBudget provides general wellness and nutrition information. If you have a medical condition or are undergoing treatment, consult your doctor or registered dietitian before following a diet plan.
+                  </p>
+                  <p className="text-amber-100/75">
+                    Nutritional needs differ from person to person even with the same health condition. Please follow your doctor&apos;s or registered dietitian&apos;s advice alongside FitBudget.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
