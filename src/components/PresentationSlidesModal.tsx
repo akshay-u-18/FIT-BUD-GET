@@ -647,7 +647,7 @@ export const PresentationSlidesModal: React.FC = () => {
       {/* Background ambient lighting */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <div className="absolute -top-40 -right-40 w-96 h-96 bg-[#a4ff78]/10 rounded-full blur-[140px]" />
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-[#69e681]/10 rounded-full blur-[140px]" />
+        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-[140px]" />
         <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:40px_40px] opacity-40" />
       </div>
 
@@ -757,7 +757,7 @@ export const PresentationSlidesModal: React.FC = () => {
         {/* Progress Bar */}
         <div className="w-full h-1 bg-white/5">
           <div
-            className="h-full bg-gradient-to-r from-[#a4ff78] to-[#69e681] transition-all duration-300"
+            className="h-full bg-gradient-to-r from-[#a4ff78] to-[#8ef55c] transition-all duration-300"
             style={{ width: `${((currentSlideIndex + 1) / SLIDES.length) * 100}%` }}
           />
         </div>
@@ -841,7 +841,7 @@ export const PresentationSlidesModal: React.FC = () => {
 
             {/* Highlight Callout Box */}
             {currentSlide.callout && (
-              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#a4ff78]/10 via-transparent to-[#69e681]/10 border border-[#a4ff78]/20 flex items-start gap-3.5">
+              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#a4ff78]/10 via-transparent to-emerald-500/10 border border-[#a4ff78]/20 flex items-start gap-3.5">
                 <div className="p-2 rounded-xl bg-[#a4ff78] text-[#07100d] shrink-0 mt-0.5">
                   <Zap className="w-4 h-4" />
                 </div>

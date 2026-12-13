@@ -22,7 +22,7 @@ export const MobileNav: React.FC = () => {
   ] as const;
 
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#070d1e]/95 backdrop-blur-xl border-t border-[#16254c] px-2 py-1.5 shadow-[0_-4px_25px_rgba(2,6,23,0.8)]">
+    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-black/95 backdrop-blur-xl border-t border-white/10 px-2 py-1.5 shadow-[0_-4px_25px_rgba(0,0,0,0.65)]">
       <div className="flex items-center justify-around">
         {items.map((item) => {
           const Icon = item.icon;
@@ -33,13 +33,13 @@ export const MobileNav: React.FC = () => {
               onClick={() => setActiveTab(item.key)}
               className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition ${
                 isActive
-                  ? 'text-blue-400 font-extrabold'
-                  : 'text-slate-400 hover:text-slate-200 font-medium'
+                  ? 'text-[#a4ff78] font-extrabold'
+                  : 'text-zinc-400 hover:text-zinc-200 font-medium'
               }`}
             >
               <div
                 className={`p-1 rounded-lg transition ${
-                  isActive ? 'bg-blue-500/15 text-blue-400' : 'text-slate-400'
+                  isActive ? 'bg-[#a4ff78]/15 text-[#a4ff78]' : 'text-zinc-400'
                 }`}
               >
                 <Icon className="w-5 h-5" />

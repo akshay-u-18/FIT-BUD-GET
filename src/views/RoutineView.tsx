@@ -97,7 +97,7 @@ export const RoutineView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 pb-12 animate-fade-in text-white selection-red">
+    <div className="space-y-6 pb-12 animate-fade-in text-white">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
@@ -142,14 +142,14 @@ export const RoutineView: React.FC = () => {
 
       {/* Profile Schedule Strip */}
       {profile && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#0a1511] p-4 rounded-2xl border border-white/10 text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#0a1511]/90 p-4 rounded-2xl border border-white/10 text-xs">
           <div>
             <span className="text-[10px] text-zinc-500 block font-mono uppercase">Wake / Sleep</span>
-            <strong className="text-white">{profile.wakeTime} – {profile.sleepTime}</strong>
+            <strong className="text-white tabular-nums">{profile.wakeTime} – {profile.sleepTime}</strong>
           </div>
           <div>
             <span className="text-[10px] text-zinc-500 block font-mono uppercase">Workout Window</span>
-            <strong className="text-[#a4ff78] capitalize">{profile.preferredWorkoutTime} ({profile.workoutDurationMinutes}m)</strong>
+            <strong className="text-[#a4ff78] capitalize tabular-nums">{profile.preferredWorkoutTime} ({profile.workoutDurationMinutes}m)</strong>
           </div>
           <div>
             <span className="text-[10px] text-zinc-500 block font-mono uppercase">Fitness Goal</span>
@@ -157,14 +157,14 @@ export const RoutineView: React.FC = () => {
           </div>
           <div>
             <span className="text-[10px] text-zinc-500 block font-mono uppercase">Completed Today</span>
-            <strong className="text-[#a4ff78]">{completedEvents.length} / {routine.length}</strong>
+            <strong className="text-[#a4ff78] tabular-nums">{completedEvents.length} / {routine.length}</strong>
           </div>
         </div>
       )}
 
       {/* Routine Timeline */}
-      <div className="bg-zinc-950/80 rounded-3xl p-6 sm:p-8 border border-zinc-800 shadow-xl space-y-6">
-        <div className="relative pl-6 sm:pl-8 border-l-2 border-zinc-800 space-y-6">
+      <div className="bg-[#0a1511]/90 rounded-3xl p-6 sm:p-8 border border-white/10 shadow-xl space-y-6">
+        <div className="relative pl-6 sm:pl-8 border-l-2 border-white/10 space-y-6">
           {routine.map((event) => {
             const isDone = completedEvents.includes(event.id);
             return (
@@ -173,8 +173,8 @@ export const RoutineView: React.FC = () => {
                   onClick={() => toggleEventComplete(event.id)}
                   className={`absolute -left-[35px] sm:-left-[43px] top-1.5 w-7 h-7 rounded-xl flex items-center justify-center cursor-pointer transition border ${
                     isDone
-                      ? 'bg-[#ef233c] border-red-500 text-white shadow-md shadow-red-600/30 font-bold'
-                      : 'bg-black border-zinc-800 hover:border-[#ef233c] text-zinc-400'
+                      ? 'bg-[#a4ff78] border-[#a4ff78] text-[#07100d] shadow-md shadow-[#a4ff78]/25 font-bold'
+                      : 'bg-zinc-950 border-white/10 hover:border-[#a4ff78]/60 text-zinc-400'
                   }`}
                   title={isDone ? 'Completed' : 'Click to mark completed'}
                 >
@@ -185,13 +185,13 @@ export const RoutineView: React.FC = () => {
                 <div
                   className={`p-4 rounded-2xl border transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                     isDone
-                      ? 'bg-zinc-900/60 border-zinc-700 text-white'
-                      : 'bg-black/80 border-zinc-800/80 hover:bg-zinc-900/40'
+                      ? 'bg-[#091410] border-[#a4ff78]/25 text-white'
+                      : 'bg-black/50 border-white/10 hover:bg-white/[0.03]'
                   }`}
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-0.5 bg-white/5 text-[#ef233c] font-mono font-bold text-xs rounded-lg border border-white/10">
+                      <span className="px-2.5 py-0.5 bg-[#a4ff78]/10 text-[#a4ff78] font-mono font-bold text-xs rounded-full border border-[#a4ff78]/20 tabular-nums">
                         {event.time}
                       </span>
                       <h4 className={`font-extrabold text-sm font-manrope ${isDone ? 'text-zinc-400 line-through' : 'text-white'}`}>
@@ -211,7 +211,7 @@ export const RoutineView: React.FC = () => {
                     </button>
                     <button
                       onClick={() => handleRemoveEvent(event.id)}
-                      className="p-1.5 text-zinc-500 hover:text-red-400 rounded-lg hover:bg-red-950/40 transition"
+                      className="p-1.5 text-zinc-500 hover:text-rose-400 rounded-lg hover:bg-rose-950/40 transition"
                       title="Remove event"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -227,47 +227,47 @@ export const RoutineView: React.FC = () => {
       {/* Edit Event Modal */}
       {editingEvent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in text-white">
-          <div className="w-full max-w-sm bg-[#0b142d] rounded-3xl p-6 shadow-2xl border border-[#1b2b54] space-y-4 text-xs">
-            <h3 className="font-extrabold text-base text-white">Edit Schedule Event</h3>
+          <div className="w-full max-w-sm bg-zinc-950 rounded-3xl p-6 shadow-2xl border border-white/10 space-y-4 text-xs">
+            <h3 className="font-extrabold text-base text-white font-manrope">Edit Schedule Event</h3>
             <div>
-              <label className="block font-semibold text-slate-300 mb-1">Time</label>
+              <label className="block font-semibold text-zinc-300 mb-1">Time</label>
               <input
                 type="time"
                 value={editingEvent.time}
                 onChange={(e) => setEditingEvent({ ...editingEvent, time: e.target.value })}
-                className="w-full px-3 py-2 bg-[#070e22] border border-[#17254a] rounded-xl font-bold text-white focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 bg-black/60 border border-white/10 rounded-xl font-bold text-white focus:outline-none focus:ring-2 focus:ring-[#a4ff78]"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-300 mb-1">Title</label>
+              <label className="block font-semibold text-zinc-300 mb-1">Title</label>
               <input
                 type="text"
                 value={editingEvent.title}
                 onChange={(e) => setEditingEvent({ ...editingEvent, title: e.target.value })}
-                className="w-full px-3 py-2 bg-[#070e22] border border-[#17254a] rounded-xl font-semibold text-white focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 bg-black/60 border border-white/10 rounded-xl font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[#a4ff78]"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-300 mb-1">Description</label>
+              <label className="block font-semibold text-zinc-300 mb-1">Description</label>
               <input
                 type="text"
                 value={editingEvent.description}
                 onChange={(e) => setEditingEvent({ ...editingEvent, description: e.target.value })}
-                className="w-full px-3 py-2 bg-[#070e22] border border-[#17254a] rounded-xl text-white focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 bg-black/60 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-[#a4ff78]"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setEditingEvent(null)}
-                className="px-4 py-2 font-semibold text-slate-400 hover:text-white"
+                className="px-4 py-2 font-semibold text-zinc-400 hover:text-white"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleSaveEdit}
-                className="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white font-extrabold rounded-xl transition"
+                className="px-5 py-2 bg-[#a4ff78] hover:bg-[#8ef55c] text-[#07100d] font-extrabold rounded-xl transition"
               >
                 Save Changes
               </button>
@@ -279,40 +279,40 @@ export const RoutineView: React.FC = () => {
       {/* Add Custom Event Modal */}
       {isAddEventOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in text-white">
-          <div className="w-full max-w-sm bg-[#0b142d] rounded-3xl p-6 shadow-2xl border border-[#1b2b54] space-y-4 text-xs">
+          <div className="w-full max-w-sm bg-zinc-950 rounded-3xl p-6 shadow-2xl border border-white/10 space-y-4 text-xs">
             <div className="flex items-center justify-between">
-              <h3 className="font-extrabold text-base text-white">Add Routine Event</h3>
-              <button onClick={() => setIsAddEventOpen(false)} className="p-1 text-slate-400 hover:text-white">
+              <h3 className="font-extrabold text-base text-white font-manrope">Add Routine Event</h3>
+              <button onClick={() => setIsAddEventOpen(false)} className="p-1 text-zinc-400 hover:text-white">
                 ✕
               </button>
             </div>
             <form onSubmit={handleAddEventSubmit} className="space-y-3">
               <div>
-                <label className="block font-semibold text-slate-300 mb-1">Event Time</label>
+                <label className="block font-semibold text-zinc-300 mb-1">Event Time</label>
                 <input
                   type="time"
                   value={newTime}
                   onChange={(e) => setNewTime(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#070e22] border border-[#17254a] rounded-xl font-bold text-white focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 bg-black/60 border border-white/10 rounded-xl font-bold text-white focus:outline-none focus:ring-2 focus:ring-[#a4ff78]"
                 />
               </div>
               <div>
-                <label className="block font-semibold text-slate-300 mb-1">Title</label>
+                <label className="block font-semibold text-zinc-300 mb-1">Title</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Evening Walk / Electrolytes"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#070e22] border border-[#17254a] rounded-xl font-semibold text-white focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 bg-black/60 border border-white/10 rounded-xl font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[#a4ff78]"
                 />
               </div>
               <div>
-                <label className="block font-semibold text-slate-300 mb-1">Category</label>
+                <label className="block font-semibold text-zinc-300 mb-1">Category</label>
                 <select
                   value={newType}
                   onChange={(e: any) => setNewType(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#070e22] border border-[#17254a] rounded-xl text-white focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 bg-black/60 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-[#a4ff78]"
                 >
                   <option value="meal">Meal</option>
                   <option value="snack">Snack / Hydration</option>
@@ -322,26 +322,26 @@ export const RoutineView: React.FC = () => {
                 </select>
               </div>
               <div>
-                <label className="block font-semibold text-slate-300 mb-1">Description (optional)</label>
+                <label className="block font-semibold text-zinc-300 mb-1">Description (optional)</label>
                 <input
                   type="text"
                   placeholder="e.g. 15 minute post-dinner walk"
                   value={newDescription}
                   onChange={(e) => setNewDescription(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#070e22] border border-[#17254a] rounded-xl text-white focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 bg-black/60 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-[#a4ff78]"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setIsAddEventOpen(false)}
-                  className="px-4 py-2 font-semibold text-slate-400 hover:text-white"
+                  className="px-4 py-2 font-semibold text-zinc-400 hover:text-white"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white font-extrabold rounded-xl transition"
+                  className="px-5 py-2 bg-[#a4ff78] hover:bg-[#8ef55c] text-[#07100d] font-extrabold rounded-xl transition"
                 >
                   Add Event
                 </button>

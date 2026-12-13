@@ -303,7 +303,7 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
             <button
               type="button"
               onClick={() => setIsEditing(true)}
-              className="px-4 py-2 bg-[#a4ff78] hover:bg-[#69e681] text-black font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 font-manrope"
+              className="px-4 py-2 bg-[#a4ff78] hover:bg-[#8ef55c] text-black font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 font-manrope"
             >
               <Edit2 className="w-3.5 h-3.5" />
               <span>Edit Health Details</span>
@@ -659,7 +659,7 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
               <button
                 type="submit"
                 disabled={isSaving}
-                className="w-full sm:w-auto px-6 py-2.5 bg-[#a4ff78] hover:bg-[#69e681] text-black font-extrabold text-xs rounded-xl shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2 font-manrope active:scale-95"
+                className="w-full sm:w-auto px-6 py-2.5 bg-[#a4ff78] hover:bg-[#8ef55c] text-black font-extrabold text-xs rounded-xl shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2 font-manrope active:scale-95"
               >
                 <Sparkles className="w-4 h-4 text-black" />
                 <span>{isSaving ? 'Saving & Recalibrating...' : 'Save Changes'}</span>

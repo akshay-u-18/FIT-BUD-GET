@@ -336,41 +336,44 @@ export const FoodsView: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-12 animate-fade-in text-white">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      {/* Clean Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-white tracking-tight flex flex-wrap items-center gap-2 font-manrope">
-            <span>Verified Food Database & Serving Calculator</span>
-            <span className="text-xs font-bold px-2.5 py-0.5 bg-[#a4ff78]/15 text-[#a4ff78] border border-[#a4ff78]/30 rounded-lg">
+          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight flex flex-wrap items-center gap-2.5 font-manrope">
+            <span>Verified Food Database &amp; Serving Calculator</span>
+            <span className="text-xs font-bold px-2.5 py-1 bg-[#a4ff78]/15 text-[#a4ff78] border border-[#a4ff78]/30 rounded-full font-mono tabular-nums">
               {NUTRITION_DATABASE.length} Foods Loaded
             </span>
           </h1>
-          <p className="text-xs text-zinc-400 mt-1">
-            Anchored to ICMR-NIN IFCT 2017 &amp; USDA FoodData Central. Search any food, inspect fibre &amp; macros, calculate exact servings, or customize local prices.
+          <p className="text-xs sm:text-sm text-zinc-400 mt-1 font-light">
+            Search any staple or dish (ICMR-NIN IFCT 2017 &amp; USDA FoodData Central), calculate custom gram or serving portions, and calibrate local market prices.
           </p>
         </div>
       </div>
 
       {/* Personalised Top Recommendations Strip */}
       {profile && recommendedFoods.length > 0 && (
-        <div className="bg-gradient-to-br from-[#0e2118] via-[#0b1812] to-[#07100d] rounded-3xl p-5 border border-[#a4ff78]/30 shadow-lg space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#a4ff78]" />
-              <h2 className="text-sm font-black text-white font-manrope">
-                Recommended for Your Profile ({profile.foodPreference.replace('_', ' ')} · {profile.goal.replace('_', ' ')} · {currency}{profile.calculatedMetrics?.targetDailyBudget || profile.budgetAmount}/day)
+        <div className="bg-gradient-to-br from-[#0e2118] via-[#0b1812] to-[#07100d] rounded-3xl p-5 sm:p-6 border border-[#a4ff78]/25 shadow-lg space-y-3.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5">
+              <Sparkles className="w-4 h-4 text-[#a4ff78] shrink-0" />
+              <h2 className="text-sm font-bold text-white font-manrope">
+                Recommended for Your Profile{' '}
+                <span className="text-zinc-400 font-mono text-xs font-normal tabular-nums">
+                  ({profile.foodPreference.replace('_', ' ')} · {profile.goal.replace('_', ' ')} · {currency}{profile.calculatedMetrics?.targetDailyBudget || profile.budgetAmount}/day)
+                </span>
               </h2>
             </div>
             <button
               type="button"
               onClick={() => setOnlyProfileMatches((prev) => !prev)}
-              className={`px-3 py-1 rounded-xl text-[11px] font-bold border transition self-start sm:self-auto ${
+              className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold border transition self-start sm:self-auto whitespace-nowrap shrink-0 ${
                 onlyProfileMatches
                   ? 'bg-[#a4ff78] text-[#07100d] border-[#a4ff78]'
-                  : 'bg-white/5 text-[#a4ff78] border-[#a4ff78]/30 hover:bg-[#a4ff78]/15'
+                  : 'bg-black/50 text-[#a4ff78] border-[#a4ff78]/30 hover:bg-[#a4ff78]/10'
               }`}
             >
-              {onlyProfileMatches ? '✓ Showing Profile Matches Only' : 'Show Only My Profile Matches'}
+              {onlyProfileMatches ? 'Showing Profile Matches Only' : 'Show Only My Profile Matches'}
             </button>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
@@ -382,11 +385,11 @@ export const FoodsView: React.FC = () => {
                   key={rf.id}
                   type="button"
                   onClick={() => openFoodCalculator(rf)}
-                  className="p-3 rounded-2xl bg-black/50 hover:bg-black/75 border border-white/10 hover:border-[#a4ff78]/45 text-left transition space-y-1"
+                  className="p-3.5 rounded-2xl bg-black/50 hover:bg-black/70 border border-white/10 hover:border-[#a4ff78]/45 text-left transition space-y-1"
                 >
-                  <p className="text-xs font-extrabold text-white truncate">{rf.name}</p>
+                  <p className="text-xs font-bold text-white truncate font-manrope">{rf.name}</p>
                   <p className="text-[10px] text-zinc-400 truncate">{rf.standardPortion}</p>
-                  <div className="flex items-center justify-between text-[10px] font-mono pt-1">
+                  <div className="flex items-center justify-between text-[11px] font-mono tabular-nums pt-1">
                     <span className="text-[#a4ff78] font-bold">{rf.standardProtein}g P</span>
                     <span className="text-amber-300 font-bold">{currency}{cost}</span>
                   </div>
@@ -428,7 +431,7 @@ export const FoodsView: React.FC = () => {
 
             {/* Live Autocomplete Dropdown */}
             {showSuggestions && searchQuery.trim().length >= 1 && autocompleteSuggestions.length > 0 && (
-              <div className="absolute left-0 right-0 top-full mt-1.5 z-40 bg-[#091410] border border-white/15 rounded-2xl shadow-2xl overflow-hidden divide-y divide-white/5">
+              <div className="absolute left-0 right-0 top-full mt-1.5 z-40 bg-[#0b1812] border border-white/15 rounded-2xl shadow-2xl overflow-hidden divide-y divide-white/10">
                 {autocompleteSuggestions.map((item) => (
                   <button
                     key={item.id}
@@ -442,10 +445,10 @@ export const FoodsView: React.FC = () => {
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-white truncate">{item.name}</p>
                       <p className="text-[10px] text-zinc-400 truncate">
-                        {item.category} • {item.standardPortion}
+                        {item.category} · {item.standardPortion}
                       </p>
                     </div>
-                    <span className="text-[11px] font-mono font-bold text-[#a4ff78] shrink-0">
+                    <span className="text-[11px] font-mono font-bold tabular-nums text-[#a4ff78] shrink-0">
                       {item.standardCalories} kcal
                     </span>
                   </button>
@@ -462,11 +465,11 @@ export const FoodsView: React.FC = () => {
               onChange={(e) => setDietFilter(e.target.value)}
               className="w-full px-3 py-2.5 bg-black/50 border border-white/10 rounded-xl text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[#a4ff78] transition-all"
             >
-              <option value="All" className="bg-[#07100d]">All Diets</option>
-              <option value="Veg" className="bg-[#07100d]">Vegetarian & Vegan</option>
-              <option value="Vegan" className="bg-[#07100d]">Vegan Only</option>
-              <option value="Egg" className="bg-[#07100d]">Eggetarian</option>
-              <option value="Non-Veg" className="bg-[#07100d]">Non-Vegetarian</option>
+              <option value="All" className="bg-[#0b1812]">All Diets</option>
+              <option value="Veg" className="bg-[#0b1812]">Vegetarian &amp; Vegan</option>
+              <option value="Vegan" className="bg-[#0b1812]">Vegan Only</option>
+              <option value="Egg" className="bg-[#0b1812]">Eggetarian</option>
+              <option value="Non-Veg" className="bg-[#0b1812]">Non-Vegetarian</option>
             </select>
           </div>
         </div>
@@ -477,10 +480,10 @@ export const FoodsView: React.FC = () => {
             <button
               key={cat.id}
               onClick={() => setSelectedCategory(cat.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition shrink-0 ${
+              className={`px-3 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap shrink-0 ${
                 selectedCategory === cat.id
-                  ? 'bg-[#a4ff78] text-[#07100d] shadow-md'
-                  : 'bg-black/40 text-zinc-400 hover:text-white hover:bg-white/5 border border-white/10'
+                  ? 'bg-[#a4ff78] text-[#07100d]'
+                  : 'bg-black/50 text-zinc-400 hover:text-white hover:bg-white/5 border border-white/10'
               }`}
             >
               {cat.label}
@@ -488,10 +491,10 @@ export const FoodsView: React.FC = () => {
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/10 text-[11px] text-zinc-400">
-          <span>
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-[11px] text-zinc-400">
+          <span className="font-mono tabular-nums">
             Showing <strong className="text-[#a4ff78]">{filteredFoods.length}</strong> of{' '}
-            <strong>{NUTRITION_DATABASE.length}</strong> verified foods
+            <strong className="text-white">{NUTRITION_DATABASE.length}</strong> verified foods
           </span>
           {(searchQuery.trim() || selectedCategory !== 'All' || dietFilter !== 'All') && (
             <button
@@ -500,9 +503,9 @@ export const FoodsView: React.FC = () => {
                 setSelectedCategory('All');
                 setDietFilter('All');
               }}
-              className="text-zinc-300 hover:text-white underline font-semibold"
+              className="text-zinc-300 hover:text-white underline font-semibold whitespace-nowrap shrink-0"
             >
-              Reset Search & Filters
+              Reset Search &amp; Filters
             </button>
           )}
         </div>
@@ -514,7 +517,7 @@ export const FoodsView: React.FC = () => {
           <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-300 border border-amber-500/25 flex items-center justify-center mx-auto">
             <AlertCircle className="w-6 h-6" />
           </div>
-          <h3 className="font-extrabold text-white text-base">
+          <h3 className="font-bold text-white text-base font-manrope">
             {searchQuery.trim()
               ? `"${searchQuery.trim()}" is not currently in the database.`
               : 'No foods match the active filters.'}
@@ -528,7 +531,7 @@ export const FoodsView: React.FC = () => {
               setSelectedCategory('All');
               setDietFilter('All');
             }}
-            className="px-4 py-2 bg-[#a4ff78] hover:bg-[#69e681] text-[#07100d] font-extrabold text-xs rounded-xl transition"
+            className="px-4 py-2 bg-[#a4ff78] hover:bg-[#8ef55c] text-[#07100d] font-bold text-xs rounded-xl transition whitespace-nowrap shrink-0"
           >
             View All Foods
           </button>
@@ -546,78 +549,77 @@ export const FoodsView: React.FC = () => {
             return (
               <div
                 key={food.id}
-                className="bg-[#0b1812] rounded-3xl p-5 border border-white/10 shadow-md flex flex-col justify-between space-y-4 hover:border-[#a4ff78]/45 transition-all duration-300"
+                className="bg-[#0b1812] rounded-3xl p-5 border border-white/10 shadow-md flex flex-col justify-between space-y-4 hover:border-[#a4ff78]/40 transition-all duration-300"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#a4ff78] bg-[#a4ff78]/10 border border-[#a4ff78]/25 px-2 py-0.5 rounded-md">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider">
+                        <span className="px-2 py-0.5 rounded-full bg-[#a4ff78]/10 text-[#a4ff78] border border-[#a4ff78]/25 font-bold">
                           {food.category}
                         </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full border ${
+                            food.dietType === 'vegan' || food.dietType === 'vegetarian'
+                              ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25'
+                              : food.dietType === 'eggetarian'
+                              ? 'bg-amber-500/10 text-amber-300 border-amber-500/25'
+                              : 'bg-rose-500/10 text-rose-400 border-rose-500/25'
+                          }`}
+                        >
+                          {food.dietType.replace('_', ' ')}
+                        </span>
                         {fit?.hasConflict ? (
-                          <span className="text-[9px] font-bold uppercase tracking-wider text-rose-300 bg-rose-500/15 border border-rose-500/35 px-1.5 py-0.5 rounded">
+                          <span className="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 font-bold">
                             Allergy/Avoid
                           </span>
                         ) : fit?.isMatch ? (
-                          <span className="text-[9px] font-bold uppercase tracking-wider text-[#a4ff78] bg-[#a4ff78]/15 border border-[#a4ff78]/35 px-1.5 py-0.5 rounded">
+                          <span className="px-2 py-0.5 rounded-full bg-[#a4ff78]/15 text-[#a4ff78] border border-[#a4ff78]/30 font-bold">
                             Profile Match
                           </span>
                         ) : null}
                         {food.isVariableDish && (
-                          <span className="text-[9px] font-bold uppercase tracking-wider text-amber-300 bg-amber-500/10 border border-amber-500/25 px-1.5 py-0.5 rounded">
+                          <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/25">
                             Estimate
                           </span>
                         )}
                       </div>
-                      <h3 className="font-extrabold text-white text-sm mt-1.5 font-manrope">
+                      <h3 className="font-bold text-white text-sm mt-2 font-manrope">
                         {food.name}
                       </h3>
                       <p className="text-[11px] text-zinc-400">
                         Serving: <strong className="text-zinc-200">{food.standardPortion}</strong>
                       </p>
                     </div>
-
-                    <span
-                      className={`text-[9px] font-bold px-2 py-0.5 rounded uppercase tracking-wider shrink-0 ${
-                        food.dietType === 'vegan' || food.dietType === 'vegetarian'
-                          ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/30'
-                          : food.dietType === 'eggetarian'
-                          ? 'bg-amber-500/10 text-amber-300 border border-amber-500/30'
-                          : 'bg-rose-500/10 text-rose-300 border border-rose-500/30'
-                      }`}
-                    >
-                      {food.dietType.replace('_', ' ')}
-                    </span>
                   </div>
 
                   {/* 5-Nutrient Breakdown: Calories, Protein, Carbs, Fat, Fibre */}
-                  <div className="grid grid-cols-5 gap-1 p-2.5 bg-black/50 rounded-xl text-center text-xs border border-white/5">
+                  <div className="grid grid-cols-5 gap-1 p-2.5 bg-black/50 rounded-2xl text-center text-xs border border-white/10 font-mono tabular-nums">
                     <div>
-                      <span className="text-[9px] text-zinc-500 block">Kcal</span>
+                      <span className="text-[9px] text-zinc-400 uppercase block">Kcal</span>
                       <span className="font-bold text-white">{food.standardCalories}</span>
                     </div>
                     <div>
-                      <span className="text-[9px] text-zinc-500 block">Prot</span>
+                      <span className="text-[9px] text-zinc-400 uppercase block">Prot</span>
                       <span className="font-bold text-[#a4ff78]">{food.standardProtein}g</span>
                     </div>
                     <div>
-                      <span className="text-[9px] text-zinc-500 block">Carbs</span>
+                      <span className="text-[9px] text-zinc-400 uppercase block">Carbs</span>
                       <span className="font-bold text-zinc-200">{food.standardCarbs}g</span>
                     </div>
                     <div>
-                      <span className="text-[9px] text-zinc-500 block">Fat</span>
+                      <span className="text-[9px] text-zinc-400 uppercase block">Fat</span>
                       <span className="font-bold text-zinc-200">{food.standardFat}g</span>
                     </div>
                     <div>
-                      <span className="text-[9px] text-zinc-500 block">Fibre</span>
+                      <span className="text-[9px] text-zinc-400 uppercase block">Fibre</span>
                       <span className="font-bold text-sky-300">{food.standardFiber}g</span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-[10px] text-zinc-500 font-mono">
+                  <div className="flex items-center justify-between text-[10px] text-zinc-400 font-mono tabular-nums">
                     <span>
-                      Per 100g: {food.caloriesPer100g} kcal • {food.proteinPer100g}g P • {food.fiberPer100g}g Fib
+                      Per 100g: {food.caloriesPer100g} kcal · {food.proteinPer100g}g P · {food.fiberPer100g}g Fib
                     </span>
                   </div>
 
@@ -630,15 +632,15 @@ export const FoodsView: React.FC = () => {
                 {/* Calculator + Local Price Controls */}
                 <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
                   <div>
-                    <span className="text-[10px] text-zinc-500 block font-semibold">Est. Serving Cost:</span>
+                    <span className="text-[10px] text-zinc-400 block font-mono uppercase">Est. Cost</span>
                     {!isEditing ? (
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-sm font-black text-amber-400">
+                      <div className="flex items-center gap-1.5 font-mono tabular-nums">
+                        <span className="text-sm font-bold text-amber-300">
                           {currency}{currentCost}
                         </span>
                         {isCustom && (
-                          <span className="text-[9px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-bold">
-                            Custom
+                          <span className="text-[10px] text-amber-300 font-semibold">
+                            · Custom
                           </span>
                         )}
                       </div>
@@ -651,16 +653,16 @@ export const FoodsView: React.FC = () => {
                           max="5000"
                           value={editPriceValue}
                           onChange={(e) => setEditPriceValue(parseInt(e.target.value, 10) || 0)}
-                          className="w-16 px-1.5 py-0.5 bg-black border border-[#a4ff78] rounded font-bold text-xs text-white focus:outline-none"
+                          className="w-16 px-2 py-0.5 bg-black/60 border border-[#a4ff78] rounded font-mono font-bold tabular-nums text-xs text-white focus:outline-none"
                         />
                       </div>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       onClick={() => openFoodCalculator(food)}
-                      className="flex items-center gap-1 px-2.5 py-1.5 bg-[#a4ff78]/15 hover:bg-[#a4ff78] text-[#a4ff78] hover:text-[#07100d] font-bold text-xs rounded-xl border border-[#a4ff78]/30 transition"
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-[#a4ff78]/10 hover:bg-[#a4ff78] text-[#a4ff78] hover:text-[#07100d] font-bold text-xs rounded-xl border border-[#a4ff78]/30 transition whitespace-nowrap shrink-0"
                     >
                       <Calculator className="w-3 h-3" />
                       <span>Serving Calc</span>
@@ -669,7 +671,7 @@ export const FoodsView: React.FC = () => {
                     {!isEditing ? (
                       <button
                         onClick={() => handleStartEdit(food)}
-                        className="flex items-center gap-1 px-2.5 py-1.5 bg-white/5 hover:bg-white/10 text-zinc-200 font-bold text-xs rounded-xl border border-white/10 transition"
+                        className="flex items-center gap-1 px-2.5 py-1.5 bg-white/5 hover:bg-white/10 text-zinc-200 font-semibold text-xs rounded-xl border border-white/10 transition whitespace-nowrap shrink-0"
                         title="Edit local store cost"
                       >
                         <Edit2 className="w-3 h-3 text-[#a4ff78]" />
@@ -679,7 +681,7 @@ export const FoodsView: React.FC = () => {
                       <>
                         <button
                           onClick={() => handleSavePrice(food)}
-                          className="p-1.5 bg-[#a4ff78] hover:bg-[#69e681] text-[#07100d] rounded-lg transition font-bold"
+                          className="p-1.5 bg-[#a4ff78] hover:bg-[#8ef55c] text-[#07100d] rounded-lg transition font-bold"
                           title="Save price"
                         >
                           <Check className="w-3.5 h-3.5" />
@@ -704,23 +706,14 @@ export const FoodsView: React.FC = () => {
       {/* Interactive Food Details & Serving Calculator Modal */}
       {selectedFood && calculatedNutrients && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in text-white">
-          <div className="w-full max-w-lg bg-[#091410] rounded-3xl p-6 shadow-2xl border border-white/15 space-y-5 max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-lg bg-[#0b1812] rounded-3xl p-6 shadow-2xl border border-white/10 space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-white/10">
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2 py-0.5 rounded bg-[#a4ff78]/15 text-[#a4ff78] border border-[#a4ff78]/30 text-[10px] font-bold uppercase">
-                    {selectedFood.category}
-                  </span>
-                  <span className="px-2 py-0.5 rounded bg-white/5 text-zinc-300 text-[10px] uppercase font-mono">
-                    {selectedFood.dietType.replace('_', ' ')}
-                  </span>
-                  {selectedFood.isVariableDish && (
-                    <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold">
-                      Prepared Dish Estimate
-                    </span>
-                  )}
-                </div>
-                <h3 className="font-black text-lg text-white mt-1.5 font-manrope">
+                <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#a4ff78]">
+                  {selectedFood.category} · {selectedFood.dietType.replace('_', ' ')}
+                  {selectedFood.isVariableDish ? ' · Prepared Dish Estimate' : ''}
+                </p>
+                <h3 className="font-bold text-lg text-white mt-1 font-manrope">
                   {selectedFood.name}
                 </h3>
                 <p className="text-xs text-zinc-400">
@@ -730,7 +723,7 @@ export const FoodsView: React.FC = () => {
               <button
                 onClick={() => setSelectedFood(null)}
                 aria-label="Close food details"
-                className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white transition"
+                className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-white transition"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -738,15 +731,15 @@ export const FoodsView: React.FC = () => {
 
             {/* Serving Size Adjustment Mode */}
             <div className="p-4 bg-black/50 rounded-2xl border border-white/10 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-extrabold text-[#a4ff78] flex items-center gap-1.5 font-manrope">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#a4ff78] flex items-center gap-1.5 font-manrope">
                   <Scale className="w-4 h-4" />
                   <span>Adjust Serving Size</span>
                 </span>
-                <div className="inline-flex rounded-lg bg-white/5 p-0.5 border border-white/10 text-[11px] font-bold">
+                <div className="inline-flex rounded-xl bg-white/5 p-0.5 border border-white/10 text-[11px] font-bold">
                   <button
                     onClick={() => setCalcMode('serving')}
-                    className={`px-2.5 py-1 rounded-md transition ${
+                    className={`px-2.5 py-1 rounded-lg transition whitespace-nowrap shrink-0 ${
                       calcMode === 'serving' ? 'bg-[#a4ff78] text-[#07100d]' : 'text-zinc-400 hover:text-white'
                     }`}
                   >
@@ -754,7 +747,7 @@ export const FoodsView: React.FC = () => {
                   </button>
                   <button
                     onClick={() => setCalcMode('grams')}
-                    className={`px-2.5 py-1 rounded-md transition ${
+                    className={`px-2.5 py-1 rounded-lg transition whitespace-nowrap shrink-0 ${
                       calcMode === 'grams' ? 'bg-[#a4ff78] text-[#07100d]' : 'text-zinc-400 hover:text-white'
                     }`}
                   >
@@ -770,7 +763,7 @@ export const FoodsView: React.FC = () => {
                       <button
                         key={mult}
                         onClick={() => setServingMultiplier(mult)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold tabular-nums transition whitespace-nowrap shrink-0 ${
                           servingMultiplier === mult
                             ? 'bg-[#a4ff78] text-[#07100d]'
                             : 'bg-white/5 text-zinc-300 hover:bg-white/10 border border-white/10'
@@ -789,9 +782,9 @@ export const FoodsView: React.FC = () => {
                       max="20"
                       value={servingMultiplier}
                       onChange={(e) => setServingMultiplier(Math.max(0.25, parseFloat(e.target.value) || 1))}
-                      className="w-24 px-2.5 py-1.5 bg-[#07100d] border border-white/15 rounded-lg font-bold text-white text-xs"
+                      className="w-24 px-2.5 py-1.5 bg-black/60 border border-white/10 rounded-lg font-mono font-bold tabular-nums text-white text-xs focus:outline-none focus:ring-2 focus:ring-[#a4ff78]"
                     />
-                    <span className="text-zinc-400 font-mono">= {activeCalculatorGrams}g</span>
+                    <span className="text-zinc-400 font-mono tabular-nums">= {activeCalculatorGrams}g</span>
                   </div>
                 </div>
               ) : (
@@ -801,7 +794,7 @@ export const FoodsView: React.FC = () => {
                       <button
                         key={g}
                         onClick={() => setCustomGrams(g)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold tabular-nums transition whitespace-nowrap shrink-0 ${
                           customGrams === g
                             ? 'bg-[#a4ff78] text-[#07100d]'
                             : 'bg-white/5 text-zinc-300 hover:bg-white/10 border border-white/10'
@@ -819,7 +812,7 @@ export const FoodsView: React.FC = () => {
                       max="2000"
                       value={customGrams}
                       onChange={(e) => setCustomGrams(Math.max(1, parseInt(e.target.value, 10) || 100))}
-                      className="w-24 px-2.5 py-1.5 bg-[#07100d] border border-white/15 rounded-lg font-bold text-white text-xs"
+                      className="w-24 px-2.5 py-1.5 bg-black/60 border border-white/10 rounded-lg font-mono font-bold tabular-nums text-white text-xs focus:outline-none focus:ring-2 focus:ring-[#a4ff78]"
                     />
                     <span className="text-zinc-400 font-mono">grams / ml</span>
                   </div>
@@ -831,9 +824,9 @@ export const FoodsView: React.FC = () => {
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-zinc-400 font-semibold">
-                  Nutrition for <strong className="text-white">{activeCalculatorGrams}g / ml</strong>
+                  Nutrition for <strong className="text-white font-mono tabular-nums">{activeCalculatorGrams}g / ml</strong>
                 </span>
-                <span className="text-amber-400 font-black">
+                <span className="text-amber-300 font-bold font-mono tabular-nums">
                   Est. Cost: {currency}
                   {Math.round(
                     ((customPrices[getPriceKeyAndDefault(selectedFood).priceKey] ??
@@ -844,29 +837,29 @@ export const FoodsView: React.FC = () => {
                 </span>
               </div>
 
-              <div className="grid grid-cols-5 gap-2 p-3 bg-black/55 rounded-2xl border border-white/10 text-center">
+              <div className="grid grid-cols-5 gap-2 p-3.5 bg-black/50 rounded-2xl border border-white/10 text-center font-mono tabular-nums">
                 <div>
-                  <span className="text-[10px] text-zinc-400 block">Calories</span>
+                  <span className="text-[10px] text-zinc-400 uppercase block">Calories</span>
                   <strong className="text-base text-white">{calculatedNutrients.calories}</strong>
                   <span className="text-[9px] text-zinc-500 block">kcal</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-zinc-400 block">Protein</span>
+                  <span className="text-[10px] text-zinc-400 uppercase block">Protein</span>
                   <strong className="text-base text-[#a4ff78]">{calculatedNutrients.protein}g</strong>
                   <span className="text-[9px] text-zinc-500 block">macro</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-zinc-400 block">Carbs</span>
+                  <span className="text-[10px] text-zinc-400 uppercase block">Carbs</span>
                   <strong className="text-base text-zinc-100">{calculatedNutrients.carbs}g</strong>
                   <span className="text-[9px] text-zinc-500 block">macro</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-zinc-400 block">Fat</span>
+                  <span className="text-[10px] text-zinc-400 uppercase block">Fat</span>
                   <strong className="text-base text-zinc-100">{calculatedNutrients.fat}g</strong>
                   <span className="text-[9px] text-zinc-500 block">macro</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-zinc-400 block">Fibre</span>
+                  <span className="text-[10px] text-zinc-400 uppercase block">Fibre</span>
                   <strong className="text-base text-sky-300">{calculatedNutrients.fiber}g</strong>
                   <span className="text-[9px] text-zinc-500 block">dietary</span>
                 </div>
@@ -875,10 +868,10 @@ export const FoodsView: React.FC = () => {
 
             {/* Scientific Source & Preparation Note */}
             <div className="space-y-2 text-xs">
-              <div className="p-3 bg-white/5 rounded-xl border border-white/10 flex items-start gap-2">
+              <div className="p-3 bg-black/50 rounded-xl border border-white/10 flex items-start gap-2.5">
                 <BookOpen className="w-4 h-4 text-[#a4ff78] shrink-0 mt-0.5" />
                 <div>
-                  <span className="text-[10px] uppercase font-mono text-zinc-400 block">
+                  <span className="text-[10px] uppercase font-mono tracking-wider text-zinc-400 block">
                     Verified Reference Source
                   </span>
                   <p className="text-zinc-200 font-semibold">{selectedFood.source}</p>

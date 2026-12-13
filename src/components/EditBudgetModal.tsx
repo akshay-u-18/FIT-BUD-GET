@@ -73,7 +73,7 @@ export const EditBudgetModal: React.FC<{ isOpen: boolean; onClose: () => void }>
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-red-500/10 text-[#ef233c] border border-red-500/20 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#ef233c]/15 text-[#ef233c] border border-[#ef233c]/30 flex items-center justify-center">
               <Wallet className="w-4 h-4" />
             </div>
             <div>
@@ -83,6 +83,7 @@ export const EditBudgetModal: React.FC<{ isOpen: boolean; onClose: () => void }>
           </div>
           <button
             onClick={onClose}
+            aria-label="Close budget modal"
             className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-white/5 transition"
           >
             <X className="w-5 h-5" />
@@ -98,7 +99,7 @@ export const EditBudgetModal: React.FC<{ isOpen: boolean; onClose: () => void }>
                 type="button"
                 key={freq}
                 onClick={() => setFrequency(freq)}
-                className={`py-1.5 text-xs font-bold rounded-lg capitalize transition font-manrope ${
+                className={`py-1.5 text-xs font-bold rounded-lg capitalize transition font-manrope whitespace-nowrap ${
                   frequency === freq
                     ? 'bg-[#ef233c] text-white shadow-md shadow-red-600/30 font-black'
                     : 'text-zinc-400 hover:text-white'
@@ -113,20 +114,20 @@ export const EditBudgetModal: React.FC<{ isOpen: boolean; onClose: () => void }>
         {/* Quick Presets for Daily */}
         {frequency === 'daily' && (
           <div>
-            <span className="text-[11px] text-zinc-500 block mb-1.5 font-mono">Quick Daily Benchmarks:</span>
+            <span className="text-[11px] text-zinc-400 block mb-1.5 font-mono">Quick Daily Benchmarks</span>
             <div className="grid grid-cols-4 gap-2">
               {[100, 150, 200, 300].map((preset) => (
                 <button
                   type="button"
                   key={preset}
                   onClick={() => setAmount(preset)}
-                  className={`py-2 rounded-xl text-xs font-bold border transition font-mono ${
+                  className={`py-2 rounded-xl text-xs font-bold border transition font-mono tabular-nums whitespace-nowrap ${
                     amount === preset
                       ? 'bg-[#ef233c] text-white border-red-500 font-black shadow-md shadow-red-600/30'
                       : 'border-zinc-800 bg-black text-zinc-300 hover:bg-zinc-900'
                   }`}
                 >
-                  {currency}{preset}/day
+                  {currency}{preset}/d
                 </button>
               ))}
             </div>
@@ -136,7 +137,7 @@ export const EditBudgetModal: React.FC<{ isOpen: boolean; onClose: () => void }>
         {/* Custom Input */}
         <div>
           <label className="block text-xs font-semibold text-zinc-300 mb-1.5 font-manrope">
-            Your {frequency} Food Budget Amount:
+            Your {frequency} Food Budget Amount
           </label>
           <div className="relative">
             <span className="absolute left-3.5 top-2.5 text-[#ef233c] font-extrabold text-base font-mono">
@@ -148,32 +149,32 @@ export const EditBudgetModal: React.FC<{ isOpen: boolean; onClose: () => void }>
               max="50000"
               value={amount}
               onChange={(e) => setAmount(parseInt(e.target.value, 10) || 0)}
-              className="w-full pl-8 pr-4 py-2.5 bg-black border border-zinc-800 rounded-xl font-black text-white text-lg focus:ring-2 focus:ring-[#ef233c] focus:outline-none font-manrope"
+              className="w-full pl-8 pr-4 py-2.5 bg-black border border-zinc-800 rounded-xl font-black text-white text-lg font-mono tabular-nums focus:ring-2 focus:ring-[#ef233c] focus:outline-none"
             />
           </div>
         </div>
 
         {/* Calculated Breakdown Display */}
-        <div className="p-4 bg-black/80 rounded-2xl border border-zinc-800 space-y-2">
-          <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block font-mono">
-            Equivalent Breakdown:
+        <div className="p-4 bg-black/80 rounded-2xl border border-zinc-800 space-y-2.5">
+          <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block font-mono">
+            Equivalent Breakdown
           </span>
           <div className="grid grid-cols-3 gap-2 text-center text-xs">
-            <div className="p-2 bg-zinc-950 rounded-xl border border-zinc-800">
-              <span className="text-[10px] text-zinc-500 block font-mono">Daily</span>
-              <span className="font-extrabold text-[#ef233c] font-manrope">{currency}{dailyEquivalent}</span>
+            <div className="p-2.5 bg-zinc-950 rounded-xl border border-zinc-800">
+              <span className="text-[10px] text-zinc-400 block font-mono">Daily</span>
+              <span className="font-extrabold text-emerald-400 font-mono tabular-nums">{currency}{dailyEquivalent}</span>
             </div>
-            <div className="p-2 bg-zinc-950 rounded-xl border border-zinc-800">
-              <span className="text-[10px] text-zinc-500 block font-mono">Weekly</span>
-              <span className="font-extrabold text-white font-manrope">{currency}{weeklyEquivalent}</span>
+            <div className="p-2.5 bg-zinc-950 rounded-xl border border-zinc-800">
+              <span className="text-[10px] text-zinc-400 block font-mono">Weekly</span>
+              <span className="font-extrabold text-white font-mono tabular-nums">{currency}{weeklyEquivalent}</span>
             </div>
-            <div className="p-2 bg-zinc-950 rounded-xl border border-zinc-800">
-              <span className="text-[10px] text-zinc-500 block font-mono">Monthly</span>
-              <span className="font-extrabold text-white font-manrope">{currency}{monthlyEquivalent}</span>
+            <div className="p-2.5 bg-zinc-950 rounded-xl border border-zinc-800">
+              <span className="text-[10px] text-zinc-400 block font-mono">Monthly</span>
+              <span className="font-extrabold text-white font-mono tabular-nums">{currency}{monthlyEquivalent}</span>
             </div>
           </div>
           <p className="text-[11px] text-zinc-400 leading-relaxed pt-1 font-light">
-            FitBudget will re-optimize your 5-meal plan to fit within <strong>{currency}{dailyEquivalent}/day</strong> using budget superfood staples.
+            FitBudget will re-optimize your 5-meal plan to fit within <strong className="text-white tabular-nums">{currency}{dailyEquivalent}/day</strong> using budget superfood staples.
           </p>
         </div>
 
@@ -182,7 +183,7 @@ export const EditBudgetModal: React.FC<{ isOpen: boolean; onClose: () => void }>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-zinc-400 hover:text-white"
+            className="px-4 py-2 text-xs font-semibold text-zinc-400 hover:text-white transition"
           >
             Cancel
           </button>

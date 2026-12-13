@@ -257,22 +257,29 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
   const estimatedCaloriesBurned = Math.round((sessionSeconds / 60) * 7.5);
 
   return (
-    <div className="w-full bg-zinc-950/95 border border-zinc-800/80 rounded-3xl overflow-hidden shadow-2xl backdrop-blur-md transition-all">
+    <div className="w-full bg-zinc-950 border border-zinc-800 rounded-3xl overflow-hidden shadow-2xl transition-all">
       {/* Header Bar */}
-      <div className="px-5 py-4 border-b border-zinc-800/80 flex items-center justify-between bg-zinc-900/60">
+      <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between bg-black/80">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#ef233c]/15 text-[#ef233c] border border-[#ef233c]/30 flex items-center justify-center font-bold">
+          <div className="w-9 h-9 rounded-xl bg-[#ef233c]/15 text-[#ef233c] border border-[#ef233c]/30 flex items-center justify-center font-bold shrink-0">
             <Timer className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-extrabold text-white font-manrope">Workout Precision Timer</h3>
-              <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-red-500/10 text-red-400 border border-red-500/20 uppercase tracking-wider">
-                Live
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-zinc-400">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    isRestRunning || isSetRunning || isSessionRunning
+                      ? 'bg-[#ef233c] animate-pulse'
+                      : 'bg-emerald-400'
+                  }`}
+                />
+                <span>{isRestRunning || isSetRunning || isSessionRunning ? 'Active' : 'Ready'}</span>
               </span>
             </div>
             <p className="text-[11px] text-zinc-400 font-light">
-              Rest intervals, exercise duration & active session pacing
+              Rest intervals, exercise duration &amp; active session pacing
             </p>
           </div>
         </div>
@@ -283,18 +290,18 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
             onClick={() => setSoundEnabled(!soundEnabled)}
             className={`p-2 rounded-xl border text-xs transition ${
               soundEnabled
-                ? 'bg-zinc-800/70 border-zinc-700 text-zinc-200 hover:text-white'
-                : 'bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-zinc-400'
+                ? 'bg-zinc-900 border-zinc-700 text-zinc-200 hover:text-white'
+                : 'bg-black border-zinc-800 text-zinc-500 hover:text-zinc-300'
             }`}
             title={soundEnabled ? 'Mute sound alerts' : 'Enable sound alerts'}
           >
-            {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4" />}
+            {soundEnabled ? <Volume2 className="w-4 h-4 text-[#ef233c]" /> : <VolumeX className="w-4 h-4" />}
           </button>
 
           {/* Minimize / Expand Toggle */}
           <button
             onClick={() => setIsExpanded(!isExpanded)}
-            className="p-2 rounded-xl bg-zinc-800/70 border border-zinc-700 text-zinc-300 hover:text-white transition"
+            className="p-2 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-300 hover:text-white transition"
             title={isExpanded ? 'Collapse timer' : 'Expand timer'}
           >
             {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -304,16 +311,16 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
 
       {/* Collapsed State Summary Bar */}
       {!isExpanded && (
-        <div className="px-5 py-3 flex items-center justify-between text-xs bg-zinc-950">
+        <div className="px-5 py-3 flex items-center justify-between text-xs bg-black/80">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
               <span className="text-zinc-400 font-medium">Rest Timer:</span>
-              <span className={`font-mono font-bold ${restRemaining === 0 ? 'text-emerald-400' : 'text-[#ef233c]'}`}>
+              <span className={`font-mono tabular-nums font-bold ${restRemaining === 0 ? 'text-emerald-400' : 'text-white'}`}>
                 {formatTime(restRemaining)}
               </span>
               <button
                 onClick={toggleRest}
-                className="px-2 py-1 bg-[#ef233c] text-white rounded-lg text-[10px] font-bold hover:bg-red-700 transition"
+                className="px-2.5 py-1 bg-[#ef233c] text-white rounded-lg text-[10px] font-extrabold hover:bg-red-700 transition"
               >
                 {isRestRunning ? 'Pause' : 'Start'}
               </button>
@@ -321,14 +328,14 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
 
             <div className="hidden sm:flex items-center gap-2 border-l border-zinc-800 pl-4">
               <span className="text-zinc-400 font-medium">Session:</span>
-              <span className="font-mono font-bold text-white">{formatTime(sessionSeconds)}</span>
-              <span className="text-[10px] text-zinc-500">({estimatedCaloriesBurned} kcal)</span>
+              <span className="font-mono tabular-nums font-bold text-white">{formatTime(sessionSeconds)}</span>
+              <span className="text-[10px] text-zinc-400 tabular-nums">({estimatedCaloriesBurned} kcal)</span>
             </div>
           </div>
 
           <button
             onClick={() => setIsExpanded(true)}
-            className="text-xs text-red-400 hover:text-red-300 font-bold flex items-center gap-1"
+            className="text-xs text-[#ef233c] hover:text-red-400 font-bold flex items-center gap-1 whitespace-nowrap"
           >
             <span>Open Full Controls</span>
             <ChevronDown className="w-3.5 h-3.5" />
@@ -340,34 +347,28 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
       {isExpanded && (
         <div className="p-5 sm:p-6 space-y-6">
           {/* Tabs: Rest Interval vs Exercise Duration */}
-          <div className="flex items-center bg-black/60 p-1.5 rounded-2xl border border-zinc-800/80 max-w-md mx-auto">
+          <div className="flex items-center bg-black p-1.5 rounded-2xl border border-zinc-800 max-w-md mx-auto">
             <button
               onClick={() => setActiveTab('rest')}
-              className={`flex-1 py-2 px-4 rounded-xl font-bold text-xs transition flex items-center justify-center gap-2 ${
+              className={`flex-1 py-2 px-4 rounded-xl font-bold text-xs transition flex items-center justify-center gap-2 whitespace-nowrap ${
                 activeTab === 'rest'
-                  ? 'bg-[#ef233c] text-white shadow-lg shadow-red-600/30'
+                  ? 'bg-[#ef233c] text-white shadow-md shadow-red-600/30 font-extrabold'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
-              <Timer className="w-4 h-4" />
-              <span>Rest Interval Countdown</span>
-              {isRestRunning && (
-                <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-              )}
+              <Timer className="w-4 h-4 shrink-0" />
+              <span>Rest Countdown</span>
             </button>
             <button
               onClick={() => setActiveTab('exercise')}
-              className={`flex-1 py-2 px-4 rounded-xl font-bold text-xs transition flex items-center justify-center gap-2 ${
+              className={`flex-1 py-2 px-4 rounded-xl font-bold text-xs transition flex items-center justify-center gap-2 whitespace-nowrap ${
                 activeTab === 'exercise'
-                  ? 'bg-[#ef233c] text-white shadow-lg shadow-red-600/30'
+                  ? 'bg-[#ef233c] text-white shadow-md shadow-red-600/30 font-extrabold'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
-              <Activity className="w-4 h-4" />
-              <span>Exercise Duration & Sets</span>
-              {isSetRunning && (
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              )}
+              <Activity className="w-4 h-4 shrink-0" />
+              <span>Set &amp; Session</span>
             </button>
           </div>
 
@@ -386,7 +387,7 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
                       stroke="currentColor"
                       strokeWidth="6"
                       fill="transparent"
-                      className="text-zinc-800/80"
+                      className="text-zinc-800"
                     />
                     {/* Animated Progress ring */}
                     <circle
@@ -401,10 +402,10 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
                       fill="transparent"
                       className={`transition-all duration-500 ease-linear ${
                         restRemaining === 0
-                          ? 'text-emerald-500'
+                          ? 'text-emerald-400'
                           : isRestRunning
                           ? 'text-[#ef233c]'
-                          : 'text-amber-500'
+                          : 'text-amber-400'
                       }`}
                     />
                   </svg>
@@ -415,17 +416,17 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
                       {isRestRunning ? 'Resting' : restRemaining === 0 ? 'Ready!' : 'Paused'}
                     </span>
                     <span
-                      className={`text-4xl font-black font-mono tracking-tight my-1 ${
+                      className={`text-4xl font-black font-mono tabular-nums tracking-tight my-1 ${
                         restRemaining === 0
-                          ? 'text-emerald-400 animate-bounce'
+                          ? 'text-emerald-400'
                           : restRemaining <= 10 && isRestRunning
-                          ? 'text-red-400 animate-pulse'
+                          ? 'text-amber-300'
                           : 'text-white'
                       }`}
                     >
                       {formatTime(restRemaining)}
                     </span>
-                    <span className="text-[11px] text-zinc-500 font-mono">
+                    <span className="text-[11px] text-zinc-500 font-mono tabular-nums">
                       Target: {restInitial}s
                     </span>
                   </div>
@@ -433,9 +434,9 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
 
                 {/* Rest Alert Toast */}
                 {restAlert && (
-                  <div className="mt-3 px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-1.5 animate-bounce">
+                  <div className="mt-3 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Rest complete! Time for the next set!</span>
+                    <span>Rest complete! Time for the next set.</span>
                   </div>
                 )}
               </div>
@@ -451,10 +452,10 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
                       <button
                         key={sec}
                         onClick={() => selectRestPreset(sec)}
-                        className={`py-2 px-1 rounded-xl text-xs font-extrabold font-mono transition border ${
+                        className={`py-2 px-1 rounded-xl text-xs font-extrabold font-mono tabular-nums transition border ${
                           restInitial === sec
-                            ? 'bg-[#ef233c]/20 border-[#ef233c] text-white shadow-md'
-                            : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:bg-zinc-800 hover:text-white'
+                            ? 'bg-[#ef233c]/20 border-[#ef233c] text-[#ef233c] shadow-md'
+                            : 'bg-black border-zinc-800 text-zinc-300 hover:bg-zinc-900 hover:text-white'
                         }`}
                       >
                         {sec}s
@@ -464,12 +465,12 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
                 </div>
 
                 {/* Main Action Buttons */}
-                <div className="flex items-center gap-3 pt-1">
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 pt-1">
                   <button
                     onClick={toggleRest}
-                    className={`flex-1 py-3 px-6 rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition shadow-lg active:scale-95 ${
+                    className={`flex-1 py-3 px-6 rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition shadow-lg active:scale-95 whitespace-nowrap ${
                       isRestRunning
-                        ? 'bg-amber-600 hover:bg-amber-700 text-white shadow-amber-600/30'
+                        ? 'bg-amber-500 hover:bg-amber-400 text-black'
                         : 'bg-[#ef233c] hover:bg-red-700 text-white shadow-red-600/30'
                     }`}
                   >
@@ -479,25 +480,25 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
 
                   <button
                     onClick={resetRest}
-                    className="p-3 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white rounded-2xl border border-zinc-800 transition"
+                    className="p-3 bg-black hover:bg-zinc-900 text-zinc-300 hover:text-white rounded-2xl border border-zinc-800 transition"
                     title="Reset Countdown"
                   >
                     <RotateCcw className="w-5 h-5" />
                   </button>
 
                   {/* +/- 15s fine tuning */}
-                  <div className="flex items-center bg-zinc-900 rounded-2xl border border-zinc-800 p-1">
+                  <div className="flex items-center bg-black rounded-2xl border border-zinc-800 p-1">
                     <button
                       onClick={() => adjustRest(-15)}
-                      className="px-2.5 py-2 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-xl transition text-xs font-bold"
+                      className="px-2.5 py-2 text-zinc-400 hover:text-white hover:bg-zinc-900 rounded-xl transition text-xs font-bold"
                       title="-15 seconds"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
-                    <span className="text-[10px] text-zinc-500 font-mono px-1">15s</span>
+                    <span className="text-[10px] text-zinc-400 font-mono tabular-nums px-1">15s</span>
                     <button
                       onClick={() => adjustRest(15)}
-                      className="px-2.5 py-2 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-xl transition text-xs font-bold"
+                      className="px-2.5 py-2 text-zinc-400 hover:text-white hover:bg-zinc-900 rounded-xl transition text-xs font-bold"
                       title="+15 seconds"
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -505,8 +506,8 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
                   </div>
                 </div>
 
-                <div className="p-3 bg-zinc-900/60 rounded-2xl border border-zinc-800/80 text-[11px] text-zinc-400 flex items-start gap-2">
-                  <Zap className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <div className="p-3 bg-black/70 rounded-2xl border border-zinc-800 text-[11px] text-zinc-400 flex items-start gap-2">
+                  <Zap className="w-4 h-4 text-[#ef233c] shrink-0 mt-0.5" />
                   <span>
                     Scientific rest: 45–60s for muscular endurance, 90–120s for hypertrophy, and 2–3 mins for heavy compound strength lifts.
                   </span>
@@ -520,23 +521,23 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Active Set Stopwatch */}
-                <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-5 space-y-4">
+                <div className="bg-black/80 border border-zinc-800 rounded-2xl p-5 space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
                       <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">
                         Current Set Duration
                       </span>
-                      <h4 className="text-sm font-extrabold text-white">
+                      <h4 className="text-sm font-extrabold text-white font-manrope">
                         {activeExerciseName || 'Active Exercise Set'}
                       </h4>
                     </div>
-                    <span className="px-2 py-0.5 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-md text-[10px] font-bold font-mono">
+                    <span className={`text-[11px] font-mono font-bold ${isSetRunning ? 'text-[#ef233c]' : 'text-zinc-400'}`}>
                       {isSetRunning ? 'Timing...' : 'Idle'}
                     </span>
                   </div>
 
                   <div className="text-center py-2">
-                    <span className="text-5xl font-black font-mono text-white tracking-tight">
+                    <span className="text-5xl font-black font-mono tabular-nums text-white tracking-tight">
                       {formatTime(setSeconds)}
                     </span>
                     <p className="text-[10px] text-zinc-500 mt-1 font-mono">
@@ -547,10 +548,10 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
                   <div className="flex items-center gap-2">
                     <button
                       onClick={toggleSetTracker}
-                      className={`flex-1 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition ${
+                      className={`flex-1 py-2.5 rounded-xl font-extrabold text-xs flex items-center justify-center gap-1.5 transition ${
                         isSetRunning
-                          ? 'bg-amber-600 hover:bg-amber-700 text-white shadow-md'
-                          : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-md'
+                          ? 'bg-amber-500 hover:bg-amber-400 text-black'
+                          : 'bg-[#ef233c] hover:bg-red-700 text-white shadow-md shadow-red-600/30'
                       }`}
                     >
                       {isSetRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -560,16 +561,16 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
                     <button
                       onClick={logCurrentSet}
                       disabled={setSeconds === 0}
-                      className="px-3 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 disabled:hover:bg-blue-600 text-white font-bold text-xs rounded-xl transition flex items-center gap-1"
+                      className="px-3 py-2.5 bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 text-white border border-zinc-700 font-bold text-xs rounded-xl transition flex items-center gap-1"
                       title="Log this set duration and start rest"
                     >
-                      <ListPlus className="w-4 h-4" />
+                      <ListPlus className="w-4 h-4 text-[#ef233c]" />
                       <span>Log Set</span>
                     </button>
 
                     <button
                       onClick={resetSetTracker}
-                      className="p-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white rounded-xl transition"
+                      className="p-2.5 bg-zinc-950 hover:bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 rounded-xl transition"
                       title="Reset Set Timer"
                     >
                       <RotateCcw className="w-4 h-4" />
@@ -578,25 +579,25 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
                 </div>
 
                 {/* Total Workout Session Stopwatch */}
-                <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-5 space-y-4">
+                <div className="bg-black/80 border border-zinc-800 rounded-2xl p-5 space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
                       <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">
                         Total Session Elapsed
                       </span>
-                      <h4 className="text-sm font-extrabold text-white">Workout Session</h4>
+                      <h4 className="text-sm font-extrabold text-white font-manrope">Workout Session</h4>
                     </div>
-                    <div className="flex items-center gap-1 text-[11px] text-amber-400 font-bold bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
+                    <div className="flex items-center gap-1 text-[11px] text-[#ef233c] font-mono tabular-nums font-bold">
                       <Flame className="w-3.5 h-3.5" />
                       <span>~{estimatedCaloriesBurned} kcal</span>
                     </div>
                   </div>
 
                   <div className="text-center py-2">
-                    <span className="text-5xl font-black font-mono text-zinc-100 tracking-tight">
+                    <span className="text-5xl font-black font-mono tabular-nums text-zinc-100 tracking-tight">
                       {formatTime(sessionSeconds)}
                     </span>
-                    <p className="text-[10px] text-zinc-500 mt-1 font-mono">
+                    <p className="text-[10px] text-zinc-500 mt-1 font-mono tabular-nums">
                       Total duration: {formatHourMinSec(sessionSeconds)}
                     </p>
                   </div>
@@ -604,10 +605,10 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
                   <div className="flex items-center gap-2">
                     <button
                       onClick={toggleSession}
-                      className={`flex-1 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition ${
+                      className={`flex-1 py-2.5 rounded-xl font-extrabold text-xs flex items-center justify-center gap-1.5 transition ${
                         isSessionRunning
-                          ? 'bg-amber-600 hover:bg-amber-700 text-white'
-                          : 'bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700'
+                          ? 'bg-amber-500 hover:bg-amber-400 text-black'
+                          : 'bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-700'
                       }`}
                     >
                       {isSessionRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -616,7 +617,7 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
 
                     <button
                       onClick={resetSession}
-                      className="p-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white rounded-xl transition"
+                      className="p-2.5 bg-zinc-950 hover:bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 rounded-xl transition"
                       title="Reset Session Stopwatch"
                     >
                       <RotateCcw className="w-4 h-4" />
@@ -627,15 +628,15 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
 
               {/* Logged Sets History in current workout */}
               {loggedSets.length > 0 && (
-                <div className="bg-black/50 border border-zinc-800/80 rounded-2xl p-4 space-y-2">
+                <div className="bg-black/70 border border-zinc-800 rounded-2xl p-4 space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-zinc-300 flex items-center gap-1.5">
-                      <Award className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Completed Sets This Session ({loggedSets.length})</span>
+                    <span className="font-bold text-zinc-200 flex items-center gap-1.5">
+                      <Award className="w-3.5 h-3.5 text-[#ef233c]" />
+                      <span className="tabular-nums">Completed Sets This Session ({loggedSets.length})</span>
                     </span>
                     <button
                       onClick={() => setLoggedSets([])}
-                      className="text-[10px] text-zinc-500 hover:text-red-400 transition"
+                      className="text-[10px] text-zinc-400 hover:text-rose-400 transition"
                     >
                       Clear Log
                     </button>
@@ -645,13 +646,13 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
                     {loggedSets.map((entry, idx) => (
                       <div
                         key={entry.id}
-                        className="bg-zinc-900/90 border border-zinc-800 px-3 py-2 rounded-xl flex items-center justify-between text-xs font-mono"
+                        className="bg-zinc-950 border border-zinc-800 px-3 py-2 rounded-xl flex items-center justify-between text-xs font-mono"
                       >
                         <div className="truncate mr-2">
-                          <span className="text-zinc-500 mr-1.5">#{loggedSets.length - idx}</span>
+                          <span className="text-zinc-500 mr-1.5 tabular-nums">#{loggedSets.length - idx}</span>
                           <span className="text-zinc-200 font-semibold">{entry.exercise}</span>
                         </div>
-                        <span className="text-emerald-400 font-bold shrink-0">
+                        <span className="text-[#ef233c] font-bold tabular-nums shrink-0">
                           {formatTime(entry.duration)}
                         </span>
                       </div>

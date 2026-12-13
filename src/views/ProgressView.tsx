@@ -112,13 +112,13 @@ export const ProgressView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 pb-12 animate-fade-in text-white selection-red">
+    <div className="space-y-6 pb-12 animate-fade-in text-white">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2 font-manrope">
             <span>Progress & Adherence Analytics</span>
-            <span className="text-xs font-bold px-2.5 py-0.5 bg-[#ef233c]/15 text-[#ef233c] border border-[#ef233c]/30 rounded-lg font-mono">
+            <span className="text-xs font-bold px-2.5 py-0.5 bg-[#a4ff78]/15 text-[#a4ff78] border border-[#a4ff78]/30 rounded-lg font-mono tabular-nums">
               {logs.length} Days Logged
             </span>
           </h1>
@@ -128,7 +128,7 @@ export const ProgressView: React.FC = () => {
         </div>
 
         {/* Range Selector */}
-        <div className="flex items-center gap-1 bg-zinc-950 p-1 rounded-2xl border border-zinc-800">
+        <div className="flex items-center gap-1 bg-[#0a1511] p-1 rounded-2xl border border-white/10">
           <button
             onClick={() => setTimeRange('7')}
             className={`px-3 py-1.5 text-xs font-bold rounded-xl transition font-manrope ${
@@ -149,13 +149,13 @@ export const ProgressView: React.FC = () => {
       </div>
 
       {/* Connected Profile Targets & Quick Progress Updater */}
-      <div className="bg-[#0a1511] rounded-3xl p-5 border border-[#a4ff78]/25 space-y-4">
+      <div className="bg-[#0a1511]/90 rounded-3xl p-5 border border-[#a4ff78]/25 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <span className="text-[11px] font-bold text-[#a4ff78] uppercase tracking-wider font-mono block">
               Profile Targets ({profile?.goal?.replace('_', ' ') || 'Fitness'})
             </span>
-            <p className="text-xs text-zinc-300 mt-0.5">
+            <p className="text-xs text-zinc-300 mt-0.5 tabular-nums">
               Target: <strong className="text-white">{profile?.calculatedMetrics?.targetCalories || 2000} kcal</strong> ·{' '}
               <strong className="text-[#a4ff78]">{profile?.calculatedMetrics?.targetProteinGrams || 90}g protein</strong> ·{' '}
               <strong className="text-amber-300">{currency}{profile?.calculatedMetrics?.targetDailyBudget || profile?.budgetAmount || 150}/day</strong>
@@ -181,7 +181,7 @@ export const ProgressView: React.FC = () => {
               max="250"
               value={quickWeight}
               onChange={(e) => setQuickWeight(e.target.value)}
-              className="w-20 px-2.5 py-1.5 bg-black/60 border border-white/15 rounded-xl font-bold text-white focus:outline-none focus:ring-2 focus:ring-[#a4ff78]"
+              className="w-20 px-2.5 py-1.5 bg-black/60 border border-white/15 rounded-xl font-bold text-white focus:outline-none focus:ring-2 focus:ring-[#a4ff78] tabular-nums"
             />
             <button
               type="button"
@@ -205,7 +205,7 @@ export const ProgressView: React.FC = () => {
               setQuickSavedMsg('+250ml water logged!');
               setTimeout(() => setQuickSavedMsg(''), 1800);
             }}
-            className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-sky-300 font-bold border border-white/10 transition"
+            className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-[#c5ffd8] font-bold border border-white/10 transition tabular-nums"
           >
             +250ml Water ({todayLog.waterIntakeMl || 0}ml)
           </button>
@@ -231,51 +231,51 @@ export const ProgressView: React.FC = () => {
       </div>
 
       {/* Weekly Report Card with 3D Fit Body Showcase */}
-      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-b from-zinc-900/80 via-zinc-950 to-black text-white p-6 sm:p-8 shadow-2xl border border-white/10 space-y-4">
+      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-zinc-900/90 via-[#0a1511] to-[#07100d] text-white p-6 sm:p-8 shadow-2xl border border-white/10 space-y-4">
         <div className="absolute right-0 top-0 bottom-0 w-full md:w-1/3 opacity-15 md:opacity-30 pointer-events-none overflow-hidden">
           <img
             src={ASSETS.fitBody3D}
             alt="Fit Body Art"
             className="w-full h-full object-cover object-center filter saturate-150"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#07100d] via-[#07100d]/80 to-transparent" />
         </div>
 
         <div className="relative z-10 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Award className="w-5 h-5 text-[#ef233c]" />
+            <Award className="w-5 h-5 text-[#a4ff78]" />
             <h3 className="font-extrabold text-base tracking-tight text-white font-manrope">Your Weekly Progress Report</h3>
           </div>
-          <span className="text-[11px] font-bold text-[#ef233c] bg-[#ef233c]/15 border border-[#ef233c]/30 px-2.5 py-1 rounded-lg font-mono">
+          <span className="text-[11px] font-bold text-[#a4ff78] bg-[#a4ff78]/15 border border-[#a4ff78]/30 px-2.5 py-1 rounded-full font-mono tabular-nums">
             Adherence: {Math.round((completedWorkouts / (profile?.workoutDaysPerWeek || 4)) * 100)}%
           </span>
         </div>
 
         <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div className="p-3.5 bg-black/80 rounded-2xl border border-zinc-800">
+          <div className="p-3.5 bg-black/50 rounded-2xl border border-white/10">
             <span className="text-[10px] text-zinc-500 block font-mono">Workouts Finished</span>
-            <span className="text-2xl font-black text-[#ef233c] font-manrope">
+            <span className="text-2xl font-black text-[#a4ff78] font-manrope tabular-nums">
               {completedWorkouts} <span className="text-xs text-zinc-500 font-normal">/ {profile?.workoutDaysPerWeek || 4}</span>
             </span>
           </div>
 
-          <div className="p-3.5 bg-black/80 rounded-2xl border border-zinc-800">
+          <div className="p-3.5 bg-black/50 rounded-2xl border border-white/10">
             <span className="text-[10px] text-zinc-500 block font-mono">Avg. Protein Intake</span>
-            <span className="text-2xl font-black text-white font-manrope">
+            <span className="text-2xl font-black text-white font-manrope tabular-nums">
               {avgProtein}g <span className="text-xs text-zinc-500 font-normal">/ day</span>
             </span>
           </div>
 
-          <div className="p-3.5 bg-black/80 rounded-2xl border border-zinc-800">
+          <div className="p-3.5 bg-black/50 rounded-2xl border border-white/10">
             <span className="text-[10px] text-zinc-500 block font-mono">Avg. Food Spending</span>
-            <span className="text-2xl font-black text-white font-manrope">
+            <span className="text-2xl font-black text-white font-manrope tabular-nums">
               {currency}{avgSpending} <span className="text-xs text-zinc-500 font-normal">/ day</span>
             </span>
           </div>
 
-          <div className="p-3.5 bg-black/80 rounded-2xl border border-zinc-800">
+          <div className="p-3.5 bg-black/50 rounded-2xl border border-white/10">
             <span className="text-[10px] text-zinc-500 block font-mono">Weight Change</span>
-            <div className="flex items-center justify-center gap-1 font-manrope">
+            <div className="flex items-center justify-center gap-1 font-manrope tabular-nums">
               <span className="text-2xl font-black text-white">
                 {weightDelta > 0 ? `+${weightDelta}` : weightDelta}
               </span>
@@ -284,16 +284,16 @@ export const ProgressView: React.FC = () => {
           </div>
         </div>
 
-        <p className="relative z-10 text-xs text-zinc-300 leading-relaxed bg-black/80 p-3.5 rounded-2xl border border-zinc-800 font-light">
-          <strong>Observation:</strong> You've maintained steady protein and stayed close to your daily food budget ({currency}{profile?.calculatedMetrics?.targetDailyBudget || 150}). Remember that daily weight fluctuates by 1–2 kg due to water retention and sodium. Consistency over weeks is what creates lasting progress.
+        <p className="relative z-10 text-xs text-zinc-300 leading-relaxed bg-black/50 p-3.5 rounded-2xl border border-white/10 font-light">
+          <strong>Observation:</strong> You&apos;ve maintained steady protein and stayed close to your daily food budget ({currency}{profile?.calculatedMetrics?.targetDailyBudget || 150}). Remember that daily weight fluctuates by 1–2 kg due to water retention and sodium. Consistency over weeks is what creates lasting progress.
         </p>
       </div>
 
       {/* Smart Adjustments Section */}
       {smartAdjustments.length > 0 && (
-        <div className="bg-[#0e1a3a]/80 rounded-3xl p-6 border border-blue-500/30 space-y-4">
-          <div className="flex items-center gap-2 text-blue-300 font-extrabold text-sm">
-            <Zap className="w-4 h-4 text-blue-400" />
+        <div className="bg-[#0a1511]/90 rounded-3xl p-6 border border-[#a4ff78]/25 space-y-4">
+          <div className="flex items-center gap-2 text-[#a4ff78] font-extrabold text-sm font-manrope">
+            <Zap className="w-4 h-4 text-[#a4ff78]" />
             <span>Smart Recommendations Based on Your Logged Habits</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -302,21 +302,21 @@ export const ProgressView: React.FC = () => {
               return (
                 <div
                   key={adj.id}
-                  className="p-4 bg-[#0d1736] rounded-2xl border border-[#1b2b54] shadow-md flex flex-col justify-between space-y-3 text-xs"
+                  className="p-4 bg-black/50 rounded-2xl border border-white/10 shadow-md flex flex-col justify-between space-y-3 text-xs"
                 >
                   <div>
-                    <h4 className="font-bold text-white text-sm">{adj.title}</h4>
-                    <p className="text-xs text-slate-300 mt-1">{adj.message}</p>
+                    <h4 className="font-bold text-white text-sm font-manrope">{adj.title}</h4>
+                    <p className="text-xs text-zinc-300 mt-1">{adj.message}</p>
                   </div>
-                  <div className="flex items-center justify-between pt-2 border-t border-[#1b2b54]">
-                    <span className="text-[11px] text-blue-400 font-medium">Always asks before changing</span>
+                  <div className="flex items-center justify-between pt-2 border-t border-white/10">
+                    <span className="text-[11px] text-emerald-400 font-medium">Always asks before changing</span>
                     <button
                       onClick={() => handleApplyAdjustment(adj)}
                       disabled={isApplied}
                       className={`px-3.5 py-1.5 font-extrabold rounded-xl transition active:scale-95 shadow-md ${
                         isApplied
-                          ? 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 cursor-default shadow-none'
-                          : 'bg-blue-600 hover:bg-blue-500 text-white shadow-blue-600/30'
+                          ? 'bg-emerald-500/20 text-[#c5ffd8] border border-emerald-500/40 cursor-default shadow-none'
+                          : 'bg-[#a4ff78] hover:bg-[#8ef55c] text-[#07100d] shadow-[#a4ff78]/20'
                       }`}
                     >
                       {isApplied ? 'Applied ✓' : adj.actionText}
@@ -327,8 +327,8 @@ export const ProgressView: React.FC = () => {
             })}
           </div>
           {adjustmentFeedback && (
-            <div className="p-3 bg-emerald-950/40 border border-emerald-500/30 rounded-xl text-xs text-emerald-300 font-semibold flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-xs text-[#c5ffd8] font-semibold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#a4ff78]" />
               <span>{adjustmentFeedback}</span>
             </div>
           )}
@@ -336,8 +336,8 @@ export const ProgressView: React.FC = () => {
       )}
 
       {/* Charts Area */}
-      <div className="bg-[#0d1736] rounded-3xl p-6 sm:p-8 border border-[#1b2b54] shadow-md space-y-6">
-        <div className="flex items-center justify-between pb-3 border-b border-[#1b2b54] overflow-x-auto gap-2">
+      <div className="bg-[#0a1511]/90 rounded-3xl p-6 sm:p-8 border border-white/10 shadow-md space-y-6">
+        <div className="flex items-center justify-between pb-3 border-b border-white/10 overflow-x-auto gap-2">
           <div className="flex items-center gap-2">
             {[
               { id: 'weight', label: 'Weight Trend', icon: TrendingDown },
@@ -354,8 +354,8 @@ export const ProgressView: React.FC = () => {
                   onClick={() => setActiveChart(tab.id as any)}
                   className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0 ${
                     isActive
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
-                      : 'text-slate-400 hover:text-white hover:bg-[#0e1a3a]'
+                      ? 'bg-[#a4ff78] text-[#07100d] shadow-md shadow-[#a4ff78]/20'
+                      : 'text-zinc-400 hover:text-white hover:bg-white/5'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -367,7 +367,7 @@ export const ProgressView: React.FC = () => {
         </div>
 
         <div className="space-y-4">
-          <div className="h-56 flex items-end gap-2 sm:gap-4 pt-4 border-b border-[#1b2b54] pb-2">
+          <div className="h-56 flex items-end gap-2 sm:gap-4 pt-4 border-b border-white/10 pb-2">
             {visibleLogs.map((log) => {
               let value = 0;
               let maxValue = 100;
@@ -399,16 +399,16 @@ export const ProgressView: React.FC = () => {
 
               return (
                 <div key={log.date} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group">
-                  <div className="opacity-0 group-hover:opacity-100 transition text-[10px] font-bold bg-white text-slate-900 px-2 py-0.5 rounded shadow pointer-events-none mb-1">
+                  <div className="opacity-0 group-hover:opacity-100 transition text-[10px] font-bold bg-[#a4ff78] text-[#07100d] px-2 py-0.5 rounded shadow pointer-events-none mb-1 tabular-nums">
                     {value}{displaySuffix}
                   </div>
 
                   <div
-                    className="w-full max-w-[42px] bg-gradient-to-t from-blue-600 via-blue-500 to-emerald-400 rounded-t-xl transition-all duration-300 group-hover:brightness-125 shadow-sm shadow-blue-600/30"
+                    className="w-full max-w-[42px] bg-gradient-to-t from-emerald-500 to-[#a4ff78] rounded-t-xl transition-all duration-300 group-hover:brightness-110 shadow-sm shadow-[#a4ff78]/20"
                     style={{ height: `${heightPercent}%` }}
                   />
 
-                  <span className="text-[10px] font-semibold text-slate-400 mt-1">
+                  <span className="text-[10px] font-semibold text-zinc-400 mt-1">
                     {new Date(`${log.date}T12:00:00`).toLocaleDateString([], { weekday: 'short' })}
                   </span>
                 </div>
@@ -416,9 +416,9 @@ export const ProgressView: React.FC = () => {
             })}
           </div>
 
-          <div className="flex items-center justify-between text-xs text-slate-400">
+          <div className="flex items-center justify-between text-xs text-zinc-400">
             <span>Trend timeline ({visibleLogs.length} days)</span>
-            <span className="font-bold text-white">
+            <span className="font-bold text-white tabular-nums">
               {activeChart === 'weight' && `Current: ${weightEnd} kg`}
               {activeChart === 'calories' && `Avg: ${avgCalories} kcal/day`}
               {activeChart === 'protein' && `Avg: ${avgProtein} g/day`}
@@ -430,7 +430,7 @@ export const ProgressView: React.FC = () => {
       </div>
 
       {/* Privacy Policy Box */}
-      <div className="p-5 bg-[#0d1736] rounded-3xl border border-[#1b2b54] text-xs text-slate-400 space-y-2">
+      <div className="p-5 bg-[#0a1511]/90 rounded-3xl border border-white/10 text-xs text-zinc-400 space-y-2">
         <div className="flex items-center gap-2 font-bold text-white">
           <Shield className="w-4 h-4 text-emerald-400" />
           <span>FitBudget Privacy & User Tracking Transparency</span>

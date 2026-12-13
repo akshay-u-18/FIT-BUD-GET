@@ -231,10 +231,10 @@ export const HomePage: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-black tracking-[-0.02em] text-white font-inter selection-red pb-20">
+    <div className="min-h-screen bg-[#050b08] text-white font-sans pb-20">
       {/* Post-Setup Welcome Toast / Banner */}
       {welcomeMessage && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-3xl bg-[#0b1f16]/95 border border-[#a4ff78]/50 rounded-2xl px-4 py-3 shadow-2xl backdrop-blur-xl flex items-center justify-between gap-3 animate-fade-in">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-3xl bg-[#0a1511]/95 border border-[#a4ff78]/45 rounded-2xl px-4 py-3 shadow-2xl backdrop-blur-xl flex items-center justify-between gap-3 animate-fade-in">
           <div className="flex items-center gap-2.5 min-w-0">
             <Sparkles className="w-5 h-5 text-[#a4ff78] shrink-0" />
             <p className="text-xs sm:text-sm font-bold text-white truncate sm:whitespace-normal">{welcomeMessage}</p>
@@ -267,21 +267,21 @@ export const HomePage: React.FC = () => {
       {/* ========================================================================= */}
       {/* 2. EXPLORE DASHBOARD & LIVE TELEMETRY                                      */}
       {/* ========================================================================= */}
-      <div id="explore-dashboard" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-24 sm:space-y-36 pt-12 sm:pt-20">
-        {/* Personalised Profile & Plan Summary Card */}
+      <div id="explore-dashboard" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 sm:space-y-24 pt-12 sm:pt-16">
+        {/* Personalised Profile & Plan Summary Bento */}
         {profile && (
-          <section className="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-[#0e2118] via-[#091510] to-[#07100d] border border-[#a4ff78]/30 shadow-2xl space-y-6">
+          <section className="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-zinc-900/90 via-[#0a1511] to-[#07100d] border border-[#a4ff78]/25 shadow-2xl space-y-6">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-white/10">
-              <div className="space-y-1.5">
-                <div className="inline-flex items-center gap-2 text-xs font-bold text-[#a4ff78] uppercase tracking-wider font-manrope">
-                  <Sparkles className="w-4 h-4" />
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold text-[#a4ff78] uppercase tracking-wider">
+                  <Sparkles className="w-3.5 h-3.5" />
                   <span>Personalised Fitness Dashboard</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-black text-white font-manrope tracking-tight">
                   Welcome, {user?.name || 'Athlete'}!
                 </h2>
-                <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
-                  <span className="px-2.5 py-1 rounded-lg bg-[#a4ff78]/15 border border-[#a4ff78]/35 text-[#a4ff78] font-bold">
+                <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px]">
+                  <span className="px-2.5 py-1 rounded-lg bg-[#a4ff78]/15 border border-[#a4ff78]/30 text-[#a4ff78] font-bold">
                     Goal: {formatGoalLabel(profile.goal)}
                   </span>
                   <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-zinc-200 font-semibold">
@@ -290,13 +290,13 @@ export const HomePage: React.FC = () => {
                   <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-zinc-200 font-semibold capitalize">
                     {profile.foodPreference.replace('_', ' ')}
                   </span>
-                  <span className="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">
+                  <span className="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold tabular-nums">
                     Budget: {currency}{dailyBudget}/day
                   </span>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <button
                   onClick={() => setActiveTab('settings')}
                   className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-white transition"
@@ -305,7 +305,7 @@ export const HomePage: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setActiveTab('diet')}
-                  className="px-4 py-2 rounded-xl bg-[#a4ff78] hover:bg-[#8def5c] text-[#07100d] text-xs font-black transition shadow-md shadow-[#a4ff78]/25"
+                  className="px-4 py-2 rounded-xl bg-[#a4ff78] hover:bg-[#8ef55c] text-[#07100d] text-xs font-extrabold transition shadow-md"
                 >
                   View Full Diet Plan
                 </button>
@@ -315,14 +315,14 @@ export const HomePage: React.FC = () => {
             {/* 3-Column Personalised Today Summary: Meals · Workout · Activity */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
               {/* Today's Meal Suggestions */}
-              <div className="p-5 rounded-2xl bg-black/55 border border-white/10 space-y-3 flex flex-col justify-between">
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
+              <div className="p-5 rounded-2xl bg-black/50 border border-white/10 space-y-3 flex flex-col justify-between">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-extrabold text-[#a4ff78] flex items-center gap-1.5 uppercase tracking-wider">
                       <UtensilsCrossed className="w-3.5 h-3.5" />
                       <span>Today&apos;s Meal Suggestions</span>
                     </span>
-                    <span className="text-[11px] font-mono text-zinc-400">
+                    <span className="text-[11px] font-mono text-zinc-400 tabular-nums">
                       {userMeals.reduce((s, m) => s + m.totalCalories, 0)} kcal · {currency}{userMeals.reduce((s, m) => s + m.totalCost, 0)}
                     </span>
                   </div>
@@ -335,7 +335,7 @@ export const HomePage: React.FC = () => {
                             {meal.items.map((i) => i.name).slice(0, 2).join(' + ')}
                           </span>
                         </div>
-                        <span className="text-[11px] font-mono text-[#a4ff78] shrink-0">{currency}{meal.totalCost}</span>
+                        <span className="text-[11px] font-mono text-[#a4ff78] tabular-nums shrink-0">{currency}{meal.totalCost}</span>
                       </div>
                     ))}
                   </div>
@@ -350,14 +350,14 @@ export const HomePage: React.FC = () => {
               </div>
 
               {/* Today's Workout Recommendation */}
-              <div className="p-5 rounded-2xl bg-black/55 border border-white/10 space-y-3 flex flex-col justify-between">
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
+              <div className="p-5 rounded-2xl bg-black/50 border border-white/10 space-y-3 flex flex-col justify-between">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-extrabold text-[#a4ff78] flex items-center gap-1.5 uppercase tracking-wider">
                       <Dumbbell className="w-3.5 h-3.5" />
                       <span>Today&apos;s Workout</span>
                     </span>
-                    <span className="text-[11px] font-mono text-zinc-400">
+                    <span className="text-[11px] font-mono text-zinc-400 tabular-nums">
                       {todayWorkout?.estimatedTotalMinutes || 45} mins
                     </span>
                   </div>
@@ -371,9 +371,9 @@ export const HomePage: React.FC = () => {
                   </div>
                   <div className="space-y-1">
                     {(todayWorkout?.exercises || []).slice(0, 3).map((ex) => (
-                      <div key={ex.id} className="flex items-center justify-between text-xs py-1 border-b border-white/5 last:border-b-0">
+                      <div key={ex.id} className="flex items-center justify-between text-xs py-1.5 border-b border-white/5 last:border-b-0">
                         <span className="text-zinc-200 truncate pr-2">{ex.name}</span>
-                        <span className="text-[11px] font-mono text-zinc-400 shrink-0">{ex.sets} × {ex.reps}</span>
+                        <span className="text-[11px] font-mono text-zinc-400 tabular-nums shrink-0">{ex.sets} × {ex.reps}</span>
                       </div>
                     ))}
                     {(!todayWorkout?.exercises || todayWorkout.exercises.length === 0) && (
@@ -391,40 +391,40 @@ export const HomePage: React.FC = () => {
               </div>
 
               {/* Today's Progress & Routine Summary */}
-              <div className="p-5 rounded-2xl bg-black/55 border border-white/10 space-y-3 flex flex-col justify-between">
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
+              <div className="p-5 rounded-2xl bg-black/50 border border-white/10 space-y-3 flex flex-col justify-between">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-extrabold text-[#a4ff78] flex items-center gap-1.5 uppercase tracking-wider">
                       <Activity className="w-3.5 h-3.5" />
                       <span>Activity &amp; Progress</span>
                     </span>
                     <button
                       onClick={handleToggleWorkout}
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold border transition ${
+                      className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold border transition ${
                         todayLog.workoutCompleted
-                          ? 'bg-[#a4ff78]/20 text-[#a4ff78] border-[#a4ff78]/40'
+                          ? 'bg-[#a4ff78]/15 text-[#a4ff78] border-[#a4ff78]/35'
                           : 'bg-white/5 text-zinc-300 border-white/15 hover:border-[#a4ff78]/40'
                       }`}
                     >
                       {todayLog.workoutCompleted ? '✓ Workout Logged' : 'Mark Workout Done'}
                     </button>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5">
-                      <span className="text-[10px] text-zinc-500 block">Target Energy</span>
-                      <strong className="text-white font-manrope">{targetCal} kcal</strong>
+                  <div className="grid grid-cols-2 gap-2.5 text-xs">
+                    <div className="p-2.5 rounded-xl bg-black/40 border border-white/10">
+                      <span className="text-[10px] text-zinc-400 block">Target Energy</span>
+                      <strong className="text-white font-manrope tabular-nums">{targetCal} kcal</strong>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5">
-                      <span className="text-[10px] text-zinc-500 block">Target Protein</span>
-                      <strong className="text-[#a4ff78] font-manrope">{targetProt}g / day</strong>
+                    <div className="p-2.5 rounded-xl bg-black/40 border border-white/10">
+                      <span className="text-[10px] text-zinc-400 block">Target Protein</span>
+                      <strong className="text-[#a4ff78] font-manrope tabular-nums">{targetProt}g / day</strong>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5">
-                      <span className="text-[10px] text-zinc-500 block">Current Weight</span>
-                      <strong className="text-white font-manrope">{todayLog.weightKg || profile.weightKg} kg</strong>
+                    <div className="p-2.5 rounded-xl bg-black/40 border border-white/10">
+                      <span className="text-[10px] text-zinc-400 block">Current Weight</span>
+                      <strong className="text-white font-manrope tabular-nums">{todayLog.weightKg || profile.weightKg} kg</strong>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5">
-                      <span className="text-[10px] text-zinc-500 block">Routine Tasks</span>
-                      <strong className="text-white font-manrope">{routineDoneCount}/{routineTotalCount} done</strong>
+                    <div className="p-2.5 rounded-xl bg-black/40 border border-white/10">
+                      <span className="text-[10px] text-zinc-400 block">Routine Tasks</span>
+                      <strong className="text-white font-manrope tabular-nums">{routineDoneCount}/{routineTotalCount} done</strong>
                     </div>
                   </div>
                 </div>
@@ -448,13 +448,14 @@ export const HomePage: React.FC = () => {
             </div>
           </section>
         )}
+
         {/* Scientific Standards Strip */}
-        <div className="w-full border-y border-white/5 bg-white/[0.015] py-5 px-6 rounded-2xl text-zinc-400">
+        <div className="w-full border-y border-white/10 bg-[#0a1511]/60 py-4 px-6 rounded-2xl text-zinc-400">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#8bea3b]">
+            <span className="text-[11px] font-mono uppercase tracking-widest text-[#a4ff78]">
               Verified Scientific Standards:
             </span>
-            <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs font-medium text-zinc-400">
+            <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-8 text-xs font-medium text-zinc-400">
               <span className="hover:text-white transition">ICMR-NIN Food Composition Database</span>
               <span className="text-zinc-700">·</span>
               <span className="hover:text-white transition">USDA FoodData Central</span>
@@ -466,20 +467,19 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        {/* Live Interactive Telemetry Preview Bar / Goal Simulator */}
-        <div className="w-full max-w-4xl mx-auto rounded-3xl p-6 sm:p-8 bg-[#0a1511]/85 border border-white/10 shadow-[0_25px_70px_rgba(0,0,0,0.55)] backdrop-blur-xl text-left">
+        {/* Live Goal Simulator */}
+        <div className="w-full max-w-4xl mx-auto rounded-3xl p-6 sm:p-8 bg-[#0a1511]/90 border border-white/10 shadow-2xl backdrop-blur-xl text-left">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#8bea3b]/10 border border-[#8bea3b]/25 text-[#8bea3b] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-[#a4ff78]/10 border border-[#a4ff78]/25 text-[#a4ff78] flex items-center justify-center shrink-0">
                 <Sliders className="w-5 h-5" />
               </div>
               <div>
                 <h3 className="text-base font-bold text-white font-manrope">Live Goal Simulator</h3>
-                <p className="text-xs text-zinc-400">See your exact protein target & calibrated food budget in real-time</p>
+                <p className="text-xs text-zinc-400">See your exact protein target &amp; calibrated food budget in real-time</p>
               </div>
             </div>
 
-            {/* Goal Selector Segment */}
             <div className="flex items-center gap-1.5 p-1 bg-black/60 rounded-xl border border-white/10 self-start sm:self-auto">
               {(['lose_weight', 'maintain_weight', 'gain_weight'] as const).map((g) => (
                 <button
@@ -488,7 +488,7 @@ export const HomePage: React.FC = () => {
                   onClick={() => setCalcGoal(g)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition font-manrope ${
                     calcGoal === g
-                      ? 'bg-[#8bea3b] text-[#07100d] shadow-md shadow-[#8bea3b]/30'
+                      ? 'bg-[#a4ff78] text-[#07100d] shadow-sm'
                       : 'text-zinc-400 hover:text-white'
                   }`}
                 >
@@ -499,11 +499,10 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 pt-6">
-            {/* Slider Column */}
             <div className="md:col-span-6 space-y-3">
               <div className="flex justify-between items-center text-xs">
                 <span className="text-zinc-400 font-medium">Body Weight</span>
-                <span className="font-mono font-bold text-white text-sm">
+                <span className="font-mono font-bold text-white text-sm tabular-nums">
                   {calcWeight} kg ({Math.round(calcWeight * 2.205)} lbs)
                 </span>
               </div>
@@ -513,9 +512,9 @@ export const HomePage: React.FC = () => {
                 max="130"
                 value={calcWeight}
                 onChange={(e) => setCalcWeight(Number(e.target.value))}
-                className="w-full accent-[#8bea3b] cursor-pointer"
+                className="w-full accent-[#a4ff78] cursor-pointer"
               />
-              <div className="flex justify-between text-[10px] text-zinc-500 font-mono">
+              <div className="flex justify-between text-[10px] text-zinc-500 font-mono tabular-nums">
                 <span>40 kg</span>
                 <span>70 kg</span>
                 <span>100 kg</span>
@@ -523,30 +522,29 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Live Metric Badges */}
             <div className="md:col-span-6 grid grid-cols-3 gap-3">
-              <div className="p-3.5 rounded-2xl bg-black/60 border border-white/10 flex flex-col justify-between">
-                <span className="text-[10px] font-mono text-zinc-500 uppercase">Protein Target</span>
-                <span className="text-xl sm:text-2xl font-black text-[#8bea3b] font-manrope">
+              <div className="p-3.5 rounded-2xl bg-black/50 border border-white/10 flex flex-col justify-between">
+                <span className="text-[10px] font-mono text-zinc-400 uppercase">Protein Target</span>
+                <span className="text-xl sm:text-2xl font-black text-[#a4ff78] font-manrope tabular-nums">
                   {calculatedProteinTarget}g
                 </span>
-                <span className="text-[10px] text-zinc-400 font-mono">Lean Mass Fuel</span>
+                <span className="text-[10px] text-zinc-500 font-mono">Lean Mass Fuel</span>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-black/60 border border-white/10 flex flex-col justify-between">
-                <span className="text-[10px] font-mono text-zinc-500 uppercase">Daily Energy</span>
-                <span className="text-xl sm:text-2xl font-black text-white font-manrope">
+              <div className="p-3.5 rounded-2xl bg-black/50 border border-white/10 flex flex-col justify-between">
+                <span className="text-[10px] font-mono text-zinc-400 uppercase">Daily Energy</span>
+                <span className="text-xl sm:text-2xl font-black text-white font-manrope tabular-nums">
                   {calculatedCalorieTarget}
                 </span>
-                <span className="text-[10px] text-zinc-400 font-mono">kcal / day</span>
+                <span className="text-[10px] text-zinc-500 font-mono">kcal / day</span>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-black/60 border border-white/10 flex flex-col justify-between">
-                <span className="text-[10px] font-mono text-zinc-500 uppercase">Est. Spend</span>
-                <span className="text-xl sm:text-2xl font-black text-[#c5ffd8] font-manrope">
+              <div className="p-3.5 rounded-2xl bg-black/50 border border-white/10 flex flex-col justify-between">
+                <span className="text-[10px] font-mono text-zinc-400 uppercase">Est. Spend</span>
+                <span className="text-xl sm:text-2xl font-black text-[#c5ffd8] font-manrope tabular-nums">
                   {currency}{Math.round(calculatedProteinTarget * 0.95)}
                 </span>
-                <span className="text-[10px] text-zinc-400 font-mono">/ day budget</span>
+                <span className="text-[10px] text-zinc-500 font-mono">/ day budget</span>
               </div>
             </div>
           </div>
@@ -556,19 +554,19 @@ export const HomePage: React.FC = () => {
       {/* 2. TODAY'S TELEMETRY COCKPIT (IF USER HAS LOGGED DATA OR PROFILE)          */}
       {/* ========================================================================= */}
       {user?.profile && (
-        <section className="px-4 sm:px-6">
-          <div className="max-w-7xl mx-auto rounded-3xl p-6 sm:p-10 bg-[#0a1511]/90 border border-white/10 shadow-2xl relative overflow-hidden">
+        <section>
+          <div className="rounded-3xl p-6 sm:p-10 bg-[#0a1511]/90 border border-white/10 shadow-2xl relative overflow-hidden">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-8 border-b border-white/10">
               <div>
-                <div className="inline-flex items-center gap-2 text-xs font-bold text-[#a4ff78] uppercase tracking-wider font-manrope">
+                <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold text-[#a4ff78] uppercase tracking-wider">
                   <Activity className="w-4 h-4" />
-                  <span>Today's Live Adherence</span>
+                  <span>Today&apos;s Live Adherence</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-black font-manrope text-white tracking-tight mt-1">
-                  Daily Intake & Budget Cockpit
+                  Daily Intake &amp; Budget Cockpit
                 </h2>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   onClick={() => setIsCheckInModalOpen(true)}
                   className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white transition active:scale-95 flex items-center gap-1.5 font-manrope"
@@ -578,7 +576,7 @@ export const HomePage: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setActiveTab('diet')}
-                  className="px-4 py-2 rounded-xl bg-[#a4ff78] text-[#07100d] text-xs font-bold font-manrope transition active:scale-95 shadow-md shadow-[#a4ff78]/25"
+                  className="px-4 py-2 rounded-xl bg-[#a4ff78] hover:bg-[#8ef55c] text-[#07100d] text-xs font-extrabold font-manrope transition active:scale-95 shadow-md"
                 >
                   Open Diet Plan
                 </button>
@@ -586,81 +584,75 @@ export const HomePage: React.FC = () => {
             </div>
 
             {/* 4 Telemetry Metrics */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-8">
-              {/* Calories */}
-              <div className="p-5 rounded-2xl bg-black/50 border border-white/5 space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-8">
+              <div className="p-5 rounded-2xl bg-black/50 border border-white/10 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-zinc-400 font-medium">Calories</span>
-                  <span className="text-xs font-mono font-bold text-[#a4ff78]">{calPercent}%</span>
+                  <span className="text-xs font-mono font-bold text-[#a4ff78] tabular-nums">{calPercent}%</span>
                 </div>
                 <div className="flex items-baseline justify-between">
-                  <span className="text-2xl font-black text-white font-manrope">{calConsumed}</span>
-                  <span className="text-xs text-zinc-500 font-mono">/ {targetCal} kcal</span>
+                  <span className="text-2xl font-black text-white font-manrope tabular-nums">{calConsumed}</span>
+                  <span className="text-xs text-zinc-500 font-mono tabular-nums">/ {targetCal} kcal</span>
                 </div>
-                <div className="w-full bg-zinc-900 rounded-full h-1.5 overflow-hidden">
+                <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-[#69e681] to-[#a4ff78] rounded-full transition-all duration-500"
+                    className="h-full bg-[#a4ff78] rounded-full transition-all duration-500"
                     style={{ width: `${calPercent}%` }}
                   />
                 </div>
               </div>
 
-              {/* Protein */}
-              <div className="p-5 rounded-2xl bg-black/50 border border-white/5 space-y-3">
+              <div className="p-5 rounded-2xl bg-black/50 border border-white/10 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-zinc-400 font-medium">Protein</span>
-                  <span className="text-xs font-mono font-bold text-[#a4ff78]">{protPercent}%</span>
+                  <span className="text-xs font-mono font-bold text-[#a4ff78] tabular-nums">{protPercent}%</span>
                 </div>
                 <div className="flex items-baseline justify-between">
-                  <span className="text-2xl font-black text-white font-manrope">{protConsumed}g</span>
-                  <span className="text-xs text-zinc-500 font-mono">/ {targetProt}g</span>
+                  <span className="text-2xl font-black text-white font-manrope tabular-nums">{protConsumed}g</span>
+                  <span className="text-xs text-zinc-500 font-mono tabular-nums">/ {targetProt}g</span>
                 </div>
-                <div className="w-full bg-zinc-900 rounded-full h-1.5 overflow-hidden">
+                <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-[#69e681] to-[#a4ff78] rounded-full transition-all duration-500"
+                    className="h-full bg-emerald-400 rounded-full transition-all duration-500"
                     style={{ width: `${protPercent}%` }}
                   />
                 </div>
               </div>
 
-              {/* Grocery Budget */}
-              <div className="p-5 rounded-2xl bg-black/50 border border-white/5 space-y-3">
+              <div className="p-5 rounded-2xl bg-black/50 border border-white/10 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-zinc-400 font-medium">Daily Food Spend</span>
-                  <span className="text-xs font-mono font-bold text-[#c5ffd8]">{budgetPercent}%</span>
+                  <span className="text-xs font-mono font-bold text-[#c5ffd8] tabular-nums">{budgetPercent}%</span>
                 </div>
                 <div className="flex items-baseline justify-between">
-                  <span className="text-2xl font-black text-white font-manrope">{currency}{foodSpent}</span>
-                  <span className="text-xs text-zinc-500 font-mono">/ {currency}{dailyBudget}</span>
+                  <span className="text-2xl font-black text-white font-manrope tabular-nums">{currency}{foodSpent}</span>
+                  <span className="text-xs text-zinc-500 font-mono tabular-nums">/ {currency}{dailyBudget}</span>
                 </div>
-                <div className="w-full bg-zinc-900 rounded-full h-1.5 overflow-hidden">
+                <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-[#a4ff78] to-[#69e681] rounded-full transition-all duration-500"
+                    className="h-full bg-[#a4ff78] rounded-full transition-all duration-500"
                     style={{ width: `${budgetPercent}%` }}
                   />
                 </div>
               </div>
 
-              {/* Water Intake Quick Log */}
-              <div className="p-5 rounded-2xl bg-black/50 border border-white/5 space-y-3">
+              <div className="p-5 rounded-2xl bg-black/50 border border-white/10 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-zinc-400 font-medium">Hydration</span>
-                  <div className="flex gap-1.5">
-                    <button
-                      onClick={() => handleAddWater(250)}
-                      className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] font-mono text-white transition active:scale-95"
-                    >
-                      +250ml
-                    </button>
-                  </div>
+                  <button
+                    onClick={() => handleAddWater(250)}
+                    className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/15 text-[10px] font-mono text-white transition active:scale-95"
+                  >
+                    +250ml
+                  </button>
                 </div>
                 <div className="flex items-baseline justify-between">
-                  <span className="text-2xl font-black text-white font-manrope">{waterMl} ml</span>
-                  <span className="text-xs text-zinc-500 font-mono">/ 2500 ml</span>
+                  <span className="text-2xl font-black text-white font-manrope tabular-nums">{waterMl} ml</span>
+                  <span className="text-xs text-zinc-500 font-mono tabular-nums">/ 2500 ml</span>
                 </div>
-                <div className="w-full bg-zinc-900 rounded-full h-1.5 overflow-hidden">
+                <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
                   <div
-                    className="h-full bg-[#69e681] rounded-full transition-all duration-500"
+                    className="h-full bg-emerald-400 rounded-full transition-all duration-500"
                     style={{ width: `${waterPercent}%` }}
                   />
                 </div>
@@ -681,7 +673,7 @@ export const HomePage: React.FC = () => {
               Engineered for Complete Body Transformation
             </h2>
             <p className="text-zinc-400 text-sm sm:text-base font-light">
-              Replace scattered workout notes, arbitrary dietitians, and complex spreadsheets with an unified system.
+              Replace scattered workout notes, arbitrary dietitians, and complex spreadsheets with a unified system.
             </p>
           </div>
 
@@ -689,7 +681,7 @@ export const HomePage: React.FC = () => {
             {/* Pillar 1: Generative Nutrition Systems */}
             <div
               onClick={() => setActiveTab('diet')}
-              className="p-8 sm:p-10 rounded-3xl bg-[#0a1511]/85 border border-white/10 hover:border-[#a4ff78]/40 transition-all cursor-pointer group flex flex-col justify-between shadow-xl relative overflow-hidden"
+              className="p-8 sm:p-10 rounded-3xl bg-[#0a1511]/90 border border-white/10 hover:border-[#a4ff78]/40 transition-all cursor-pointer group flex flex-col justify-between shadow-xl relative overflow-hidden"
             >
               <div className="relative z-10 space-y-4">
                 <div className="w-12 h-12 rounded-2xl bg-[#a4ff78]/10 border border-[#a4ff78]/25 text-[#a4ff78] flex items-center justify-center">
@@ -701,12 +693,12 @@ export const HomePage: React.FC = () => {
                 </p>
 
                 {/* Micro Preview Row */}
-                <div className="p-4 rounded-2xl bg-black/50 border border-white/5 space-y-2 mt-4">
+                <div className="p-4 rounded-2xl bg-black/50 border border-white/10 space-y-2 mt-4">
                   <div className="flex justify-between text-xs gap-2">
                     <span className="text-zinc-300 truncate">
                       Breakfast: {userMeals[0]?.items?.[0]?.name || 'Rolled Oats with Milk + Banana'}
                     </span>
-                    <span className="font-mono text-[#a4ff78] shrink-0">
+                    <span className="font-mono text-[#a4ff78] tabular-nums shrink-0">
                       {userMeals[0]?.totalProtein || 14.1}g Protein · {currency}{userMeals[0]?.totalCost || 25}
                     </span>
                   </div>
@@ -714,7 +706,7 @@ export const HomePage: React.FC = () => {
                     <span className="text-zinc-300 truncate">
                       Evening: {userMeals[3]?.items?.[0]?.name || 'Sautéed Soya Chunks (40g)'}
                     </span>
-                    <span className="font-mono text-[#a4ff78] shrink-0">
+                    <span className="font-mono text-[#a4ff78] tabular-nums shrink-0">
                       {userMeals[3]?.totalProtein || 21.0}g Protein · {currency}{userMeals[3]?.totalCost || 5}
                     </span>
                   </div>
@@ -730,7 +722,7 @@ export const HomePage: React.FC = () => {
             {/* Pillar 2: AI Vision Food Scanner */}
             <div
               onClick={() => setIsAnalyzeFoodModalOpen(true)}
-              className="p-8 sm:p-10 rounded-3xl bg-[#0a1511]/85 border border-white/10 hover:border-[#a4ff78]/40 transition-all cursor-pointer group flex flex-col justify-between shadow-xl relative overflow-hidden"
+              className="p-8 sm:p-10 rounded-3xl bg-[#0a1511]/90 border border-white/10 hover:border-[#a4ff78]/40 transition-all cursor-pointer group flex flex-col justify-between shadow-xl relative overflow-hidden"
             >
               <div className="relative z-10 space-y-4">
                 <div className="w-12 h-12 rounded-2xl bg-[#a4ff78]/10 border border-[#a4ff78]/25 text-[#a4ff78] flex items-center justify-center">
@@ -746,10 +738,10 @@ export const HomePage: React.FC = () => {
                   Snap a quick photo of any restaurant dish, street food, home-cooked curry, or snack. Our vision engine identifies ingredients, calculates portion weights, and estimates macros in under 3 seconds.
                 </p>
 
-                <div className="p-4 rounded-2xl bg-black/50 border border-white/5 space-y-2 mt-4">
+                <div className="p-4 rounded-2xl bg-black/50 border border-white/10 space-y-2 mt-4">
                   <div className="flex justify-between text-xs">
                     <span className="text-zinc-300">Detection Speed</span>
-                    <span className="font-mono text-white">~1.8 seconds</span>
+                    <span className="font-mono text-white tabular-nums">~1.8 seconds</span>
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-zinc-300">Analysis Output</span>
@@ -767,7 +759,7 @@ export const HomePage: React.FC = () => {
             {/* Pillar 3: Workout Progression System */}
             <div
               onClick={() => setActiveTab('workout')}
-              className="p-8 sm:p-10 rounded-3xl bg-[#0a1511]/85 border border-white/10 hover:border-[#a4ff78]/40 transition-all cursor-pointer group flex flex-col justify-between shadow-xl relative overflow-hidden"
+              className="p-8 sm:p-10 rounded-3xl bg-[#0a1511]/90 border border-white/10 hover:border-[#a4ff78]/40 transition-all cursor-pointer group flex flex-col justify-between shadow-xl relative overflow-hidden"
             >
               <div className="relative z-10 space-y-4">
                 <div className="w-12 h-12 rounded-2xl bg-[#a4ff78]/10 border border-[#a4ff78]/25 text-[#a4ff78] flex items-center justify-center">
@@ -775,10 +767,10 @@ export const HomePage: React.FC = () => {
                 </div>
                 <h3 className="text-2xl font-bold text-white font-manrope">Periodized Workout Splits</h3>
                 <p className="text-sm text-zinc-400 leading-relaxed font-light">
-                  Periodized training plans for muscle hypertrophy and strength. Features sets, rep ranges, integrated exercise demonstration videos, and a built-in countdown rest timer.
+                  Periodized training plans for muscle hypertrophy and strength. Features sets, rep ranges, integrated exercise motion guides, and a built-in countdown rest timer.
                 </p>
 
-                <div className="p-4 rounded-2xl bg-black/50 border border-white/5 space-y-2 mt-4">
+                <div className="p-4 rounded-2xl bg-black/50 border border-white/10 space-y-2 mt-4">
                   <div className="flex justify-between text-xs">
                     <span className="text-zinc-300">Weekly Structure</span>
                     <span className="font-mono text-[#a4ff78]">Push · Pull · Legs · Rest</span>
@@ -799,7 +791,7 @@ export const HomePage: React.FC = () => {
             {/* Pillar 4: Daily Routine & Circadian Timing */}
             <div
               onClick={() => setActiveTab('routine')}
-              className="p-8 sm:p-10 rounded-3xl bg-[#0a1511]/85 border border-white/10 hover:border-[#a4ff78]/40 transition-all cursor-pointer group flex flex-col justify-between shadow-xl relative overflow-hidden"
+              className="p-8 sm:p-10 rounded-3xl bg-[#0a1511]/90 border border-white/10 hover:border-[#a4ff78]/40 transition-all cursor-pointer group flex flex-col justify-between shadow-xl relative overflow-hidden"
             >
               <div className="relative z-10 space-y-4">
                 <div className="w-12 h-12 rounded-2xl bg-[#a4ff78]/10 border border-[#a4ff78]/25 text-[#a4ff78] flex items-center justify-center">
@@ -810,14 +802,14 @@ export const HomePage: React.FC = () => {
                   Aligns your meals, work focus blocks, hydration intervals, and training window around your natural wake-up and sleep times to maximize metabolic recovery.
                 </p>
 
-                <div className="p-4 rounded-2xl bg-black/50 border border-white/5 space-y-2 mt-4">
+                <div className="p-4 rounded-2xl bg-black/50 border border-white/10 space-y-2 mt-4">
                   <div className="flex justify-between text-xs">
-                    <span className="text-zinc-300">Wake-Up & Pre-Fuel</span>
-                    <span className="font-mono text-[#a4ff78]">07:00 · Morning Light</span>
+                    <span className="text-zinc-300">Wake-Up &amp; Pre-Fuel</span>
+                    <span className="font-mono text-[#a4ff78] tabular-nums">07:00 · Morning Light</span>
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-zinc-300">Optimal Training Window</span>
-                    <span className="font-mono text-white">18:00 · Peak Body Temp</span>
+                    <span className="font-mono text-white tabular-nums">18:00 · Peak Body Temp</span>
                   </div>
                 </div>
               </div>
@@ -835,7 +827,7 @@ export const HomePage: React.FC = () => {
       {/* 4. INTERACTIVE INDIAN GROCERY BUDGET SIMULATOR                             */}
       {/* ========================================================================= */}
       <section className="px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto rounded-3xl p-8 sm:p-12 bg-gradient-to-br from-[#0c1914] via-[#07100d] to-[#0a1511] border border-white/10 shadow-2xl relative">
+        <div className="max-w-7xl mx-auto rounded-3xl p-8 sm:p-12 bg-gradient-to-br from-zinc-900/90 via-[#0a1511] to-[#07100d] border border-white/10 shadow-2xl relative">
           <div className="max-w-3xl mx-auto text-center space-y-4 mb-10">
             <span className="text-xs font-mono uppercase tracking-widest text-[#a4ff78]">
               Realistic Price Engineering
@@ -850,10 +842,10 @@ export const HomePage: React.FC = () => {
 
           <div className="max-w-4xl mx-auto space-y-8">
             {/* Interactive Slider */}
-            <div className="p-6 rounded-2xl bg-black/60 border border-white/10 space-y-4">
+            <div className="p-6 rounded-2xl bg-black/50 border border-white/10 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <span className="text-sm font-bold text-white font-manrope">Set Daily Food Budget Ceiling</span>
-                <span className="text-2xl font-black font-manrope text-[#a4ff78]">
+                <span className="text-2xl font-black font-manrope text-[#a4ff78] tabular-nums">
                   {currency}{simulatedBudget} <span className="text-xs text-zinc-400 font-normal">/ day</span>
                 </span>
               </div>
@@ -866,7 +858,7 @@ export const HomePage: React.FC = () => {
                 onChange={(e) => setSimulatedBudget(Number(e.target.value))}
                 className="w-full accent-[#a4ff78] cursor-pointer"
               />
-              <div className="flex justify-between text-xs text-zinc-500 font-mono">
+              <div className="flex justify-between text-xs text-zinc-500 font-mono tabular-nums">
                 <span>₹50/day (Strict Budget)</span>
                 <span>₹100/day (Recommended Target)</span>
                 <span>₹180/day (High Protein)</span>
@@ -876,12 +868,12 @@ export const HomePage: React.FC = () => {
 
             {/* Generated Plan Breakdown for Selected Amount */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-              <div className="md:col-span-4 p-6 rounded-2xl bg-black/60 border border-white/10 flex flex-col justify-between space-y-4">
+              <div className="md:col-span-4 p-6 rounded-2xl bg-black/50 border border-white/10 flex flex-col justify-between space-y-4">
                 <div>
                   <span className="text-[10px] font-mono uppercase text-[#a4ff78] font-bold block">
                     {tierInfo.tier}
                   </span>
-                  <h3 className="text-2xl font-black font-manrope text-white mt-1">
+                  <h3 className="text-2xl font-black font-manrope text-white mt-1 tabular-nums">
                     {tierInfo.proteinEstimate}
                   </h3>
                   <p className="text-xs text-zinc-400 mt-2 leading-relaxed">
@@ -892,13 +884,13 @@ export const HomePage: React.FC = () => {
 
                 <button
                   onClick={() => setIsEditBudgetOpen(true)}
-                  className="w-full py-3 rounded-xl bg-[#a4ff78] hover:bg-[#8def5c] text-[#07100d] font-bold text-xs font-manrope transition active:scale-95 shadow-md shadow-[#a4ff78]/25"
+                  className="w-full py-3 rounded-xl bg-[#a4ff78] hover:bg-[#8ef55c] text-[#07100d] font-extrabold text-xs font-manrope transition active:scale-95 shadow-md shadow-[#a4ff78]/20"
                 >
                   Apply {currency}{simulatedBudget} to My Account
                 </button>
               </div>
 
-              <div className="md:col-span-8 p-6 rounded-2xl bg-black/60 border border-white/10 space-y-3">
+              <div className="md:col-span-8 p-6 rounded-2xl bg-black/50 border border-white/10 space-y-3">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-400 font-manrope">
                   Sample Full-Day Meal Plan at {currency}{simulatedBudget}/Day:
                 </h4>
@@ -906,7 +898,7 @@ export const HomePage: React.FC = () => {
                   {tierInfo.sampleMeals.map((meal, idx) => (
                     <div
                       key={idx}
-                      className="p-3 rounded-xl bg-white/[0.03] border border-white/5 flex items-center justify-between text-xs text-zinc-200"
+                      className="p-3 rounded-xl bg-black/40 border border-white/10 flex items-center justify-between text-xs text-zinc-200"
                     >
                       <div className="flex items-center gap-2">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#a4ff78]" />
@@ -937,7 +929,7 @@ export const HomePage: React.FC = () => {
             </p>
           </div>
 
-          <div className="max-w-4xl mx-auto overflow-x-auto">
+          <div className="max-w-4xl mx-auto overflow-x-auto rounded-3xl bg-[#0a1511]/90 border border-white/10 p-4 sm:p-6">
             <table className="w-full text-left text-xs sm:text-sm border-collapse min-w-[550px]">
               <thead>
                 <tr className="border-b border-white/10 text-zinc-400 font-mono uppercase text-[11px]">
@@ -947,12 +939,12 @@ export const HomePage: React.FC = () => {
                   <th className="py-4 px-4 font-normal text-zinc-500">Generic Calorie Apps</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5 text-zinc-300">
+              <tbody className="divide-y divide-white/10 text-zinc-300">
                 <tr>
                   <td className="py-4 px-4 font-medium text-white">Monthly Cost</td>
-                  <td className="py-4 px-4 font-bold text-[#a4ff78] font-mono">₹0 Free Forever</td>
-                  <td className="py-4 px-4 text-zinc-500">₹8,000 – ₹15,000</td>
-                  <td className="py-4 px-4 text-zinc-500">₹800 – ₹1,200/mo</td>
+                  <td className="py-4 px-4 font-bold text-[#a4ff78] font-mono tabular-nums">₹0 Free Forever</td>
+                  <td className="py-4 px-4 text-zinc-500 tabular-nums">₹8,000 – ₹15,000</td>
+                  <td className="py-4 px-4 text-zinc-500 tabular-nums">₹800 – ₹1,200/mo</td>
                 </tr>
                 <tr>
                   <td className="py-4 px-4 font-medium text-white">Grocery Budget Control</td>
@@ -974,7 +966,7 @@ export const HomePage: React.FC = () => {
                 </tr>
                 <tr>
                   <td className="py-4 px-4 font-medium text-white">Periodized Workouts</td>
-                  <td className="py-4 px-4 font-bold text-[#a4ff78]">Included with Video Guides</td>
+                  <td className="py-4 px-4 font-bold text-[#a4ff78]">Included with Form Guides</td>
                   <td className="py-4 px-4 text-zinc-500">Included</td>
                   <td className="py-4 px-4 text-zinc-500">Paywalled tier</td>
                 </tr>
@@ -996,7 +988,7 @@ export const HomePage: React.FC = () => {
               ))}
             </div>
             <h3 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white font-manrope leading-snug">
-              "FitBudget transformed how I train and eat. What used to take hours of manual spreadsheets and expensive nutritionists now happens in seconds."
+              &ldquo;FitBudget transformed how I train and eat. What used to take hours of manual spreadsheets and expensive nutritionists now happens in seconds.&rdquo;
             </h3>
             <div className="flex items-center justify-center gap-3 pt-2">
               <div className="w-11 h-11 rounded-full bg-[#a4ff78] text-[#07100d] flex items-center justify-center font-bold text-sm font-manrope">
@@ -1004,7 +996,7 @@ export const HomePage: React.FC = () => {
               </div>
               <div className="text-left">
                 <span className="block font-bold text-sm text-white font-manrope">Marcus Vance</span>
-                <span className="block text-xs text-zinc-400">Competitive Athlete & Software Engineer</span>
+                <span className="block text-xs text-zinc-400">Competitive Athlete &amp; Software Engineer</span>
               </div>
             </div>
           </div>
@@ -1028,7 +1020,7 @@ export const HomePage: React.FC = () => {
               return (
                 <div
                   key={idx}
-                  className="rounded-2xl bg-[#0a1511]/70 border border-white/10 overflow-hidden transition"
+                  className="rounded-2xl bg-[#0a1511]/90 border border-white/10 overflow-hidden transition"
                 >
                   <button
                     onClick={() => setExpandedFaq(isOpen ? null : idx)}
@@ -1042,7 +1034,7 @@ export const HomePage: React.FC = () => {
                     />
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-5 pt-1 text-xs text-zinc-400 font-light leading-relaxed border-t border-white/5">
+                    <div className="px-5 pb-5 pt-1 text-xs text-zinc-400 font-light leading-relaxed border-t border-white/10">
                       {faq.a}
                     </div>
                   )}
@@ -1077,7 +1069,7 @@ export const HomePage: React.FC = () => {
             <button
               id="waitlist-submit-btn"
               type="submit"
-              className="px-6 py-3 rounded-xl bg-[#a4ff78] text-[#07100d] font-bold text-xs font-manrope shadow-md shadow-[#a4ff78]/25 transition active:scale-95"
+              className="px-6 py-3 rounded-xl bg-[#a4ff78] hover:bg-[#8ef55c] text-[#07100d] font-extrabold text-xs font-manrope shadow-md shadow-[#a4ff78]/20 transition active:scale-95"
             >
               {waitlistSuccess ? 'Access Granted ✓' : 'Get Free Plan'}
             </button>
@@ -1092,11 +1084,11 @@ export const HomePage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
           <div className="md:col-span-2 space-y-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-5 h-5 bg-[#a4ff78] rounded-sm rotate-45 flex items-center justify-center">
+              <div className="w-5 h-5 bg-[#a4ff78] rounded-sm rotate-45 flex items-center justify-center shadow-[0_0_10px_rgba(164,255,120,0.4)]">
                 <span className="w-1.5 h-1.5 bg-[#07100d] rounded-full -rotate-45" />
               </div>
               <span className="text-xl font-bold font-manrope tracking-tight text-white">
-                Fit<span className="text-[#a4ff78]">Budget</span>
+                fit<span className="font-playfair italic font-normal text-[#a4ff78]">budget</span>
               </span>
             </div>
             <p className="text-xs text-zinc-500 max-w-sm leading-relaxed">
@@ -1134,7 +1126,7 @@ export const HomePage: React.FC = () => {
                   onClick={() => setIsSlidesModalOpen(true)}
                   className="text-[#a4ff78] hover:text-white transition flex items-center gap-1.5 font-bold"
                 >
-                  <span>Interactive Pitch Deck & Slides</span>
+                  <span>Interactive Pitch Deck &amp; Slides</span>
                   <span className="px-1.5 py-0.2 text-[9px] rounded bg-[#a4ff78]/20 text-[#a4ff78] border border-[#a4ff78]/40">12 Slides</span>
                 </button>
               </li>
@@ -1148,12 +1140,12 @@ export const HomePage: React.FC = () => {
             <ul className="space-y-2.5 text-xs text-zinc-400">
               <li>
                 <button onClick={() => setActiveTab('settings')} className="hover:text-white transition">
-                  Profile & Biometrics
+                  Profile &amp; Biometrics
                 </button>
               </li>
               <li>
                 <button onClick={() => setActiveTab('progress')} className="hover:text-white transition">
-                  Analytics & Trends
+                  Analytics &amp; Trends
                 </button>
               </li>
               <li>
@@ -1170,7 +1162,7 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="max-w-7xl mx-auto px-6 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between text-[11px] text-zinc-600 font-mono">
+        <div className="max-w-7xl mx-auto px-6 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-[11px] text-zinc-600 font-mono">
           <p>© {new Date().getFullYear()} FitBudget Systems. All rights reserved.</p>
           <div className="flex gap-4 mt-3 sm:mt-0">
             <span>Non-Medical Lifestyle Platform</span>

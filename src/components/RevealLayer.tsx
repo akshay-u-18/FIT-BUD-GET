@@ -1,4 +1,5 @@
 import React from 'react';
+import { ASSETS } from '../assets/images';
 
 export interface RevealLayerProps {
   x: number;
@@ -11,7 +12,7 @@ export const RevealLayer: React.FC<RevealLayerProps> = ({
   x,
   y,
   r = 200,
-  imageSrc = 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260609_201152_bba90a12-bf12-459f-91f0-51f237dbaf3b.png&w=1280&q=85',
+  imageSrc = ASSETS.diet3D,
 }) => {
   return (
     <div
@@ -22,9 +23,8 @@ export const RevealLayer: React.FC<RevealLayerProps> = ({
         maskImage: `radial-gradient(circle ${r}px at ${x}px ${y}px, black 0%, black 65%, transparent 100%)`,
       }}
     >
-      {/* Subtle cursor tracking glow ring */}
       <div
-        className="absolute rounded-full border border-white/20 pointer-events-none -translate-x-1/2 -translate-y-1/2 shadow-[0_0_30px_rgba(255,255,255,0.15)]"
+        className="absolute rounded-full border border-[#a4ff78]/35 pointer-events-none -translate-x-1/2 -translate-y-1/2 shadow-[0_0_28px_rgba(164,255,120,0.18)]"
         style={{
           left: `${x}px`,
           top: `${y}px`,

@@ -351,21 +351,60 @@ export const ProfileSetupView: React.FC = () => {
     }
   };
 
+  const completedStepsCount = [
+    Boolean(name.trim() && age && heightCm && weightKg),
+    Boolean(goal && activityLevel),
+    Boolean(foodPreference && dailyBudget),
+  ].filter(Boolean).length;
+  const setupPercent = Math.round((completedStepsCount / 3) * 100);
+
   return (
     <div className="min-h-screen pt-24 sm:pt-28 pb-16 px-4 sm:px-6 text-white">
       <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
-        {/* Hero Welcome Banner */}
-        <div className="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-[#0f2219] via-[#0a1511] to-[#07100d] border border-[#a4ff78]/30 shadow-2xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#a4ff78]/15 border border-[#a4ff78]/35 text-[#a4ff78] text-[11px] font-bold uppercase tracking-wider font-manrope">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Step 1 · Personalised Profile Setup Required</span>
+        {/* Hero Welcome Banner & Progress Tracker */}
+        <div className="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-[#0e2118] via-[#0a1511] to-[#07100d] border border-[#a4ff78]/25 shadow-2xl space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#a4ff78]/15 border border-[#a4ff78]/30 text-[#a4ff78] text-[11px] font-mono font-bold uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Profile Setup · 3 Steps</span>
+            </div>
+            <span className="text-xs font-mono text-zinc-400 tabular-nums">
+              {completedStepsCount} of 3 sections complete ({setupPercent}%)
+            </span>
           </div>
-          <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight font-manrope leading-tight">
-            Welcome to FitBudget! Let&apos;s create your personalised fitness plan.
-          </h1>
-          <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed max-w-2xl">
-            Complete your body metrics, goal, activity level, food preference, and daily budget below. FitBudget will immediately build your tailored dashboard, diet plan, workout split, daily routine, and food recommendations.
-          </p>
+
+          <div className="space-y-2">
+            <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight font-manrope leading-tight">
+              Welcome to FitBudget! Let&apos;s create your personalised fitness plan.
+            </h1>
+            <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed max-w-2xl">
+              Complete your body metrics, goal, activity level, food preference, and daily budget below. FitBudget will immediately build your tailored dashboard, diet plan, workout split, daily routine, and food recommendations.
+            </p>
+          </div>
+
+          {/* Step Completion Bar */}
+          <div className="space-y-2 pt-1">
+            <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <div
+                className="h-full bg-[#a4ff78] rounded-full transition-all duration-300"
+                style={{ width: `${Math.max(8, setupPercent)}%` }}
+              />
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-[11px] font-mono">
+              <div className={`flex items-center gap-1.5 ${name.trim() && age && heightCm && weightKg ? 'text-[#a4ff78]' : 'text-zinc-400'}`}>
+                <span className="w-4 h-4 rounded-full border border-current flex items-center justify-center text-[10px]">1</span>
+                <span className="truncate">Body Metrics</span>
+              </div>
+              <div className={`flex items-center gap-1.5 ${goal && activityLevel ? 'text-[#a4ff78]' : 'text-zinc-400'}`}>
+                <span className="w-4 h-4 rounded-full border border-current flex items-center justify-center text-[10px]">2</span>
+                <span className="truncate">Goal &amp; Activity</span>
+              </div>
+              <div className={`flex items-center gap-1.5 ${foodPreference && dailyBudget ? 'text-[#a4ff78]' : 'text-zinc-400'}`}>
+                <span className="w-4 h-4 rounded-full border border-current flex items-center justify-center text-[10px]">3</span>
+                <span className="truncate">Diet &amp; Budget</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Main Setup Form */}
@@ -377,7 +416,7 @@ export const ProfileSetupView: React.FC = () => {
                 <User className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="text-base font-extrabold text-white font-manrope">1. Personal & Body Metrics</h2>
+                <h2 className="text-base font-extrabold text-white font-manrope">1. Personal &amp; Body Metrics</h2>
                 <p className="text-[11px] text-zinc-400">Used to calculate your BMI, resting metabolism (BMR), and daily calorie needs.</p>
               </div>
             </div>
@@ -1146,7 +1185,7 @@ export const ProfileSetupView: React.FC = () => {
 
           {/* Live Calculated Preview */}
           {livePreview && (
-            <div className="bg-[#0c1d15] rounded-3xl p-5 border border-[#a4ff78]/30 space-y-3">
+            <div className="bg-[#0a1511] rounded-3xl p-5 border border-[#a4ff78]/30 space-y-3">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#a4ff78] font-mono block">
                 Live Personalised Plan Preview
               </span>

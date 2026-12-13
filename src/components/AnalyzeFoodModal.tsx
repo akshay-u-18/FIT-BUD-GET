@@ -368,15 +368,18 @@ export const AnalyzeFoodModal: React.FC = () => {
       <div className="relative w-full max-w-2xl bg-zinc-950 rounded-3xl shadow-2xl border border-zinc-800 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 bg-black/90 border-b border-zinc-800">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-[#ef233c]" />
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-[#ef233c]/15 border border-[#ef233c]/30 text-[#ef233c] flex items-center justify-center shrink-0">
+              <Sparkles className="w-4 h-4" />
+            </div>
             <div>
               <h3 className="font-extrabold text-base leading-tight text-white font-manrope">Analyze Food (AI Vision)</h3>
-              <p className="text-[11px] text-zinc-400">Audited portion-based nutrition (ICMR-NIN & USDA FoodData Central)</p>
+              <p className="text-[11px] text-zinc-400">Audited portion-based nutrition · ICMR-NIN &amp; USDA FoodData Central</p>
             </div>
           </div>
           <button
             onClick={() => setIsAnalyzeFoodModalOpen(false)}
+            aria-label="Close Analyze Food modal"
             className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-white/5 transition"
           >
             <X className="w-5 h-5" />
@@ -386,10 +389,10 @@ export const AnalyzeFoodModal: React.FC = () => {
         {/* Scrollable Content */}
         <div className="p-6 space-y-5 overflow-y-auto flex-1 text-sm text-zinc-300">
           {/* Notice Banner */}
-          <div className="p-3 bg-red-950/20 rounded-xl border border-red-900/40 text-red-200 text-xs flex items-start gap-2.5">
+          <div className="p-3.5 bg-[#0a1329] rounded-2xl border border-[#1b2b54] text-blue-100/90 text-xs flex items-start gap-2.5">
             <AlertCircle className="w-4 h-4 text-[#ef233c] shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold">Audited Scientific Nutrition:</span> Values are calculated from verified food composition tables based on recognized portions. Mixed dishes, curries, chutneys, and beverages vary by preparation (oil/sugar) — please review and confirm.
+              <span className="font-bold text-white">Audited Scientific Nutrition:</span> Values are calculated from verified food composition tables based on recognized portions. Mixed dishes, curries, chutneys, and beverages vary by preparation (oil/sugar) — please review and confirm.
             </div>
           </div>
 
@@ -397,9 +400,9 @@ export const AnalyzeFoodModal: React.FC = () => {
           {!selectedImage ? (
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-zinc-800 hover:border-[#ef233c] bg-black/60 hover:bg-black rounded-2xl p-8 text-center cursor-pointer transition flex flex-col items-center justify-center gap-3"
+              className="border-2 border-dashed border-zinc-800 hover:border-[#ef233c]/60 bg-black/60 hover:bg-zinc-900/60 rounded-2xl p-8 text-center cursor-pointer transition flex flex-col items-center justify-center gap-3"
             >
-              <div className="w-14 h-14 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-[#ef233c] shadow-sm">
+              <div className="w-14 h-14 rounded-2xl bg-[#ef233c]/15 border border-[#ef233c]/30 flex items-center justify-center text-[#ef233c] shadow-sm">
                 <Camera className="w-7 h-7" />
               </div>
               <div>
@@ -427,7 +430,7 @@ export const AnalyzeFoodModal: React.FC = () => {
                     setSelectedImage(null);
                     setDetectedItems([]);
                   }}
-                  className="absolute top-3 right-3 px-3 py-1 bg-black/90 hover:bg-black text-white text-xs font-bold rounded-lg border border-zinc-800 backdrop-blur-sm transition"
+                  className="absolute top-3 right-3 px-3 py-1.5 bg-black/85 hover:bg-black text-white text-xs font-bold rounded-xl border border-zinc-700 backdrop-blur-sm transition"
                 >
                   Change Photo
                 </button>
@@ -435,8 +438,8 @@ export const AnalyzeFoodModal: React.FC = () => {
 
               {/* During Scanning: show simple status "Analyzing your food…" */}
               {isAnalyzing && (
-                <div className="w-full py-4 px-4 bg-[#a4ff78]/10 border border-[#a4ff78]/30 rounded-2xl flex items-center justify-center gap-2.5 font-manrope">
-                  <Loader2 className="w-4 h-4 animate-spin text-[#a4ff78] shrink-0" />
+                <div className="w-full py-4 px-4 bg-[#ef233c]/10 border border-[#ef233c]/30 rounded-2xl flex items-center justify-center gap-2.5 font-manrope">
+                  <Loader2 className="w-4 h-4 animate-spin text-[#ef233c] shrink-0" />
                   <span className="font-bold text-sm text-white">Analyzing your food…</span>
                 </div>
               )}
@@ -447,19 +450,19 @@ export const AnalyzeFoodModal: React.FC = () => {
                   type="button"
                   onClick={analyzeImage}
                   disabled={isAnalyzing}
-                  className="w-full py-3.5 bg-[#a4ff78] hover:bg-[#8ee663] disabled:opacity-60 text-black font-extrabold rounded-xl text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2 font-manrope cursor-pointer"
+                  className="w-full py-3.5 bg-[#ef233c] hover:bg-red-700 disabled:opacity-60 text-white font-extrabold rounded-xl text-sm shadow-lg shadow-red-600/30 transition flex items-center justify-center gap-2 font-manrope cursor-pointer"
                 >
-                  <Sparkles className="w-4 h-4 text-black" />
+                  <Sparkles className="w-4 h-4 text-white" />
                   <span>Analyze Food Now</span>
                 </button>
               )}
 
               {/* Error or Temporary Unavailability: preserved image with Retry button */}
               {errorMsg && !isAnalyzing && (
-                <div className="p-4 bg-amber-950/25 border border-amber-500/30 rounded-2xl space-y-3">
+                <div className="p-4 bg-amber-950/30 border border-amber-500/30 rounded-2xl space-y-3">
                   <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0 text-sm font-bold">
-                      ⚠️
+                    <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-300 flex items-center justify-center shrink-0">
+                      <AlertCircle className="w-4 h-4" />
                     </div>
                     <div className="flex-1">
                       <h4 className="font-bold text-white text-sm font-manrope">Notice</h4>
@@ -473,7 +476,7 @@ export const AnalyzeFoodModal: React.FC = () => {
                       type="button"
                       onClick={analyzeImage}
                       disabled={isAnalyzing}
-                      className="px-4 py-2 bg-[#a4ff78] hover:bg-[#8ee663] disabled:opacity-50 text-black font-extrabold rounded-xl text-xs transition flex items-center gap-1.5 shadow-md shadow-emerald-500/20 cursor-pointer"
+                      className="px-4 py-2 bg-[#ef233c] hover:bg-red-700 disabled:opacity-50 text-white font-extrabold rounded-xl text-xs transition flex items-center gap-1.5 shadow-md shadow-red-600/30 cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>Retry</span>
@@ -488,7 +491,7 @@ export const AnalyzeFoodModal: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="px-3.5 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-medium rounded-xl text-xs transition border border-zinc-800 cursor-pointer"
+                      className="px-3.5 py-2 bg-black hover:bg-zinc-900 text-zinc-300 font-medium rounded-xl text-xs transition border border-zinc-800 cursor-pointer"
                     >
                       Change Photo
                     </button>
@@ -497,9 +500,9 @@ export const AnalyzeFoodModal: React.FC = () => {
               )}
 
               {detectedItems.length === 0 && hasAnalyzed && !isFoodDetected && !errorMsg && !isAnalyzing && (
-                <div className="p-4 bg-black rounded-2xl border border-zinc-800 text-center space-y-3">
-                  <div className="w-10 h-10 mx-auto rounded-full bg-red-500/10 text-[#ef233c] flex items-center justify-center font-bold text-lg">
-                    🍽️
+                <div className="p-5 bg-black/60 rounded-2xl border border-zinc-800 text-center space-y-3">
+                  <div className="w-10 h-10 mx-auto rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/25 flex items-center justify-center">
+                    <Utensils className="w-5 h-5" />
                   </div>
                   <div>
                     <h4 className="font-extrabold text-white text-sm font-manrope">No Food Detected in Image</h4>
@@ -518,7 +521,7 @@ export const AnalyzeFoodModal: React.FC = () => {
                     <button
                       type="button"
                       onClick={addItem}
-                      className="px-4 py-2 bg-[#a4ff78] hover:bg-[#8ee663] text-black font-extrabold rounded-xl text-xs shadow-md shadow-emerald-500/20 transition font-manrope"
+                      className="px-4 py-2 bg-[#ef233c] hover:bg-red-700 text-white font-extrabold rounded-xl text-xs shadow-md shadow-red-600/30 transition font-manrope"
                     >
                       + Add Food Manually
                     </button>
@@ -533,13 +536,13 @@ export const AnalyzeFoodModal: React.FC = () => {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="font-extrabold text-white text-sm">Detected Food Items & Portions</h4>
-                  <p className="text-[11px] text-slate-400">Nutrients calculated according to portion size. Adjust grams or values anytime:</p>
+                  <h4 className="font-extrabold text-white text-sm font-manrope">Detected Food Items &amp; Portions</h4>
+                  <p className="text-[11px] text-zinc-400">Nutrients calculated according to portion size. Adjust grams or values anytime.</p>
                 </div>
                 <button
                   type="button"
                   onClick={addItem}
-                  className="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-blue-400 bg-blue-500/10 hover:bg-blue-500/20 rounded-lg border border-blue-500/30 transition"
+                  className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-[#ef233c] bg-[#ef233c]/10 hover:bg-[#ef233c]/20 rounded-xl border border-[#ef233c]/30 transition whitespace-nowrap shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Item</span>
@@ -551,22 +554,22 @@ export const AnalyzeFoodModal: React.FC = () => {
                   return (
                     <div
                       key={index}
-                      className={`p-3.5 bg-[#070d1e]/90 rounded-2xl border space-y-2.5 text-xs transition ${
+                      className={`p-4 bg-black/60 rounded-2xl border space-y-3 text-xs transition ${
                         item.confidence === 'uncertain' || item.name.toLowerCase().includes('uncertain')
-                          ? 'border-amber-500/50 bg-amber-950/20'
-                          : 'border-[#1b2b54] hover:border-blue-500/40'
+                          ? 'border-amber-500/45 bg-amber-950/15'
+                          : 'border-zinc-800 hover:border-zinc-700'
                       }`}
                     >
                       {/* Top Row: Food Name, Portion Description, Portion Weight (g) */}
                       <div className="flex flex-col gap-2">
-                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                           <div className="sm:col-span-6">
-                            <div className="flex items-center justify-between mb-0.5">
-                              <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
+                            <div className="flex items-center justify-between mb-1">
+                              <label className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider block">
                                 Food Name
                               </label>
                               {item.name.toLowerCase().includes('uncertain') && (
-                                <span className="text-[10px] text-amber-400 font-semibold">
+                                <span className="text-[10px] text-amber-300 font-semibold">
                                   Select or type food below
                                 </span>
                               )}
@@ -575,17 +578,17 @@ export const AnalyzeFoodModal: React.FC = () => {
                               type="text"
                               value={item.name}
                               onChange={(e) => updateItem(index, 'name', e.target.value)}
-                              className={`w-full px-2.5 py-1.5 bg-[#0a1329] border rounded-xl font-bold text-xs focus:ring-1 focus:ring-blue-500 ${
+                              className={`w-full px-3 py-2 bg-zinc-950 border rounded-xl font-bold text-xs focus:ring-1 focus:ring-[#ef233c] ${
                                 item.name.toLowerCase().includes('uncertain')
                                   ? 'border-amber-500/60 text-amber-200'
-                                  : 'border-[#1b2b54] text-white'
+                                  : 'border-zinc-800 text-white'
                               }`}
                               placeholder="e.g. Roasted Chicken"
                             />
                             {/* Alternative Options if ambiguous */}
                             {item.alternativeOptions && item.alternativeOptions.length > 0 && (
                               <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                                <span className="text-[10px] text-slate-500">Possible options:</span>
+                                <span className="text-[10px] text-zinc-400">Possible options:</span>
                                 {item.alternativeOptions.map((alt) => (
                                   <button
                                     key={alt}
@@ -593,8 +596,8 @@ export const AnalyzeFoodModal: React.FC = () => {
                                     onClick={() => updateItem(index, 'name', alt)}
                                     className={`px-2 py-0.5 text-[10px] rounded-lg border transition ${
                                       item.name.toLowerCase() === alt.toLowerCase()
-                                        ? 'bg-blue-500/20 text-blue-300 border-blue-500/40 font-bold'
-                                        : 'bg-[#0a1329] hover:bg-[#0e1a3a] text-slate-400 border-[#1b2b54]'
+                                        ? 'bg-[#ef233c]/15 text-[#ef233c] border-[#ef233c]/40 font-bold'
+                                        : 'bg-zinc-950 hover:bg-zinc-900 text-zinc-300 border-zinc-800'
                                     }`}
                                   >
                                     {alt}
@@ -604,19 +607,19 @@ export const AnalyzeFoodModal: React.FC = () => {
                             )}
                           </div>
                           <div className="sm:col-span-4">
-                            <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block mb-0.5">
+                            <label className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider block mb-1">
                               Estimated Portion
                             </label>
                             <input
                               type="text"
                               value={item.portion}
                               onChange={(e) => updateItem(index, 'portion', e.target.value)}
-                              className="w-full px-2.5 py-1.5 bg-[#0a1329] border border-[#1b2b54] text-slate-300 rounded-xl text-xs focus:ring-1 focus:ring-blue-500"
+                              className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 text-zinc-200 rounded-xl text-xs focus:ring-1 focus:ring-[#ef233c]"
                               placeholder="e.g. 1 portion (~150g, estimated)"
                             />
                           </div>
                           <div className="sm:col-span-2">
-                            <label className="text-[10px] text-blue-400 font-bold uppercase tracking-wider block mb-0.5">
+                            <label className="text-[10px] text-[#ef233c] font-bold uppercase tracking-wider block mb-1">
                               Portion (g)
                             </label>
                             <input
@@ -624,31 +627,26 @@ export const AnalyzeFoodModal: React.FC = () => {
                               min="1"
                               value={item.portionGrams}
                               onChange={(e) => updateItem(index, 'portionGrams', parseInt(e.target.value, 10) || 100)}
-                              className="w-full px-2.5 py-1.5 bg-[#0a1329] border border-blue-500/40 rounded-xl text-white font-black text-xs focus:ring-1 focus:ring-blue-500"
+                              className="w-full px-3 py-2 bg-zinc-950 border border-[#ef233c]/40 rounded-xl text-white font-black text-xs font-mono tabular-nums focus:ring-1 focus:ring-[#ef233c]"
                               title="Changing portion weight recalculates calories and macros automatically from the database"
                             />
                           </div>
                         </div>
 
-                        {/* Source transparency, estimate note, & confidence */}
-                        <div className="flex flex-wrap items-center justify-between gap-1.5 text-[10px] text-slate-400 pt-0.5">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span
-                              className={`px-2 py-0.5 rounded-lg border font-medium ${
-                                item.isDatabaseVerified && item.estimateNote === 'Verified Database'
-                                  ? 'bg-blue-950/40 text-blue-300 border-blue-800/60'
-                                  : 'bg-[#0a1329] text-slate-300 border-[#1b2b54]'
-                              }`}
-                            >
+                        {/* Unboxed Source Transparency & Confidence */}
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400 pt-0.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className={item.isDatabaseVerified && item.estimateNote === 'Verified Database' ? 'text-emerald-400 font-medium' : 'text-zinc-300'}>
                               {item.estimateNote || (item.isDatabaseVerified ? 'Verified Database' : 'Estimated — recipe/portion may vary')}
                             </span>
+                            <span aria-hidden="true">·</span>
                             <span
-                              className={`px-2 py-0.5 rounded-lg border font-bold ${
+                              className={`font-semibold ${
                                 (item.confidence || '').toLowerCase() === 'high'
-                                  ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                                  ? 'text-emerald-400'
                                   : (item.confidence || '').toLowerCase() === 'medium'
-                                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                                  : 'bg-[#0a1329] text-slate-400 border-[#1b2b54]'
+                                  ? 'text-amber-300'
+                                  : 'text-zinc-400'
                               }`}
                             >
                               Confidence: {item.confidence ? item.confidence.charAt(0).toUpperCase() + item.confidence.slice(1).toLowerCase() : 'Medium'}
@@ -658,7 +656,7 @@ export const AnalyzeFoodModal: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => removeItem(index)}
-                            className="p-1 text-slate-500 hover:text-rose-400 rounded-lg hover:bg-[#0e1a3a] transition ml-auto"
+                            className="p-1.5 text-zinc-500 hover:text-rose-400 rounded-lg hover:bg-white/5 transition ml-auto"
                             title="Remove item"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -667,9 +665,9 @@ export const AnalyzeFoodModal: React.FC = () => {
                       </div>
 
                       {/* Nutrient Fields Grid: Calories, Protein, Carbs, Fat, Fiber */}
-                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1 border-t border-[#1b2b54]/80">
-                        <div className="bg-[#0a1329] p-1.5 rounded-xl border border-[#1b2b54]">
-                          <label className="text-[9px] text-slate-400 font-bold block leading-none mb-1">
+                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2.5 border-t border-zinc-800">
+                        <div className="bg-zinc-950 p-2 rounded-xl border border-zinc-800">
+                          <label className="text-[9px] text-zinc-400 font-bold block leading-none mb-1 uppercase font-mono">
                             Calories
                           </label>
                           <div className="flex items-center gap-1">
@@ -678,14 +676,14 @@ export const AnalyzeFoodModal: React.FC = () => {
                               min="0"
                               value={item.calories}
                               onChange={(e) => updateItem(index, 'calories', parseInt(e.target.value, 10) || 0)}
-                              className="w-full bg-transparent font-black text-white text-xs text-right focus:outline-none"
+                              className="w-full bg-transparent font-black text-white text-xs text-right font-mono tabular-nums focus:outline-none"
                             />
-                            <span className="text-[10px] text-slate-500">kcal</span>
+                            <span className="text-[10px] text-zinc-400">kcal</span>
                           </div>
                         </div>
 
-                        <div className="bg-[#0a1329] p-1.5 rounded-xl border border-[#1b2b54]">
-                          <label className="text-[9px] text-emerald-400 font-bold block leading-none mb-1">
+                        <div className="bg-zinc-950 p-2 rounded-xl border border-zinc-800">
+                          <label className="text-[9px] text-emerald-400 font-bold block leading-none mb-1 uppercase font-mono">
                             Protein
                           </label>
                           <div className="flex items-center gap-1">
@@ -695,14 +693,14 @@ export const AnalyzeFoodModal: React.FC = () => {
                               min="0"
                               value={item.protein}
                               onChange={(e) => updateItem(index, 'protein', parseFloat(e.target.value) || 0)}
-                              className="w-full bg-transparent font-black text-emerald-400 text-xs text-right focus:outline-none"
+                              className="w-full bg-transparent font-black text-emerald-400 text-xs text-right font-mono tabular-nums focus:outline-none"
                             />
-                            <span className="text-[10px] text-slate-500">g</span>
+                            <span className="text-[10px] text-zinc-400">g</span>
                           </div>
                         </div>
 
-                        <div className="bg-[#0a1329] p-1.5 rounded-xl border border-[#1b2b54]">
-                          <label className="text-[9px] text-slate-300 font-bold block leading-none mb-1">
+                        <div className="bg-zinc-950 p-2 rounded-xl border border-zinc-800">
+                          <label className="text-[9px] text-zinc-300 font-bold block leading-none mb-1 uppercase font-mono">
                             Carbs
                           </label>
                           <div className="flex items-center gap-1">
@@ -712,14 +710,14 @@ export const AnalyzeFoodModal: React.FC = () => {
                               min="0"
                               value={item.carbs}
                               onChange={(e) => updateItem(index, 'carbs', parseFloat(e.target.value) || 0)}
-                              className="w-full bg-transparent font-black text-slate-300 text-xs text-right focus:outline-none"
+                              className="w-full bg-transparent font-black text-zinc-200 text-xs text-right font-mono tabular-nums focus:outline-none"
                             />
-                            <span className="text-[10px] text-slate-500">g</span>
+                            <span className="text-[10px] text-zinc-400">g</span>
                           </div>
                         </div>
 
-                        <div className="bg-[#0a1329] p-1.5 rounded-xl border border-[#1b2b54]">
-                          <label className="text-[9px] text-slate-400 font-bold block leading-none mb-1">
+                        <div className="bg-zinc-950 p-2 rounded-xl border border-zinc-800">
+                          <label className="text-[9px] text-zinc-400 font-bold block leading-none mb-1 uppercase font-mono">
                             Fat
                           </label>
                           <div className="flex items-center gap-1">
@@ -729,14 +727,14 @@ export const AnalyzeFoodModal: React.FC = () => {
                               min="0"
                               value={item.fat}
                               onChange={(e) => updateItem(index, 'fat', parseFloat(e.target.value) || 0)}
-                              className="w-full bg-transparent font-black text-slate-300 text-xs text-right focus:outline-none"
+                              className="w-full bg-transparent font-black text-zinc-200 text-xs text-right font-mono tabular-nums focus:outline-none"
                             />
-                            <span className="text-[10px] text-slate-500">g</span>
+                            <span className="text-[10px] text-zinc-400">g</span>
                           </div>
                         </div>
 
-                        <div className="bg-[#0a1329] p-1.5 rounded-xl border border-[#1b2b54]">
-                          <label className="text-[9px] text-teal-400 font-bold block leading-none mb-1">
+                        <div className="bg-zinc-950 p-2 rounded-xl border border-zinc-800">
+                          <label className="text-[9px] text-sky-400 font-bold block leading-none mb-1 uppercase font-mono">
                             Fiber
                           </label>
                           <div className="flex items-center gap-1">
@@ -746,9 +744,9 @@ export const AnalyzeFoodModal: React.FC = () => {
                               min="0"
                               value={item.fiber}
                               onChange={(e) => updateItem(index, 'fiber', parseFloat(e.target.value) || 0)}
-                              className="w-full bg-transparent font-black text-teal-400 text-xs text-right focus:outline-none"
+                              className="w-full bg-transparent font-black text-sky-400 text-xs text-right font-mono tabular-nums focus:outline-none"
                             />
-                            <span className="text-[10px] text-slate-500">g</span>
+                            <span className="text-[10px] text-zinc-400">g</span>
                           </div>
                         </div>
                       </div>
@@ -759,41 +757,41 @@ export const AnalyzeFoodModal: React.FC = () => {
 
               {/* Nutritionist Insights / Notes Box */}
               {notes && (
-                <div className="p-3 bg-red-950/20 rounded-2xl border border-red-900/40 text-red-200 text-xs flex items-start gap-2">
+                <div className="p-3.5 bg-[#070d1e] rounded-2xl border border-[#1b2b54] text-blue-100/90 text-xs flex items-start gap-2.5">
                   <Sparkles className="w-4 h-4 text-[#ef233c] shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-extrabold text-[#ef233c] font-manrope">Nutritional Analysis: </span>
+                    <span className="font-extrabold text-white font-manrope">Nutritional Analysis: </span>
                     <span>{notes}</span>
                   </div>
                 </div>
               )}
 
               {/* Total Nutrition Strip */}
-              <div className="p-4 bg-black rounded-2xl border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="p-4 bg-black/80 rounded-2xl border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div>
-                  <span className="font-extrabold text-white text-sm block font-manrope">Calculated Meal Total:</span>
-                  <span className="text-[10px] text-zinc-500 block">Sum of detected food items scaled mathematically from reference portions</span>
+                  <span className="font-extrabold text-white text-sm block font-manrope">Calculated Meal Total</span>
+                  <span className="text-[11px] text-zinc-400 block">Sum of detected food items scaled from reference portions</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                  <div className="text-center px-2 py-1 bg-zinc-950 rounded-xl border border-zinc-800">
-                    <span className="block font-black text-white text-sm font-manrope">{totalCalories}</span>
-                    <span className="text-[9px] text-zinc-500 uppercase font-mono">Calories</span>
+                  <div className="text-center px-2.5 py-1.5 bg-zinc-950 rounded-xl border border-zinc-800">
+                    <span className="block font-black text-white text-sm font-mono tabular-nums">{totalCalories}</span>
+                    <span className="text-[9px] text-zinc-400 uppercase font-mono">Calories</span>
                   </div>
-                  <div className="text-center px-2 py-1 bg-zinc-950 rounded-xl border border-zinc-800">
-                    <span className="block font-black text-[#ef233c] text-sm font-manrope">{totalProtein}g</span>
-                    <span className="text-[9px] text-zinc-500 uppercase font-mono">Protein</span>
+                  <div className="text-center px-2.5 py-1.5 bg-zinc-950 rounded-xl border border-zinc-800">
+                    <span className="block font-black text-emerald-400 text-sm font-mono tabular-nums">{totalProtein}g</span>
+                    <span className="text-[9px] text-zinc-400 uppercase font-mono">Protein</span>
                   </div>
-                  <div className="text-center px-2 py-1 bg-zinc-950 rounded-xl border border-zinc-800">
-                    <span className="block font-black text-zinc-300 text-sm font-manrope">{totalCarbs}g</span>
-                    <span className="text-[9px] text-zinc-500 uppercase font-mono">Carbs</span>
+                  <div className="text-center px-2.5 py-1.5 bg-zinc-950 rounded-xl border border-zinc-800">
+                    <span className="block font-black text-zinc-200 text-sm font-mono tabular-nums">{totalCarbs}g</span>
+                    <span className="text-[9px] text-zinc-400 uppercase font-mono">Carbs</span>
                   </div>
-                  <div className="text-center px-2 py-1 bg-zinc-950 rounded-xl border border-zinc-800">
-                    <span className="block font-black text-zinc-400 text-sm font-manrope">{totalFat}g</span>
-                    <span className="text-[9px] text-zinc-500 uppercase font-mono">Fat</span>
+                  <div className="text-center px-2.5 py-1.5 bg-zinc-950 rounded-xl border border-zinc-800">
+                    <span className="block font-black text-zinc-300 text-sm font-mono tabular-nums">{totalFat}g</span>
+                    <span className="text-[9px] text-zinc-400 uppercase font-mono">Fat</span>
                   </div>
-                  <div className="text-center px-2 py-1 bg-zinc-950 rounded-xl border border-zinc-800">
-                    <span className="block font-black text-zinc-300 text-sm font-manrope">{totalFiber}g</span>
-                    <span className="text-[9px] text-zinc-500 uppercase font-mono">Fiber</span>
+                  <div className="text-center px-2.5 py-1.5 bg-zinc-950 rounded-xl border border-zinc-800">
+                    <span className="block font-black text-sky-400 text-sm font-mono tabular-nums">{totalFiber}g</span>
+                    <span className="text-[9px] text-zinc-400 uppercase font-mono">Fiber</span>
                   </div>
                 </div>
               </div>
@@ -805,12 +803,12 @@ export const AnalyzeFoodModal: React.FC = () => {
                   <select
                     value={mealTarget}
                     onChange={(e) => setMealTarget(e.target.value)}
-                    className="w-full sm:w-auto px-3 py-1.5 bg-black border border-zinc-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-[#ef233c]"
+                    className="w-full sm:w-auto px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-[#ef233c]"
                   >
-                    <option value="Breakfast">Breakfast</option>
-                    <option value="Lunch">Lunch</option>
-                    <option value="Dinner">Dinner</option>
-                    <option value="Snack">Snack / Pre-Workout</option>
+                    <option value="Breakfast" className="bg-zinc-950">Breakfast</option>
+                    <option value="Lunch" className="bg-zinc-950">Lunch</option>
+                    <option value="Dinner" className="bg-zinc-950">Dinner</option>
+                    <option value="Snack" className="bg-zinc-950">Snack / Pre-Workout</option>
                   </select>
                 </div>
 
@@ -825,9 +823,9 @@ export const AnalyzeFoodModal: React.FC = () => {
               </div>
 
               {/* Disclaimer and Reference Footer */}
-              <div className="pt-2 text-[10px] text-slate-500 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 border-t border-[#1b2b54]/60">
+              <div className="pt-2 text-[11px] text-zinc-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 border-t border-zinc-800">
                 <span>{disclaimer || 'Nutritional values are referenced from ICMR-NIN & USDA food composition databases.'}</span>
-                {dataSource && <span className="text-slate-500">{dataSource}</span>}
+                {dataSource && <span className="text-zinc-500">{dataSource}</span>}
               </div>
             </div>
           )}
