@@ -1,16 +1,11 @@
 import React, { useState } from 'react';
 import {
-  LineChart,
   TrendingDown,
-  TrendingUp,
-  Award,
-  Calendar,
   Wallet,
   Dumbbell,
   Droplets,
   Flame,
   CheckCircle2,
-  Sparkles,
   Zap,
   Shield,
 } from 'lucide-react';
@@ -20,13 +15,24 @@ import { analyzeBudget, applyCheaperAlternative } from '../utils/budgetOptimizer
 import { ASSETS } from '../assets/images';
 
 export const ProgressView: React.FC = () => {
-  const { user, todayLog, saveTodayLog, setIsCheckInModalOpen, updatePlan, updateProfile, updateNotificationSettings, currency } = useApp();
+  const {
+    user,
+    todayLog,
+    saveTodayLog,
+    setIsCheckInModalOpen,
+    updatePlan,
+    updateProfile,
+    updateNotificationSettings,
+    currency,
+  } = useApp();
 
   const logs = user?.logs || [];
   const profile = user?.profile;
   const plan = user?.plan;
 
-  const [quickWeight, setQuickWeight] = useState<string>(String(todayLog.weightKg || profile?.weightKg || 65));
+  const [quickWeight, setQuickWeight] = useState<string>(
+    String(todayLog.weightKg || profile?.weightKg || 65)
+  );
   const [quickSavedMsg, setQuickSavedMsg] = useState<string>('');
 
   React.useEffect(() => {
@@ -34,18 +40,24 @@ export const ProgressView: React.FC = () => {
   }, [todayLog.weightKg, profile?.weightKg]);
 
   const [timeRange, setTimeRange] = useState<'7' | '30'>('7');
-  const [activeChart, setActiveChart] = useState<'weight' | 'calories' | 'protein' | 'spending' | 'water'>('weight');
+  const [activeChart, setActiveChart] = useState<
+    'weight' | 'calories' | 'protein' | 'spending' | 'water'
+  >('weight');
 
   const daysCount = parseInt(timeRange, 10);
   const visibleLogs = logs.slice(-daysCount);
 
   const totalLoggedDays = visibleLogs.length || 1;
   const completedWorkouts = visibleLogs.filter((l) => l.workoutCompleted).length;
-  const avgCalories = Math.round(visibleLogs.reduce((acc, l) => acc + (l.caloriesConsumed || 0), 0) / totalLoggedDays);
+  const avgCalories = Math.round(
+    visibleLogs.reduce((acc, l) => acc + (l.caloriesConsumed || 0), 0) / totalLoggedDays
+  );
   const avgProtein = Number(
     (visibleLogs.reduce((acc, l) => acc + (l.proteinConsumed || 0), 0) / totalLoggedDays).toFixed(1)
   );
-  const avgSpending = Math.round(visibleLogs.reduce((acc, l) => acc + (l.foodSpent || 0), 0) / totalLoggedDays);
+  const avgSpending = Math.round(
+    visibleLogs.reduce((acc, l) => acc + (l.foodSpent || 0), 0) / totalLoggedDays
+  );
 
   const weightStart = visibleLogs[0]?.weightKg || profile?.weightKg || 65;
   const weightEnd = visibleLogs[visibleLogs.length - 1]?.weightKg || profile?.weightKg || 65;
@@ -54,21 +66,27 @@ export const ProgressView: React.FC = () => {
   const [appliedAdjustments, setAppliedAdjustments] = useState<string[]>([]);
   const [adjustmentFeedback, setAdjustmentFeedback] = useState<string>('');
 
-  const smartAdjustments = user && profile && plan ? detectSmartAdjustments(logs, profile, plan) : [];
+  const smartAdjustments =
+    user && profile && plan ? detectSmartAdjustments(logs, profile, plan) : [];
 
   const handleApplyAdjustment = async (adj: any) => {
     if (!profile || !plan) return;
     if (adj.type === 'breakfast_time') {
       const updatedMeals = plan.meals.map((m) => (m.id === 'm1' ? { ...m, time: '10:00' } : m));
-      const updatedRoutine = plan.dailyRoutine.map((r) => (r.id === 'r-bfast' ? { ...r, time: '10:00' } : r));
+      const updatedRoutine = plan.dailyRoutine.map((r) =>
+        r.id === 'r-bfast' ? { ...r, time: '10:00' } : r
+      );
       await updatePlan({ meals: updatedMeals, dailyRoutine: updatedRoutine });
       setAdjustmentFeedback('First meal shifted to 10:00 AM in your Diet and Routine.');
     } else if (adj.type === 'workout_time') {
       const newPreferred = adj.proposedChanges.newValue;
       await updateProfile({ ...profile, preferredWorkoutTime: newPreferred });
-      setAdjustmentFeedback(`Preferred workout schedule updated to ${String(newPreferred).toUpperCase()}.`);
+      setAdjustmentFeedback(
+        `Preferred workout schedule updated to ${String(newPreferred).toUpperCase()}.`
+      );
     } else if (adj.type === 'budget_reduction') {
-      const dailyBudget = profile.calculatedMetrics?.targetDailyBudget || profile.budgetAmount || 150;
+      const dailyBudget =
+        profile.calculatedMetrics?.targetDailyBudget || profile.budgetAmount || 150;
       const analysis = analyzeBudget(plan.meals, dailyBudget, user?.customPrices);
       let updatedMeals = plan.meals;
       analysis.suggestions.forEach((sug) => {
@@ -112,35 +130,42 @@ export const ProgressView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 pb-12 animate-fade-in text-white">
+    <div className="space-y-8 pb-12 animate-fade-in text-[#E8F5EE]">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2 font-manrope">
-            <span>Progress & Adherence Analytics</span>
-            <span className="text-xs font-bold px-2.5 py-0.5 bg-[#a4ff78]/15 text-[#a4ff78] border border-[#a4ff78]/30 rounded-lg font-mono tabular-nums">
-              {logs.length} Days Logged
-            </span>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#6EE7B7]/20">
+        <div className="space-y-2">
+          <p className="kicker-label text-[#67E8F9] tabular-nums">
+            Tracking History · <span className="text-[#BEF264]">{logs.length}</span> Days Logged
+          </p>
+          <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] tracking-[-0.03em] leading-[1.08]">
+            <span className="font-bold text-white">Progress </span>
+            <span className="font-normal text-[#A7F3D0]">&amp; Adherence </span>
+            <span className="font-bold text-gradient-aqua">Analytics</span>
           </h1>
-          <p className="text-xs text-zinc-400 mt-1 font-light">
-            Tracking trends for weight, protein intake, workout consistency, and budget discipline.
+          <p className="text-xs sm:text-sm text-[#E8F5EE]">
+            Trends across weight, protein intake, workout consistency, and daily grocery spending.
           </p>
         </div>
 
-        {/* Range Selector */}
-        <div className="flex items-center gap-1 bg-[#0a1511] p-1 rounded-2xl border border-white/10">
+        <div className="inline-flex items-center gap-1 bg-[#041D15]/60 backdrop-blur-sm p-1 rounded-lg border border-[#6EE7B7]/22 self-start">
           <button
+            type="button"
             onClick={() => setTimeRange('7')}
-            className={`px-3 py-1.5 text-xs font-bold rounded-xl transition font-manrope ${
-              timeRange === '7' ? 'bg-[#a4ff78] text-[#07100d] shadow-md' : 'text-zinc-400 hover:text-white hover:bg-white/5'
+            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition cursor-pointer ${
+              timeRange === '7'
+                ? 'bg-[#15803D] text-white shadow-sm'
+                : 'text-[#C7E8D5] hover:text-white'
             }`}
           >
             Last 7 Days
           </button>
           <button
+            type="button"
             onClick={() => setTimeRange('30')}
-            className={`px-3 py-1.5 text-xs font-bold rounded-xl transition font-manrope ${
-              timeRange === '30' ? 'bg-[#a4ff78] text-[#07100d] shadow-md' : 'text-zinc-400 hover:text-white hover:bg-white/5'
+            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition cursor-pointer ${
+              timeRange === '30'
+                ? 'bg-[#15803D] text-white shadow-sm'
+                : 'text-[#C7E8D5] hover:text-white'
             }`}
           >
             Last 30 Days
@@ -148,32 +173,41 @@ export const ProgressView: React.FC = () => {
         </div>
       </div>
 
-      {/* Connected Profile Targets & Quick Progress Updater */}
-      <div className="bg-[#0a1511]/90 rounded-3xl p-5 border border-[#a4ff78]/25 space-y-4">
+      {/* Quick Daily Logger Strip */}
+      <div className="bg-[#052419]/58 backdrop-blur-md border border-[#6EE7B7]/22 shadow-[0_12px_32px_rgba(2,14,10,0.34)] rounded-xl p-5 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <span className="text-[11px] font-bold text-[#a4ff78] uppercase tracking-wider font-mono block">
+            <span className="font-display text-xs font-semibold text-[#5EEAD4] capitalize block">
               Profile Targets ({profile?.goal?.replace('_', ' ') || 'Fitness'})
             </span>
-            <p className="text-xs text-zinc-300 mt-0.5 tabular-nums">
-              Target: <strong className="text-white">{profile?.calculatedMetrics?.targetCalories || 2000} kcal</strong> ·{' '}
-              <strong className="text-[#a4ff78]">{profile?.calculatedMetrics?.targetProteinGrams || 90}g protein</strong> ·{' '}
-              <strong className="text-amber-300">{currency}{profile?.calculatedMetrics?.targetDailyBudget || profile?.budgetAmount || 150}/day</strong>
+            <p className="text-xs text-[#C7E8D5] mt-0.5 tabular-nums">
+              Target:{' '}
+              <strong className="font-display text-white">
+                {profile?.calculatedMetrics?.targetCalories || 2000} kcal
+              </strong>{' '}
+              ·{' '}
+              <strong className="font-display text-[#34D399]">
+                {profile?.calculatedMetrics?.targetProteinGrams || 90}g protein
+              </strong>{' '}
+              ·{' '}
+              <strong className="font-display text-[#A7F3D0]">
+                {currency}
+                {profile?.calculatedMetrics?.targetDailyBudget || profile?.budgetAmount || 150}/day
+              </strong>
             </p>
           </div>
           <button
             type="button"
             onClick={() => setIsCheckInModalOpen(true)}
-            className="self-start md:self-auto px-4 py-2 rounded-xl bg-[#a4ff78] hover:bg-[#8def5c] text-[#07100d] text-xs font-black transition active:scale-95"
+            className="self-start md:self-auto px-4 py-2 rounded-lg bg-[#15803D] hover:bg-[#166534] border border-[#4ADE80]/30 text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap shadow-[0_4px_14px_rgba(2,18,12,0.3)]"
           >
             Log Full Daily Check-In
           </button>
         </div>
 
-        {/* Inline Quick Log Controls */}
-        <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-white/10 text-xs">
+        <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-[#6EE7B7]/18 text-xs">
           <div className="flex items-center gap-2">
-            <span className="text-zinc-400 font-semibold">Today&apos;s Weight (kg):</span>
+            <span className="text-[#C7E8D5] font-medium">Today&apos;s Weight (kg):</span>
             <input
               type="number"
               step="0.1"
@@ -181,7 +215,7 @@ export const ProgressView: React.FC = () => {
               max="250"
               value={quickWeight}
               onChange={(e) => setQuickWeight(e.target.value)}
-              className="w-20 px-2.5 py-1.5 bg-black/60 border border-white/15 rounded-xl font-bold text-white focus:outline-none focus:ring-2 focus:ring-[#a4ff78] tabular-nums"
+              className="w-20 px-2.5 py-1.5 bg-[#041D15]/68 border border-[#6EE7B7]/28 rounded-lg font-semibold text-white tabular-nums focus:bg-[#041D15]/88 focus:border-[#52E09C] focus:outline-none"
             />
             <button
               type="button"
@@ -189,10 +223,10 @@ export const ProgressView: React.FC = () => {
                 const w = Number(quickWeight);
                 if (!w || w < 25 || w > 250) return;
                 await saveTodayLog({ weightKg: w });
-                setQuickSavedMsg('Weight updated!');
+                setQuickSavedMsg('Weight updated');
                 setTimeout(() => setQuickSavedMsg(''), 1800);
               }}
-              className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold border border-white/10 transition"
+              className="px-3 py-1.5 rounded-lg bg-[#083324]/60 hover:bg-[#0C4430]/75 text-[#E8F5EE] font-semibold border border-[#6EE7B7]/28 transition cursor-pointer"
             >
               Update
             </button>
@@ -202,10 +236,10 @@ export const ProgressView: React.FC = () => {
             type="button"
             onClick={async () => {
               await saveTodayLog({ waterIntakeMl: (todayLog.waterIntakeMl || 0) + 250 });
-              setQuickSavedMsg('+250ml water logged!');
+              setQuickSavedMsg('+250ml water logged');
               setTimeout(() => setQuickSavedMsg(''), 1800);
             }}
-            className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-[#c5ffd8] font-bold border border-white/10 transition tabular-nums"
+            className="px-3 py-1.5 rounded-lg bg-[#083324]/60 hover:bg-[#0C4430]/75 text-[#5EEAD4] font-semibold border border-[#6EE7B7]/28 transition tabular-nums cursor-pointer"
           >
             +250ml Water ({todayLog.waterIntakeMl || 0}ml)
           </button>
@@ -214,160 +248,162 @@ export const ProgressView: React.FC = () => {
             type="button"
             onClick={async () => {
               await saveTodayLog({ workoutCompleted: !todayLog.workoutCompleted });
-              setQuickSavedMsg(!todayLog.workoutCompleted ? 'Workout marked complete!' : 'Workout status updated');
+              setQuickSavedMsg(
+                !todayLog.workoutCompleted ? 'Workout marked complete' : 'Workout status updated'
+              );
               setTimeout(() => setQuickSavedMsg(''), 1800);
             }}
-            className={`px-3 py-1.5 rounded-xl font-bold border transition ${
+            className={`px-3 py-1.5 rounded-lg font-semibold border transition cursor-pointer ${
               todayLog.workoutCompleted
-                ? 'bg-[#a4ff78]/20 text-[#a4ff78] border-[#a4ff78]/40'
-                : 'bg-white/5 text-zinc-300 border-white/10 hover:bg-white/10'
+                ? 'bg-[#15803D] text-white border-[#4ADE80]/40 shadow-[0_2px_8px_rgba(2,18,12,0.28)]'
+                : 'bg-[#083324]/60 text-[#E8F5EE] border-[#6EE7B7]/28 hover:bg-[#0C4430]/75'
             }`}
           >
-            {todayLog.workoutCompleted ? '✓ Workout Completed Today' : 'Mark Workout Done'}
+            {todayLog.workoutCompleted ? 'Workout Completed Today' : 'Mark Workout Done'}
           </button>
 
-          {quickSavedMsg && <span className="text-[#a4ff78] font-bold">{quickSavedMsg}</span>}
+          {quickSavedMsg && <span className="text-[#34D399] font-semibold">{quickSavedMsg}</span>}
         </div>
       </div>
 
-      {/* Weekly Report Card with 3D Fit Body Showcase */}
-      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-zinc-900/90 via-[#0a1511] to-[#07100d] text-white p-6 sm:p-8 shadow-2xl border border-white/10 space-y-4">
-        <div className="absolute right-0 top-0 bottom-0 w-full md:w-1/3 opacity-15 md:opacity-30 pointer-events-none overflow-hidden">
-          <img
-            src={ASSETS.fitBody3D}
-            alt="Fit Body Art"
-            className="w-full h-full object-cover object-center filter saturate-150"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#07100d] via-[#07100d]/80 to-transparent" />
-        </div>
-
-        <div className="relative z-10 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Award className="w-5 h-5 text-[#a4ff78]" />
-            <h3 className="font-extrabold text-base tracking-tight text-white font-manrope">Your Weekly Progress Report</h3>
-          </div>
-          <span className="text-[11px] font-bold text-[#a4ff78] bg-[#a4ff78]/15 border border-[#a4ff78]/30 px-2.5 py-1 rounded-full font-mono tabular-nums">
-            Adherence: {Math.round((completedWorkouts / (profile?.workoutDaysPerWeek || 4)) * 100)}%
-          </span>
-        </div>
-
-        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div className="p-3.5 bg-black/50 rounded-2xl border border-white/10">
-            <span className="text-[10px] text-zinc-500 block font-mono">Workouts Finished</span>
-            <span className="text-2xl font-black text-[#a4ff78] font-manrope tabular-nums">
-              {completedWorkouts} <span className="text-xs text-zinc-500 font-normal">/ {profile?.workoutDaysPerWeek || 4}</span>
+      {/* Weekly Summary Band with Editorial Still-Life Photography */}
+      <div className="bg-[#052419]/58 backdrop-blur-md border border-[#6EE7B7]/22 shadow-[0_12px_32px_rgba(2,14,10,0.34)] rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+        <div className="lg:col-span-8 p-6 space-y-6 flex flex-col justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display font-bold text-xl text-white">
+              Weekly Progress <span className="text-gradient-mint">Summary</span>
+            </h3>
+            <span className="stat-value text-xs sm:text-sm font-extrabold text-[#BEF264]">
+              Adherence {Math.round((completedWorkouts / (profile?.workoutDaysPerWeek || 4)) * 100)}%
             </span>
           </div>
 
-          <div className="p-3.5 bg-black/50 rounded-2xl border border-white/10">
-            <span className="text-[10px] text-zinc-500 block font-mono">Avg. Protein Intake</span>
-            <span className="text-2xl font-black text-white font-manrope tabular-nums">
-              {avgProtein}g <span className="text-xs text-zinc-500 font-normal">/ day</span>
-            </span>
-          </div>
-
-          <div className="p-3.5 bg-black/50 rounded-2xl border border-white/10">
-            <span className="text-[10px] text-zinc-500 block font-mono">Avg. Food Spending</span>
-            <span className="text-2xl font-black text-white font-manrope tabular-nums">
-              {currency}{avgSpending} <span className="text-xs text-zinc-500 font-normal">/ day</span>
-            </span>
-          </div>
-
-          <div className="p-3.5 bg-black/50 rounded-2xl border border-white/10">
-            <span className="text-[10px] text-zinc-500 block font-mono">Weight Change</span>
-            <div className="flex items-center justify-center gap-1 font-manrope tabular-nums">
-              <span className="text-2xl font-black text-white">
-                {weightDelta > 0 ? `+${weightDelta}` : weightDelta}
+          <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#6EE7B7]/18 border border-[#6EE7B7]/20 rounded-xl bg-[#083022]/52 backdrop-blur-sm">
+            <div className="p-4 space-y-0.5">
+              <span className="text-[11px] font-medium text-[#C7E8D5] block">Workouts</span>
+              <span className="stat-value text-3xl sm:text-4xl font-extrabold text-[#34D399]">
+                {completedWorkouts}
+                <span className="text-xs text-[#C7E8D5] font-normal">
+                  {' '}
+                  / {profile?.workoutDaysPerWeek || 4}
+                </span>
               </span>
-              <span className="text-xs text-zinc-500 font-normal">kg</span>
+            </div>
+            <div className="p-4 space-y-0.5">
+              <span className="text-[11px] font-medium text-[#C7E8D5] block">Avg. Protein</span>
+              <span className="stat-value text-3xl sm:text-4xl font-extrabold text-[#A7F3D0]">
+                {avgProtein}g
+              </span>
+            </div>
+            <div className="p-4 space-y-0.5">
+              <span className="text-[11px] font-medium text-[#C7E8D5] block">Avg. Spending</span>
+              <span className="stat-value text-3xl sm:text-4xl font-extrabold text-[#BEF264]">
+                {currency}{avgSpending}
+              </span>
+            </div>
+            <div className="p-4 space-y-0.5">
+              <span className="text-[11px] font-medium text-[#C7E8D5] block">Weight Delta</span>
+              <span className="stat-value text-3xl sm:text-4xl font-extrabold text-[#67E8F9]">
+                {weightDelta > 0 ? `+${weightDelta}` : weightDelta} kg
+              </span>
             </div>
           </div>
+
+          <p className="text-xs text-[#C7E8D5] leading-relaxed">
+            <strong className="text-[#A7F3D0]">Observation:</strong> Daily weight naturally shifts by 1–2 kg with hydration and sodium. Multi-week consistency against your{' '}
+            <span className="font-semibold text-white">{currency}{profile?.calculatedMetrics?.targetDailyBudget || 150}/day</span> plan drives measurable change.
+          </p>
         </div>
 
-        <p className="relative z-10 text-xs text-zinc-300 leading-relaxed bg-black/50 p-3.5 rounded-2xl border border-white/10 font-light">
-          <strong>Observation:</strong> You&apos;ve maintained steady protein and stayed close to your daily food budget ({currency}{profile?.calculatedMetrics?.targetDailyBudget || 150}). Remember that daily weight fluctuates by 1–2 kg due to water retention and sodium. Consistency over weeks is what creates lasting progress.
-        </p>
+        <div className="lg:col-span-4 min-h-[200px] bg-[#083022]/50 border-t lg:border-t-0 lg:border-l border-[#6EE7B7]/20">
+          <img
+            src={ASSETS.fitBody3D}
+            alt="Hydration and whole food preparation"
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover"
+          />
+        </div>
       </div>
 
-      {/* Smart Adjustments Section */}
+      {/* Smart Adjustments */}
       {smartAdjustments.length > 0 && (
-        <div className="bg-[#0a1511]/90 rounded-3xl p-6 border border-[#a4ff78]/25 space-y-4">
-          <div className="flex items-center gap-2 text-[#a4ff78] font-extrabold text-sm font-manrope">
-            <Zap className="w-4 h-4 text-[#a4ff78]" />
-            <span>Smart Recommendations Based on Your Logged Habits</span>
+        <div className="bg-[#052419]/58 backdrop-blur-md border border-[#6EE7B7]/22 shadow-[0_12px_32px_rgba(2,14,10,0.34)] rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#6EE7B7]/18 bg-[#083022]/55 flex items-center gap-2 font-display text-xs font-bold text-white">
+            <Zap className="w-4 h-4 text-[#34D399]" />
+            <span>Smart Recommendations <span className="text-[#A7F3D0] font-semibold">Based on Your Logged Habits</span></span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+          <div className="divide-y divide-[#6EE7B7]/16">
             {smartAdjustments.map((adj) => {
               const isApplied = appliedAdjustments.includes(adj.id);
               return (
                 <div
                   key={adj.id}
-                  className="p-4 bg-black/50 rounded-2xl border border-white/10 shadow-md flex flex-col justify-between space-y-3 text-xs"
+                  className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                 >
-                  <div>
-                    <h4 className="font-bold text-white text-sm font-manrope">{adj.title}</h4>
-                    <p className="text-xs text-zinc-300 mt-1">{adj.message}</p>
+                  <div className="space-y-0.5">
+                    <h4 className="font-display font-semibold text-white text-sm">{adj.title}</h4>
+                    <p className="text-[#C7E8D5]">{adj.message}</p>
                   </div>
-                  <div className="flex items-center justify-between pt-2 border-t border-white/10">
-                    <span className="text-[11px] text-emerald-400 font-medium">Always asks before changing</span>
-                    <button
-                      onClick={() => handleApplyAdjustment(adj)}
-                      disabled={isApplied}
-                      className={`px-3.5 py-1.5 font-extrabold rounded-xl transition active:scale-95 shadow-md ${
-                        isApplied
-                          ? 'bg-emerald-500/20 text-[#c5ffd8] border border-emerald-500/40 cursor-default shadow-none'
-                          : 'bg-[#a4ff78] hover:bg-[#8ef55c] text-[#07100d] shadow-[#a4ff78]/20'
-                      }`}
-                    >
-                      {isApplied ? 'Applied ✓' : adj.actionText}
-                    </button>
-                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleApplyAdjustment(adj)}
+                    disabled={isApplied}
+                    className={`self-start sm:self-auto px-4 py-2 font-semibold rounded-lg transition whitespace-nowrap shrink-0 cursor-pointer ${
+                      isApplied
+                        ? 'bg-[#083022]/65 text-[#34D399] cursor-default border border-[#6EE7B7]/28'
+                        : 'bg-[#15803D] hover:bg-[#166534] border border-[#4ADE80]/30 text-white shadow-[0_4px_14px_rgba(2,18,12,0.3)]'
+                    }`}
+                  >
+                    {isApplied ? 'Applied' : adj.actionText}
+                  </button>
                 </div>
               );
             })}
           </div>
+
           {adjustmentFeedback && (
-            <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-xs text-[#c5ffd8] font-semibold flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#a4ff78]" />
+            <div className="px-5 py-3 bg-[#083022]/65 border-t border-[#6EE7B7]/20 text-xs text-[#E8F5EE] font-semibold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#34D399]" />
               <span>{adjustmentFeedback}</span>
             </div>
           )}
         </div>
       )}
 
-      {/* Charts Area */}
-      <div className="bg-[#0a1511]/90 rounded-3xl p-6 sm:p-8 border border-white/10 shadow-md space-y-6">
-        <div className="flex items-center justify-between pb-3 border-b border-white/10 overflow-x-auto gap-2">
-          <div className="flex items-center gap-2">
-            {[
-              { id: 'weight', label: 'Weight Trend', icon: TrendingDown },
-              { id: 'calories', label: 'Calories', icon: Flame },
-              { id: 'protein', label: 'Protein Intake', icon: Dumbbell },
-              { id: 'spending', label: 'Food Spending', icon: Wallet },
-              { id: 'water', label: 'Hydration', icon: Droplets },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeChart === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveChart(tab.id as any)}
-                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0 ${
-                    isActive
-                      ? 'bg-[#a4ff78] text-[#07100d] shadow-md shadow-[#a4ff78]/20'
-                      : 'text-zinc-400 hover:text-white hover:bg-white/5'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
+      {/* Interactive Bar Chart Canvas */}
+      <div className="bg-[#052419]/58 backdrop-blur-md rounded-xl p-6 border border-[#6EE7B7]/22 shadow-[0_12px_32px_rgba(2,14,10,0.34)] space-y-6">
+        <div className="flex items-center gap-2 pb-3 border-b border-[#6EE7B7]/18 overflow-x-auto">
+          {[
+            { id: 'weight', label: 'Weight Trend', icon: TrendingDown },
+            { id: 'calories', label: 'Calories', icon: Flame },
+            { id: 'protein', label: 'Protein Intake', icon: Dumbbell },
+            { id: 'spending', label: 'Food Spending', icon: Wallet },
+            { id: 'water', label: 'Hydration', icon: Droplets },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeChart === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveChart(tab.id as any)}
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-display text-xs font-semibold transition shrink-0 cursor-pointer ${
+                  isActive
+                    ? 'bg-[#15803D] text-white border border-[#4ADE80]/30 shadow-[0_2px_8px_rgba(2,18,12,0.28)]'
+                    : 'text-[#C7E8D5] hover:text-white hover:bg-[#083022]/55'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="space-y-4">
-          <div className="h-56 flex items-end gap-2 sm:gap-4 pt-4 border-b border-white/10 pb-2">
+          <div className="h-56 flex items-end gap-2 sm:gap-4 pt-4 border-b border-[#6EE7B7]/22 pb-2">
             {visibleLogs.map((log) => {
               let value = 0;
               let maxValue = 100;
@@ -398,17 +434,21 @@ export const ProgressView: React.FC = () => {
               const heightPercent = Math.min(100, Math.max(15, (value / maxValue) * 100));
 
               return (
-                <div key={log.date} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group">
-                  <div className="opacity-0 group-hover:opacity-100 transition text-[10px] font-bold bg-[#a4ff78] text-[#07100d] px-2 py-0.5 rounded shadow pointer-events-none mb-1 tabular-nums">
-                    {value}{displaySuffix}
+                <div
+                  key={log.date}
+                  className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group"
+                >
+                  <div className="opacity-0 group-hover:opacity-100 transition text-[11px] font-bold bg-[#0D4A35] text-white border border-[#4ADE80]/40 px-2 py-0.5 rounded pointer-events-none mb-1 stat-value shadow-sm">
+                    {value}
+                    {displaySuffix}
                   </div>
 
                   <div
-                    className="w-full max-w-[42px] bg-gradient-to-t from-emerald-500 to-[#a4ff78] rounded-t-xl transition-all duration-300 group-hover:brightness-110 shadow-sm shadow-[#a4ff78]/20"
+                    className="w-full max-w-[40px] bg-[#34D399] group-hover:bg-[#6EE7B7] rounded-t-md transition-all duration-300 shadow-[0_2px_10px_rgba(52,211,153,0.22)]"
                     style={{ height: `${heightPercent}%` }}
                   />
 
-                  <span className="text-[10px] font-semibold text-zinc-400 mt-1">
+                  <span className="text-[11px] font-medium text-[#C7E8D5] mt-1">
                     {new Date(`${log.date}T12:00:00`).toLocaleDateString([], { weekday: 'short' })}
                   </span>
                 </div>
@@ -416,9 +456,9 @@ export const ProgressView: React.FC = () => {
             })}
           </div>
 
-          <div className="flex items-center justify-between text-xs text-zinc-400">
+          <div className="flex items-center justify-between text-xs text-[#C7E8D5]">
             <span>Trend timeline ({visibleLogs.length} days)</span>
-            <span className="font-bold text-white tabular-nums">
+            <span className="stat-value font-bold text-[#A7F3D0]">
               {activeChart === 'weight' && `Current: ${weightEnd} kg`}
               {activeChart === 'calories' && `Avg: ${avgCalories} kcal/day`}
               {activeChart === 'protein' && `Avg: ${avgProtein} g/day`}
@@ -429,14 +469,13 @@ export const ProgressView: React.FC = () => {
         </div>
       </div>
 
-      {/* Privacy Policy Box */}
-      <div className="p-5 bg-[#0a1511]/90 rounded-3xl border border-white/10 text-xs text-zinc-400 space-y-2">
-        <div className="flex items-center gap-2 font-bold text-white">
-          <Shield className="w-4 h-4 text-emerald-400" />
-          <span>FitBudget Privacy & User Tracking Transparency</span>
-        </div>
+      {/* Privacy Notice */}
+      <div className="px-5 py-4 bg-[#083022]/52 backdrop-blur-sm rounded-xl border border-[#6EE7B7]/22 text-xs text-[#C7E8D5] flex items-start gap-3">
+        <Shield className="w-4 h-4 text-[#5EEAD4] shrink-0 mt-0.5" />
         <p className="leading-relaxed">
-          FitBudget tracks only the data you choose to log (weight, completed meals, workouts, water, and food expenses) solely to render your personal progress charts and budget optimization suggestions. Your data is stored securely in your private account and is never sold or shared with third-party advertisers.
+          <strong className="text-white font-semibold">Privacy &amp; Data Transparency:</strong> FitBudget
+          tracks only the weight, meal, workout, hydration, and spending records you log to render
+          personal progress charts and budget guidance.
         </p>
       </div>
     </div>

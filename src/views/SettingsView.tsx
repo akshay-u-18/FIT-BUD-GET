@@ -1,19 +1,14 @@
 import React, { useState } from 'react';
 import {
-  Settings as SettingsIcon,
   Bell,
   Shield,
   Download,
   Trash2,
   CheckCircle2,
-  RefreshCw,
-  User,
-  HeartPulse,
   Send,
   HelpCircle,
   Edit2,
   X,
-  Sparkles,
   PlusCircle,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -28,10 +23,6 @@ export const SettingsView: React.FC = () => {
     updateNotificationSettings,
     triggerTestNotification,
     setIsDisclaimerModalOpen,
-    setIsOnboardingOpen,
-    loadDemoUser,
-    updateAccount,
-    updateProfile,
     regenerateAllPlans,
     startNewProfileCreation,
     logout,
@@ -117,7 +108,7 @@ export const SettingsView: React.FC = () => {
     const perm = await requestNotificationPermission();
     setBrowserPermission(perm);
     if (perm === 'granted') {
-      triggerTestNotification('🔔 Notifications Enabled!', 'You will receive reminders for meals, workouts & hydration.');
+      triggerTestNotification('Notifications Enabled', 'You will receive reminders for meals, workouts & hydration.');
     }
   };
 
@@ -222,72 +213,76 @@ export const SettingsView: React.FC = () => {
     }
   };
 
+  const inputClass =
+    'w-full px-3.5 py-2 bg-[#041D15]/68 border border-[#6EE7B7]/28 rounded-lg text-xs font-medium text-white placeholder-[#C7E8D5]/65 focus:border-[#52E09C] focus:bg-[#041D15]/88 focus:outline-none transition';
+
   return (
-    <div className="space-y-6 pb-12 animate-fade-in max-w-4xl text-white">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
-            <span>Profile & Account Settings</span>
+    <div className="max-w-4xl mx-auto space-y-10 pb-12 text-[#E8F5EE]">
+      {/* Page Header */}
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#6EE7B7]/20">
+        <div className="space-y-1.5">
+          <p className="kicker-label text-[#67E8F9]">
+            Account &amp; Preferences
+          </p>
+          <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] tracking-[-0.03em] mt-1 leading-[1.08]">
+            <span className="font-normal text-[#C7E8D5]">Profile &amp; </span>
+            <span className="font-bold text-gradient-mint">Account Settings</span>
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Personalize your identity, body metrics, nutrition targets, reminders, and data privacy.
+          <p className="text-sm text-[#E8F5EE] mt-1">
+            Personalize your identity, body metrics, nutrition targets, reminders, and data controls.
           </p>
         </div>
 
         <button
           onClick={startNewProfileCreation}
-          className="self-start sm:self-center px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs rounded-xl shadow-md shadow-blue-600/30 transition flex items-center gap-1.5 active:scale-95"
+          className="self-start sm:self-end px-4 py-2.5 bg-[#15803D] hover:bg-[#166534] border border-[#4ADE80]/30 text-white shadow-[0_4px_14px_rgba(2,18,12,0.3)] font-semibold text-xs rounded-lg transition inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
         >
           <PlusCircle className="w-4 h-4" />
           <span>Make New Profile</span>
         </button>
-      </div>
+      </header>
 
       {/* Demo Profile Notice Banner */}
       {user?.isDemo && (
-        <div className="p-4 bg-gradient-to-r from-blue-900/30 via-[#0d1736] to-[#070d1e] rounded-2xl border border-blue-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Sparkles className="w-5 h-5 text-blue-400 shrink-0" />
-            <div>
-              <h4 className="text-xs font-black text-white">You are viewing the Sample Demo Profile</h4>
-              <p className="text-[11px] text-slate-400">Make your own personal profile with your exact age, weight, height, and custom food budget.</p>
-            </div>
+        <div className="p-5 bg-[#083022]/55 backdrop-blur-md border border-[#6EE7B7]/22 shadow-[0_12px_32px_rgba(2,14,10,0.34)] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-0.5">
+            <h4 className="font-display text-sm font-bold text-[#A7F3D0]">
+              Viewing the Sample Demo Profile
+            </h4>
+            <p className="text-xs text-[#C7E8D5]">
+              Create your own personal profile with your exact age, weight, height, and custom food budget.
+            </p>
           </div>
           <button
             onClick={startNewProfileCreation}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl shadow-sm transition active:scale-95 shrink-0"
+            className="px-4 py-2 bg-[#15803D] hover:bg-[#166534] border border-[#4ADE80]/30 text-white shadow-[0_4px_14px_rgba(2,18,12,0.3)] font-semibold text-xs rounded-lg transition whitespace-nowrap shrink-0 cursor-pointer"
           >
             Create My Profile
           </button>
         </div>
       )}
 
-      {/* User Profile Card */}
-      <div className="bg-[#0d1736] rounded-3xl p-6 border border-[#1b2b54] shadow-md space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#1b2b54]">
-          <div className="flex items-center gap-3">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-emerald-400 text-white font-black text-xl flex items-center justify-center shadow-lg shadow-blue-600/20">
+      {/* Section 1: User Profile & Calculated Targets */}
+      <section className="bg-[#052419]/58 backdrop-blur-md rounded-xl border border-[#6EE7B7]/22 shadow-[0_12px_32px_rgba(2,14,10,0.34)] p-6 sm:p-7 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#6EE7B7]/18">
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-xl bg-[#15803D] border border-[#4ADE80]/30 text-white font-display font-bold text-lg flex items-center justify-center shrink-0">
               {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-extrabold text-white text-lg">{user?.name || 'Athlete'}</h3>
-                {user?.isDemo ? (
-                  <span className="text-[10px] font-bold px-2 py-0.5 bg-blue-500/20 text-blue-300 border border-blue-500/30 rounded-full">
-                    Demo Mode
-                  </span>
-                ) : (
-                  <span className="text-[10px] font-bold px-2 py-0.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-full">
-                    Personal Profile
-                  </span>
-                )}
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-display font-bold text-white text-xl sm:text-2xl">
+                  {user?.name || 'Athlete'}
+                </h2>
+                <span className="kicker-label text-[#67E8F9]">
+                  · {user?.isDemo ? 'Demo Mode' : 'Personal Profile'}
+                </span>
               </div>
-              <p className="text-xs text-slate-400">{user?.email || 'No email attached'}</p>
+              <p className="text-xs text-[#C7E8D5]">{user?.email || 'No email attached'}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {!isEditingProfile ? (
               <button
                 onClick={() => {
@@ -310,15 +305,15 @@ export const SettingsView: React.FC = () => {
                   setEditSleepTime(profile?.sleepTime || '22:30');
                   setIsEditingProfile(true);
                 }}
-                className="px-4 py-2 bg-[#0e1a3a] hover:bg-[#16254c] text-white font-bold text-xs rounded-xl border border-[#1b2b54] transition flex items-center gap-1.5"
+                className="px-3.5 py-2 bg-[#083324]/60 hover:bg-[#0C4430]/75 text-[#ECFAF2] font-semibold text-xs rounded-lg border border-[#6EE7B7]/28 transition inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
-                <Edit2 className="w-3.5 h-3.5 text-[#a4ff78]" />
+                <Edit2 className="w-3.5 h-3.5 text-[#6EE7B7]" />
                 <span>Edit Profile</span>
               </button>
             ) : (
               <button
                 onClick={() => setIsEditingProfile(false)}
-                className="px-4 py-2 bg-[#0e1a3a] hover:bg-[#16254c] text-slate-300 font-bold text-xs rounded-xl border border-[#1b2b54] transition flex items-center gap-1.5"
+                className="px-3.5 py-2 bg-[#083324]/60 hover:bg-[#0C4430]/75 text-[#A7D7BE] font-semibold text-xs rounded-lg border border-[#6EE7B7]/28 transition inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Cancel</span>
@@ -327,7 +322,7 @@ export const SettingsView: React.FC = () => {
 
             <button
               onClick={startNewProfileCreation}
-              className="px-4 py-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/30 font-bold text-xs rounded-xl transition"
+              className="px-3.5 py-2 bg-[#083022]/60 hover:bg-[#0C4430]/75 text-[#6EE7B7] font-semibold text-xs rounded-lg border border-[#6EE7B7]/28 transition whitespace-nowrap cursor-pointer"
             >
               Re-run Setup Wizard
             </button>
@@ -336,51 +331,51 @@ export const SettingsView: React.FC = () => {
 
         {/* Inline Profile Editing Form */}
         {isEditingProfile ? (
-          <form onSubmit={handleSaveProfile} className="space-y-4 bg-[#070d1e]/80 p-5 rounded-2xl border border-[#1b2b54]">
-            <span className="text-xs font-bold text-blue-400 uppercase tracking-wider block">
+          <form onSubmit={handleSaveProfile} className="space-y-5 bg-[#083022]/52 p-5 rounded-xl border border-[#6EE7B7]/22">
+            <span className="text-xs font-semibold text-[#6EE7B7] block">
               Edit Your Profile Information
             </span>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Your Full Name</label>
+                <label className="block text-xs font-semibold text-[#F2FBF6] mb-1">Your Full Name</label>
                 <input
                   type="text"
                   required
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl font-bold text-white text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Email Address</label>
+                <label className="block text-xs font-semibold text-[#F2FBF6] mb-1">Email Address</label>
                 <input
                   type="email"
                   value={editEmail}
                   onChange={(e) => setEditEmail(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className={inputClass}
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Age (yrs)</label>
+                  <label className="block text-xs font-semibold text-[#F2FBF6] mb-1">Age (yrs)</label>
                   <input
                     type="number"
                     min="14"
                     max="100"
                     value={editAge}
                     onChange={(e) => setEditAge(parseInt(e.target.value, 10) || 20)}
-                    className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl font-bold text-white text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className={`${inputClass} tabular-nums`}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Gender</label>
+                  <label className="block text-xs font-semibold text-[#F2FBF6] mb-1">Gender</label>
                   <select
                     value={editGender}
                     onChange={(e: any) => setEditGender(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className={inputClass}
                   >
                     <option value="male">Male</option>
                     <option value="female">Female</option>
@@ -390,20 +385,20 @@ export const SettingsView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Height (cm)</label>
+                  <label className="block text-xs font-semibold text-[#F2FBF6] mb-1">Height (cm)</label>
                   <input
                     type="number"
                     min="100"
                     max="240"
                     value={editHeightCm}
                     onChange={(e) => setEditHeightCm(parseInt(e.target.value, 10) || 170)}
-                    className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl font-bold text-white text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className={`${inputClass} tabular-nums`}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Weight (kg)</label>
+                  <label className="block text-xs font-semibold text-[#F2FBF6] mb-1">Weight (kg)</label>
                   <input
                     type="number"
                     step="0.5"
@@ -411,17 +406,17 @@ export const SettingsView: React.FC = () => {
                     max="250"
                     value={editWeightKg}
                     onChange={(e) => setEditWeightKg(parseFloat(e.target.value) || 65)}
-                    className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl font-bold text-white text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className={`${inputClass} tabular-nums`}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Daily Activity Level</label>
+                <label className="block text-xs font-semibold text-[#F2FBF6] mb-1">Daily Activity Level</label>
                 <select
                   value={editActivity}
                   onChange={(e: any) => setEditActivity(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                  className={inputClass}
                 >
                   <option value="lightly_active">Low Activity (Desk work / light walks)</option>
                   <option value="moderately_active">Moderate Activity (3–5 workouts/wk)</option>
@@ -431,25 +426,25 @@ export const SettingsView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Primary Fitness Goal</label>
+                <label className="block text-xs font-semibold text-[#F2FBF6] mb-1">Primary Fitness Goal</label>
                 <select
                   value={editGoal}
                   onChange={(e: any) => setEditGoal(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                  className={inputClass}
                 >
                   <option value="lose_weight">Weight Loss (Safe Calorie Deficit)</option>
                   <option value="maintain_weight">Maintain Weight</option>
                   <option value="gain_weight">Weight Gain / Muscle (Clean Surplus)</option>
-                  <option value="improve_general_fitness">Improve General Fitness & Energy</option>
+                  <option value="improve_general_fitness">Improve General Fitness &amp; Energy</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Food Preference</label>
+                <label className="block text-xs font-semibold text-[#F2FBF6] mb-1">Food Preference</label>
                 <select
                   value={editFoodPref}
                   onChange={(e: any) => setEditFoodPref(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                  className={inputClass}
                 >
                   <option value="vegetarian">Vegetarian</option>
                   <option value="eggetarian">Eggetarian (Veg + Eggs)</option>
@@ -459,34 +454,38 @@ export const SettingsView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Daily Food Budget ({currency}/day)</label>
+                <label className="block text-xs font-semibold text-[#F2FBF6] mb-1">
+                  Daily Food Budget ({currency}/day)
+                </label>
                 <input
                   type="number"
                   min="30"
                   max="10000"
                   value={editBudget}
                   onChange={(e) => setEditBudget(parseInt(e.target.value, 10) || 100)}
-                  className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl font-bold text-white text-xs focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                  className={`${inputClass} tabular-nums`}
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Food Allergies &amp; Excluded Foods (comma-separated)</label>
+                <label className="block text-xs font-semibold text-[#F2FBF6] mb-1">
+                  Food Allergies &amp; Excluded Foods (comma-separated)
+                </label>
                 <input
                   type="text"
                   placeholder="e.g. Milk, Peanuts, Gluten"
                   value={editAllergies}
                   onChange={(e) => setEditAllergies(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Workout Equipment</label>
+                <label className="block text-xs font-semibold text-[#F2FBF6] mb-1">Workout Equipment</label>
                 <select
                   value={editEquipment}
                   onChange={(e: any) => setEditEquipment(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                  className={inputClass}
                 >
                   <option value="home_no_equipment">Home / No Equipment</option>
                   <option value="dumbbells">Dumbbells</option>
@@ -495,13 +494,13 @@ export const SettingsView: React.FC = () => {
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Experience</label>
+                  <label className="block text-xs font-semibold text-[#F2FBF6] mb-1">Experience</label>
                   <select
                     value={editExperience}
                     onChange={(e: any) => setEditExperience(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                    className={inputClass}
                   >
                     <option value="beginner">Beginner</option>
                     <option value="intermediate">Intermediate</option>
@@ -509,24 +508,24 @@ export const SettingsView: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Workout Days/Wk</label>
+                  <label className="block text-xs font-semibold text-[#F2FBF6] mb-1">Workout Days/Wk</label>
                   <input
                     type="number"
                     min="2"
                     max="6"
                     value={editWorkoutDays}
                     onChange={(e) => setEditWorkoutDays(parseInt(e.target.value, 10) || 4)}
-                    className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl font-bold text-white text-xs focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                    className={`${inputClass} tabular-nums`}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Preferred Workout Time</label>
+                <label className="block text-xs font-semibold text-[#F2FBF6] mb-1">Preferred Workout Time</label>
                 <select
                   value={editPreferredWorkoutTime}
                   onChange={(e: any) => setEditPreferredWorkoutTime(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                  className={inputClass}
                 >
                   <option value="morning">Morning</option>
                   <option value="afternoon">Afternoon</option>
@@ -535,76 +534,82 @@ export const SettingsView: React.FC = () => {
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Wake Time</label>
+                  <label className="block text-xs font-semibold text-[#F2FBF6] mb-1">Wake Time</label>
                   <input
                     type="time"
                     value={editWakeTime}
                     onChange={(e) => setEditWakeTime(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:outline-none"
+                    className={inputClass}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Sleep Time</label>
+                  <label className="block text-xs font-semibold text-[#F2FBF6] mb-1">Sleep Time</label>
                   <input
                     type="time"
                     value={editSleepTime}
                     onChange={(e) => setEditSleepTime(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#070d1e] border border-[#1b2b54] rounded-xl text-white text-xs focus:outline-none"
+                    className={inputClass}
                   />
                 </div>
               </div>
             </div>
 
             {profileSuccessMsg && (
-              <div className="p-3 bg-emerald-950/60 border border-emerald-500/40 text-emerald-400 rounded-xl text-xs flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4" />
+              <div className="p-3 bg-[#0D4A35]/65 border border-[#4ADE80]/35 text-[#F2FBF6] rounded-lg text-xs font-medium flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-[#4ADE80]" />
                 <span>{profileSuccessMsg}</span>
               </div>
             )}
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => setIsEditingProfile(false)}
-                className="px-4 py-2 bg-[#0e1a3a] text-slate-300 font-bold text-xs rounded-xl border border-[#1b2b54]"
+                className="px-4 py-2 bg-[#083324]/60 hover:bg-[#0C4430]/75 text-[#A7D7BE] font-semibold text-xs rounded-lg border border-[#6EE7B7]/28 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSavingProfile}
-                className="px-5 py-2 bg-[#a4ff78] hover:bg-[#8def5c] text-[#07100d] font-black text-xs rounded-xl shadow-md transition"
+                className="px-5 py-2 bg-[#15803D] hover:bg-[#166534] border border-[#4ADE80]/30 text-white shadow-[0_4px_14px_rgba(2,18,12,0.3)] font-semibold text-xs rounded-lg transition disabled:opacity-60 cursor-pointer"
               >
                 {isSavingProfile ? 'Saving...' : 'Save Profile & Recalculate All Plans'}
               </button>
             </div>
           </form>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div className="p-3 bg-[#070d1e] rounded-xl border border-[#1b2b54]">
-              <span className="text-[10px] text-slate-500 block font-semibold">Body Metrics</span>
-              <span className="font-bold text-slate-200">
-                {profile?.age} yrs • {profile?.heightCm} cm • {profile?.weightKg} kg
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-[#6EE7B7]/18">
+            <div className="pt-2 sm:pt-0 sm:pr-4">
+              <span className="text-[11px] font-medium text-[#C7E8D5] block">Body Metrics</span>
+              <span className="stat-value text-sm font-bold text-white mt-0.5 block">
+                {profile?.age} yrs · {profile?.heightCm} cm · {profile?.weightKg} kg
               </span>
             </div>
-            <div className="p-3 bg-[#070d1e] rounded-xl border border-[#1b2b54]">
-              <span className="text-[10px] text-slate-500 block font-semibold">Current Goal</span>
-              <span className="font-bold text-white capitalize">{profile?.goal?.replace('_', ' ')}</span>
+            <div className="pt-2 sm:pt-0 sm:px-4">
+              <span className="text-[11px] font-medium text-[#C7E8D5] block">Current Goal</span>
+              <span className="font-display text-sm font-bold text-[#A7F3D0] mt-0.5 block capitalize">
+                {profile?.goal?.replace(/_/g, ' ')}
+              </span>
             </div>
-            <div className="p-3 bg-[#070d1e] rounded-xl border border-[#1b2b54]">
-              <span className="text-[10px] text-slate-500 block font-semibold">Diet Preference</span>
-              <span className="font-bold text-white capitalize">{profile?.foodPreference?.replace('_', ' ')}</span>
+            <div className="pt-2 sm:pt-0 sm:px-4">
+              <span className="text-[11px] font-medium text-[#C7E8D5] block">Diet Preference</span>
+              <span className="font-display text-sm font-bold text-[#5EEAD4] mt-0.5 block capitalize">
+                {profile?.foodPreference?.replace(/_/g, ' ')}
+              </span>
             </div>
-            <div className="p-3 bg-[#070d1e] rounded-xl border border-[#1b2b54] flex flex-col justify-between">
+            <div className="pt-2 sm:pt-0 sm:pl-4 flex flex-col justify-between">
               <div>
-                <span className="text-[10px] text-slate-500 block font-semibold">Daily Food Budget</span>
-                <span className="font-bold text-emerald-400">{currency}{profile?.budgetAmount}/day</span>
+                <span className="text-[11px] font-medium text-[#C7E8D5] block">Daily Food Budget</span>
+                <span className="stat-value text-base font-extrabold text-[#34D399] mt-0.5 block">
+                  {currency}{profile?.budgetAmount}/day
+                </span>
               </div>
               <button
                 onClick={() => setIsEditBudgetOpen(true)}
-                className="text-[10px] font-extrabold text-blue-400 hover:text-blue-300 underline underline-offset-2 text-left mt-1"
+                className="text-xs font-semibold text-[#5EEAD4] hover:underline underline-offset-2 text-left mt-1 cursor-pointer"
               >
                 Change Budget
               </button>
@@ -612,44 +617,54 @@ export const SettingsView: React.FC = () => {
           </div>
         )}
 
-        {/* Calculated Targets Overview */}
-        <div className="p-4 bg-[#070d1e] rounded-2xl border border-[#1b2b54] space-y-2">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+        {/* Calculated Scientific Targets Strip */}
+        <div className="pt-4 border-t border-[#6EE7B7]/18 space-y-3">
+          <span className="kicker-label text-[#67E8F9] block">
             Current Estimated Scientific Targets
           </span>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-            <div className="p-2.5 bg-[#0a1329] rounded-xl border border-[#1b2b54]">
-              <span className="text-[10px] text-slate-500 block">BMI (Informational)</span>
-              <span className="text-base font-black text-white">{profile?.calculatedMetrics?.bmi || 22.5}</span>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 bg-[#083022]/52 rounded-lg border border-[#6EE7B7]/20 p-4">
+            <div>
+              <span className="text-[11px] text-[#C7E8D5] block">BMI (Informational)</span>
+              <span className="stat-value text-2xl sm:text-3xl font-extrabold text-white">
+                {profile?.calculatedMetrics?.bmi || 22.5}
+              </span>
             </div>
-            <div className="p-2.5 bg-[#0a1329] rounded-xl border border-[#1b2b54]">
-              <span className="text-[10px] text-slate-500 block">Resting BMR</span>
-              <span className="text-base font-black text-white">{profile?.calculatedMetrics?.bmr || 1650} kcal</span>
+            <div>
+              <span className="text-[11px] text-[#C7E8D5] block">Resting BMR</span>
+              <span className="stat-value text-2xl sm:text-3xl font-extrabold text-[#67E8F9]">
+                {profile?.calculatedMetrics?.bmr || 1650} <span className="text-xs font-semibold">kcal</span>
+              </span>
             </div>
-            <div className="p-2.5 bg-[#0a1329] rounded-xl border border-[#1b2b54]">
-              <span className="text-[10px] text-slate-500 block">Daily Calorie Target</span>
-              <span className="text-base font-black text-emerald-400">{profile?.calculatedMetrics?.targetCalories || 2100} kcal</span>
+            <div>
+              <span className="text-[11px] text-[#C7E8D5] block">Daily Calorie Target</span>
+              <span className="stat-value text-2xl sm:text-3xl font-extrabold text-[#BEF264]">
+                {profile?.calculatedMetrics?.targetCalories || 2100} <span className="text-xs font-semibold text-[#C7E8D5]">kcal</span>
+              </span>
             </div>
-            <div className="p-2.5 bg-[#0a1329] rounded-xl border border-[#1b2b54]">
-              <span className="text-[10px] text-slate-500 block">Target Protein</span>
-              <span className="text-base font-black text-blue-400">{profile?.calculatedMetrics?.targetProteinGrams || 95}g /day</span>
+            <div>
+              <span className="text-[11px] text-[#C7E8D5] block">Target Protein</span>
+              <span className="stat-value text-2xl sm:text-3xl font-extrabold text-[#34D399]">
+                {profile?.calculatedMetrics?.targetProteinGrams || 95}g <span className="text-xs font-semibold text-[#A7F3D0]">/day</span>
+              </span>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* NEW SECTION: Health Information & Dietary Restrictions */}
+      {/* Section 2: Health Information & Dietary Restrictions */}
       <HealthInformationSection isDemo={user?.isDemo} />
 
-      {/* Notifications & Reminders Setup */}
-      <div className="bg-[#0d1736] rounded-3xl p-6 border border-[#1b2b54] shadow-md space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#1b2b54]">
+      {/* Section 3: Notifications & Daily Reminders */}
+      <section className="bg-[#052419]/58 backdrop-blur-md rounded-xl border border-[#6EE7B7]/22 shadow-[0_12px_32px_rgba(2,14,10,0.34)] p-6 sm:p-7 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#6EE7B7]/18">
           <div>
             <div className="flex items-center gap-2">
-              <Bell className="w-5 h-5 text-blue-400" />
-              <h3 className="font-extrabold text-white text-base">Notifications & Daily Reminders</h3>
+              <Bell className="w-4 h-4 text-[#34D399]" />
+              <h2 className="font-display font-bold text-white text-base">
+                Notifications &amp; <span className="text-[#A7F3D0]">Daily Reminders</span>
+              </h2>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-[#C7E8D5] mt-0.5">
               Choose your alert times for meals, workouts, water, and evening check-ins.
             </p>
           </div>
@@ -658,113 +673,115 @@ export const SettingsView: React.FC = () => {
             {browserPermission !== 'granted' && (
               <button
                 onClick={handleRequestPermission}
-                className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs rounded-xl shadow-md transition"
+                className="px-3.5 py-2 bg-[#15803D] hover:bg-[#166534] border border-[#4ADE80]/30 text-white shadow-[0_4px_14px_rgba(2,18,12,0.3)] font-semibold text-xs rounded-lg transition whitespace-nowrap cursor-pointer"
               >
                 Enable Browser Alerts
               </button>
             )}
             <button
-              onClick={() => triggerTestNotification('🧪 Test Alert', 'This is a test notification from FitBudget!')}
-              className="px-3 py-1.5 bg-[#0e1a3a] hover:bg-[#16254c] text-slate-200 font-semibold text-xs rounded-xl border border-[#1b2b54] transition flex items-center gap-1"
+              onClick={() => triggerTestNotification('Test Alert', 'This is a test notification from FitBudget.')}
+              className="px-3 py-2 bg-[#083324]/60 hover:bg-[#0C4430]/75 text-[#E8F5EE] font-semibold text-xs rounded-lg border border-[#6EE7B7]/28 transition inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
-              <Send className="w-3 h-3" />
+              <Send className="w-3.5 h-3.5 text-[#5EEAD4]" />
               <span>Test Ping</span>
             </button>
           </div>
         </div>
 
         {/* Master Toggle */}
-        <div className="flex items-center justify-between p-4 bg-[#070d1e] rounded-2xl border border-[#1b2b54]">
+        <div className="flex items-center justify-between p-4 bg-[#083022]/52 rounded-lg border border-[#6EE7B7]/20">
           <div>
-            <span className="font-bold text-white text-xs">Enable Scheduled In-App & Browser Reminders</span>
-            <p className="text-[11px] text-slate-400">Mutes all alarms if turned off.</p>
+            <span className="font-display font-semibold text-white text-xs block">
+              Enable Scheduled In-App &amp; Browser Reminders
+            </span>
+            <p className="text-[11px] text-[#C7E8D5] mt-0.5">Mutes all alarms when turned off.</p>
           </div>
           <input
             type="checkbox"
             checked={notifSettings.enabled}
             onChange={(e) => setNotifSettings({ ...notifSettings, enabled: e.target.checked })}
-            className="w-5 h-5 accent-blue-600 cursor-pointer"
+            className="w-4 h-4 accent-[#34D399] cursor-pointer"
           />
         </div>
 
         {/* Individual Reminder Controls */}
-        <div className="space-y-3 text-xs">
+        <div className="divide-y divide-[#6EE7B7]/16 border border-[#6EE7B7]/20 rounded-lg overflow-hidden text-xs">
           {[
-            { key: 'breakfastReminder', timeKey: 'breakfastTime', label: '🍳 Breakfast Reminder', defaultTime: '07:15' },
-            { key: 'lunchReminder', timeKey: 'lunchTime', label: '🥗 Lunch Reminder', defaultTime: '12:45' },
-            { key: 'dinnerReminder', timeKey: 'dinnerTime', label: '🍲 Dinner Reminder', defaultTime: '20:00' },
-            { key: 'workoutReminder', timeKey: 'workoutTime', label: '🏋️ Workout Session Reminder', defaultTime: '17:45' },
-            { key: 'checkInReminder', timeKey: 'checkInTime', label: '📊 Daily Check-in Reminder', defaultTime: '21:30' },
-            { key: 'sleepReminder', timeKey: 'sleepTime', label: '😴 Sleep & Wind-Down Reminder', defaultTime: '22:15' },
+            { key: 'breakfastReminder', timeKey: 'breakfastTime', label: 'Breakfast Reminder', defaultTime: '07:15' },
+            { key: 'lunchReminder', timeKey: 'lunchTime', label: 'Lunch Reminder', defaultTime: '12:45' },
+            { key: 'dinnerReminder', timeKey: 'dinnerTime', label: 'Dinner Reminder', defaultTime: '20:00' },
+            { key: 'workoutReminder', timeKey: 'workoutTime', label: 'Workout Session Reminder', defaultTime: '17:45' },
+            { key: 'checkInReminder', timeKey: 'checkInTime', label: 'Daily Check-in Reminder', defaultTime: '21:30' },
+            { key: 'sleepReminder', timeKey: 'sleepTime', label: 'Sleep & Wind-Down Reminder', defaultTime: '22:15' },
           ].map((item) => (
             <div
               key={item.key}
-              className="p-3 rounded-2xl border border-[#1b2b54] bg-[#070d1e]/80 flex items-center justify-between gap-4"
+              className="px-4 py-3 bg-[#041D15]/48 hover:bg-[#083022]/55 flex items-center justify-between gap-4 transition"
             >
-              <div className="flex items-center gap-3">
+              <label className="flex items-center gap-3 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={(notifSettings as any)[item.key]}
                   onChange={(e) =>
                     setNotifSettings({ ...notifSettings, [item.key]: e.target.checked })
                   }
-                  className="w-4 h-4 accent-blue-600 cursor-pointer"
+                  className="w-4 h-4 accent-[#34D399] cursor-pointer"
                 />
-                <span className="font-bold text-slate-200">{item.label}</span>
-              </div>
+                <span className="font-semibold text-[#E8F5EE]">{item.label}</span>
+              </label>
 
               <div className="flex items-center gap-2">
-                <span className="text-[10px] text-slate-500">Scheduled Time:</span>
+                <span className="text-[11px] text-[#C7E8D5] hidden sm:inline">Scheduled Time:</span>
                 <input
                   type="time"
                   value={(notifSettings as any)[item.timeKey] || item.defaultTime}
                   onChange={(e) =>
                     setNotifSettings({ ...notifSettings, [item.timeKey]: e.target.value })
                   }
-                  className="px-2 py-1 bg-[#070d1e] border border-[#1b2b54] rounded-lg text-xs font-bold text-white focus:outline-none focus:border-blue-500"
+                  className="px-2.5 py-1 bg-[#041D15]/68 border border-[#6EE7B7]/28 rounded-lg text-xs font-semibold tabular-nums text-[#A7F3D0] focus:outline-none focus:border-[#52E09C]"
                 />
               </div>
             </div>
           ))}
         </div>
 
-        <div className="flex justify-end pt-2">
+        <div className="flex justify-end pt-1">
           <button
             onClick={handleSaveNotifications}
-            className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs rounded-xl shadow-md shadow-blue-600/30 transition flex items-center gap-1.5"
+            className="px-5 py-2.5 bg-[#15803D] hover:bg-[#166534] border border-[#4ADE80]/30 text-white shadow-[0_4px_14px_rgba(2,18,12,0.3)] font-semibold text-xs rounded-lg transition inline-flex items-center gap-1.5 cursor-pointer"
           >
             <CheckCircle2 className="w-4 h-4" />
             <span>{saveSuccess ? 'Saved Successfully!' : 'Save Notification Preferences'}</span>
           </button>
         </div>
-      </div>
+      </section>
 
-      {/* Privacy, Export & Data Control */}
-      <div className="bg-[#0d1736] rounded-3xl p-6 border border-[#1b2b54] shadow-md space-y-4">
-        <div className="flex items-center gap-2 text-white font-extrabold text-base">
-          <Shield className="w-5 h-5 text-emerald-400" />
-          <span>Privacy & Personal Data Controls</span>
+      {/* Section 4: Privacy, Export & Data Control */}
+      <section className="bg-[#052419]/58 backdrop-blur-md rounded-xl border border-[#6EE7B7]/22 shadow-[0_12px_32px_rgba(2,14,10,0.34)] p-6 sm:p-7 space-y-4">
+        <div className="flex items-center gap-2 font-display text-white font-bold text-base">
+          <Shield className="w-4 h-4 text-[#5EEAD4]" />
+          <span>Privacy &amp; <span className="text-[#A7F3D0]">Personal Data Controls</span></span>
         </div>
-        <p className="text-xs text-slate-400 leading-relaxed">
-          FitBudget gives you complete sovereignty over your wellness data. You can download all your logged check-ins, custom prices, and meal plans in a clean JSON format at any time, or permanently erase your data.
+        <p className="text-xs text-[#C7E8D5] leading-relaxed">
+          FitBudget gives you complete control over your wellness data. Download all logged check-ins, custom prices, and meal plans in JSON format anytime, or permanently clear your account data.
         </p>
 
-        <div className="flex flex-wrap items-center gap-3 pt-2">
+        <div className="flex flex-wrap items-center gap-3 pt-1">
           <button
             onClick={handleExportData}
             disabled={isExporting}
-            className="px-4 py-2.5 bg-[#0e1a3a] hover:bg-[#16254c] text-white font-bold text-xs rounded-xl border border-[#1b2b54] transition flex items-center gap-2"
+            className="px-4 py-2.5 bg-[#083324]/60 hover:bg-[#0C4430]/75 text-[#E8F5EE] font-semibold text-xs rounded-lg border border-[#6EE7B7]/28 transition inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
           >
-            <Download className="w-4 h-4 text-slate-400" />
+            <Download className="w-4 h-4 text-[#5EEAD4]" />
             <span>{isExporting ? 'Preparing Export...' : 'Export My Personal Data (JSON)'}</span>
           </button>
 
           <button
             onClick={() => setIsDisclaimerModalOpen(true)}
-            className="px-4 py-2.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 font-bold text-xs rounded-xl border border-blue-500/30 transition flex items-center gap-1.5"
+            className="px-4 py-2.5 bg-[#083324]/60 hover:bg-[#0C4430]/75 text-[#34D399] font-semibold text-xs rounded-lg border border-[#6EE7B7]/28 transition inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
           >
-            <HelpCircle className="w-4 h-4 text-blue-400" />
-            <span>View Medical & Wellness Disclaimer</span>
+            <HelpCircle className="w-4 h-4 text-[#5EEAD4]" />
+            <span>View Medical &amp; Wellness Disclaimer</span>
           </button>
 
           {!isConfirmingReset ? (
@@ -773,25 +790,25 @@ export const SettingsView: React.FC = () => {
                 setDataStatusMsg(null);
                 setIsConfirmingReset(true);
               }}
-              className="px-4 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-bold text-xs rounded-xl border border-rose-500/30 transition flex items-center gap-1.5"
+              className="px-4 py-2.5 bg-rose-950/60 hover:bg-rose-950/80 text-rose-200 font-semibold text-xs rounded-lg border border-rose-400/35 transition inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
-              <Trash2 className="w-4 h-4 text-rose-400" />
+              <Trash2 className="w-4 h-4 text-rose-300" />
               <span>Reset &amp; Start New Profile</span>
             </button>
           ) : (
-            <div className="flex flex-wrap items-center gap-2 px-3 py-1.5 bg-rose-950/40 border border-rose-500/40 rounded-xl">
+            <div className="flex flex-wrap items-center gap-2 px-3 py-1.5 bg-rose-950/65 border border-rose-400/35 rounded-lg">
               <span className="text-xs font-semibold text-rose-200">Erase profile &amp; restart setup?</span>
               <button
                 onClick={handleConfirmResetData}
                 disabled={isResetting}
-                className="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white font-bold text-xs rounded-lg transition"
+                className="px-3 py-1 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white font-semibold text-xs rounded-md transition cursor-pointer"
               >
                 {isResetting ? 'Resetting...' : 'Confirm Reset'}
               </button>
               <button
                 onClick={() => setIsConfirmingReset(false)}
                 disabled={isResetting}
-                className="px-3 py-1.5 bg-[#0e1a3a] hover:bg-[#16254c] text-slate-300 font-bold text-xs rounded-lg border border-[#1b2b54] transition"
+                className="px-3 py-1 bg-[#083324]/60 hover:bg-[#0C4430]/75 text-[#DCF2E7] font-semibold text-xs rounded-md border border-[#6EE7B7]/25 transition cursor-pointer"
               >
                 Cancel
               </button>
@@ -801,16 +818,16 @@ export const SettingsView: React.FC = () => {
 
         {dataStatusMsg && (
           <div
-            className={`p-3 rounded-xl text-xs font-semibold border ${
+            className={`p-3 rounded-lg text-xs font-medium border ${
               dataStatusMsg.type === 'success'
-                ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-300'
-                : 'bg-rose-950/50 border-rose-500/40 text-rose-300'
+                ? 'bg-[#0D4A35]/65 border-[#4ADE80]/35 text-[#F2FBF6]'
+                : 'bg-rose-950/60 border-rose-400/35 text-rose-200'
             }`}
           >
             {dataStatusMsg.text}
           </div>
         )}
-      </div>
+      </section>
 
       {/* Edit Budget Modal */}
       <EditBudgetModal isOpen={isEditBudgetOpen} onClose={() => setIsEditBudgetOpen(false)} />

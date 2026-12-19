@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Zap,
   Info,
@@ -11,7 +11,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { DETAILED_EXERCISE_LIBRARY, DetailedExercise } from '../data/exerciseLibrary';
-import { ExerciseAnimator } from './ExerciseAnimator';
+import { WorkoutFigure2D } from './WorkoutFigure2D';
 import { useApp } from '../context/AppContext';
 
 export interface ExerciseInstructionVideoProps {
@@ -56,7 +56,6 @@ export function findDetailedExercise(
     const idMatch = DETAILED_EXERCISE_LIBRARY.find((e) => e.id.toLowerCase() === cleanId);
     if (idMatch) return idMatch;
 
-    // Strip timestamp/random suffix e.g. bw-squat-17239812
     const partialIdMatch = DETAILED_EXERCISE_LIBRARY.find(
       (e) => cleanId.startsWith(`${e.id.toLowerCase()}-`) || cleanId === e.id.toLowerCase()
     );
@@ -126,6 +125,10 @@ export const ExerciseInstructionVideo: React.FC<ExerciseInstructionVideoProps> =
   );
   const [isDetailsExpanded, setIsDetailsExpanded] = useState<boolean>(defaultExpanded);
 
+  useEffect(() => {
+    setSelectedExperience(exercise?.difficulty || userExpLevel);
+  }, [exercise?.id, exercise?.difficulty, userExpLevel]);
+
   const currentLevelGuidance =
     exercise?.experienceGuidance?.[selectedExperience] ||
     exercise?.experienceGuidance?.beginner || {
@@ -135,38 +138,31 @@ export const ExerciseInstructionVideo: React.FC<ExerciseInstructionVideoProps> =
       tip: 'Maintain steady tempo, controlled eccentric return, and full range of motion.',
     };
 
-  const difficultyBadgeColor =
-    exercise?.difficulty === 'advanced'
-      ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-      : exercise?.difficulty === 'intermediate'
-      ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-      : 'bg-[#a4ff78]/15 text-[#a4ff78] border-[#a4ff78]/30';
-
   return (
-    <div className="space-y-3 bg-[#091410] rounded-2xl border border-white/10 p-4 shadow-xl text-white">
+    <div className="space-y-3 bg-[#052419]/58 backdrop-blur-md rounded-xl border border-[#6EE7B7]/22 shadow-[0_12px_32px_rgba(2,14,10,0.34)] p-4 text-[#DCF2E7]">
       {/* Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-[#a4ff78]/15 text-[#a4ff78] border border-[#a4ff78]/30 flex items-center justify-center shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#6EE7B7]/18">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-[#083022]/75 text-[#6EE7B7] border border-[#6EE7B7]/25 flex items-center justify-center shrink-0">
             <Zap className="w-4 h-4" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h4 className="font-extrabold text-sm text-white font-manrope">
+              <h4 className="font-display font-bold text-sm text-white">
                 {exercise?.name || exerciseName}
               </h4>
               {exercise?.difficulty && (
-                <span className={`px-2 py-0.5 rounded-full border text-[10px] font-mono font-bold capitalize ${difficultyBadgeColor}`}>
-                  {exercise.difficulty}
+                <span className="font-display text-xs font-semibold text-[#5EEAD4] capitalize">
+                  · {exercise.difficulty}
                 </span>
               )}
               {exercise?.isBeginnerFriendly && (
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-mono font-bold">
-                  Beginner-Friendly
+                <span className="text-xs font-semibold text-[#A7F3D0]">
+                  · Beginner-Friendly
                 </span>
               )}
             </div>
-            <span className="text-[10px] text-zinc-400 font-mono">
+            <span className="text-xs text-[#C7E8D5]">
               Target: {exercise?.targetMuscle || targetMuscle || 'Full Muscle Focus'}
             </span>
           </div>
@@ -174,84 +170,77 @@ export const ExerciseInstructionVideo: React.FC<ExerciseInstructionVideoProps> =
 
         <button
           onClick={() => setIsDetailsExpanded(!isDetailsExpanded)}
-          className="text-xs text-zinc-300 hover:text-white flex items-center gap-1 font-mono transition"
+          className="text-xs text-[#6EE7B7] hover:underline font-semibold flex items-center gap-1 transition"
         >
           <span>{isDetailsExpanded ? 'Hide Form Guide' : 'View Form Guide'}</span>
           {isDetailsExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
         </button>
       </div>
 
-      {/* Auto-Playing Exercise Animation (No Play/Pause/Mute Controls) */}
-      <ExerciseAnimator exercise={exercise} exerciseName={exerciseName} />
+      {/* Auto-Playing 2D Vector Exercise Animation */}
+      <WorkoutFigure2D exercise={exercise} exerciseName={exerciseName} />
 
       {/* Target Muscles & Equipment Bar */}
-      <div className="p-3 bg-black/50 rounded-xl border border-white/5 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-bold text-zinc-400 uppercase font-mono">Muscles:</span>
+      <div className="p-3 bg-[#083022]/52 rounded-lg border border-[#6EE7B7]/20 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-1.5 text-[#A7D7BE]">
+          <span className="font-semibold text-[#F2FBF6]">Muscles:</span>
           {(exercise?.primaryMuscles || [targetMuscle || 'Target Muscle']).map((m, idx) => (
-            <span
-              key={idx}
-              className="px-2.5 py-0.5 rounded-lg bg-[#a4ff78]/15 text-[#a4ff78] border border-[#a4ff78]/30 font-bold text-[11px] font-manrope flex items-center gap-1"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#a4ff78]" />
-              <span>{m} (Primary)</span>
+            <span key={idx} className="font-semibold text-[#6EE7B7]">
+              {idx > 0 ? ' · ' : ''}{m} (Primary)
             </span>
           ))}
           {exercise?.secondaryMuscles?.slice(0, 2).map((m, idx) => (
-            <span
-              key={idx}
-              className="px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[10px] font-medium font-manrope"
-            >
-              {m} (Assisting)
+            <span key={idx} className="text-[#A7D7BE]">
+              · {m} (Assisting)
             </span>
           ))}
         </div>
 
-        <div className="text-[11px] text-zinc-400 font-mono">
-          Equipment: <strong className="text-white capitalize">{exercise?.equipmentDetails || exercise?.equipment || 'Bodyweight'}</strong>
+        <div className="text-xs text-[#A7D7BE]">
+          Equipment: <strong className="text-[#F2FBF6] capitalize">{exercise?.equipmentDetails || exercise?.equipment || 'Bodyweight'}</strong>
         </div>
       </div>
 
       {/* Expandable Exercise Instructions & Safety Details */}
       {isDetailsExpanded && (
         <div className="space-y-3 pt-1 animate-fade-in">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-black/60 rounded-xl border border-white/5 text-xs font-manrope">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-[#041D15]/55 rounded-lg border border-[#6EE7B7]/20 text-xs">
             <button
               onClick={() => setActiveTab('instructions')}
-              className={`py-2 px-2.5 rounded-lg font-bold text-center transition ${
+              className={`py-2 px-2.5 rounded-md font-semibold text-center transition ${
                 activeTab === 'instructions'
-                  ? 'bg-[#a4ff78] text-[#07100d] shadow'
-                  : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                  ? 'bg-[#15803D] text-white border border-[#4ADE80]/30 shadow-[0_2px_8px_rgba(2,18,12,0.3)]'
+                  : 'text-[#A7D7BE] hover:text-[#F2FBF6]'
               }`}
             >
               Step-by-Step Form
             </button>
             <button
               onClick={() => setActiveTab('level')}
-              className={`py-2 px-2.5 rounded-lg font-bold text-center transition ${
+              className={`py-2 px-2.5 rounded-md font-semibold text-center transition ${
                 activeTab === 'level'
-                  ? 'bg-[#a4ff78] text-[#07100d] shadow'
-                  : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                  ? 'bg-[#15803D] text-white border border-[#4ADE80]/30 shadow-[0_2px_8px_rgba(2,18,12,0.3)]'
+                  : 'text-[#A7D7BE] hover:text-[#F2FBF6]'
               }`}
             >
-              Sets & Reps
+              Sets &amp; Reps
             </button>
             <button
               onClick={() => setActiveTab('safety')}
-              className={`py-2 px-2.5 rounded-lg font-bold text-center transition ${
+              className={`py-2 px-2.5 rounded-md font-semibold text-center transition ${
                 activeTab === 'safety'
-                  ? 'bg-[#a4ff78] text-[#07100d] shadow'
-                  : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                  ? 'bg-[#15803D] text-white border border-[#4ADE80]/30 shadow-[0_2px_8px_rgba(2,18,12,0.3)]'
+                  : 'text-[#A7D7BE] hover:text-[#F2FBF6]'
               }`}
             >
               Safety Tips
             </button>
             <button
               onClick={() => setActiveTab('alternative')}
-              className={`py-2 px-2.5 rounded-lg font-bold text-center transition ${
+              className={`py-2 px-2.5 rounded-md font-semibold text-center transition ${
                 activeTab === 'alternative'
-                  ? 'bg-[#a4ff78] text-[#07100d] shadow'
-                  : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                  ? 'bg-[#15803D] text-white border border-[#4ADE80]/30 shadow-[0_2px_8px_rgba(2,18,12,0.3)]'
+                  : 'text-[#A7D7BE] hover:text-[#F2FBF6]'
               }`}
             >
               Alternative
@@ -259,55 +248,55 @@ export const ExerciseInstructionVideo: React.FC<ExerciseInstructionVideoProps> =
           </div>
 
           {activeTab === 'instructions' && (
-            <div className="p-4 bg-black/55 rounded-2xl border border-white/5 space-y-3 text-xs">
-              <div className="p-3 bg-white/5 rounded-xl border border-white/5 space-y-1">
-                <span className="text-[10px] uppercase font-mono text-[#a4ff78] font-bold flex items-center gap-1">
+            <div className="p-4 bg-[#083022]/48 rounded-xl border border-[#6EE7B7]/20 space-y-3 text-xs">
+              <div className="p-3 bg-[#041D15]/55 rounded-lg border border-[#6EE7B7]/20 space-y-1">
+                <span className="text-[11px] text-[#6EE7B7] font-semibold flex items-center gap-1">
                   <Activity className="w-3.5 h-3.5" />
-                  <span>Starting Position:</span>
+                  <span>Starting Position</span>
                 </span>
-                <p className="text-zinc-200 leading-relaxed font-manrope">
+                <p className="text-[#DCF2E7] leading-relaxed">
                   {exercise?.startingPosition || instructions || 'Maintain neutral spine, engage core, and control full range of motion.'}
                 </p>
               </div>
 
               <div className="space-y-2">
-                <span className="text-[10px] uppercase font-mono text-zinc-400 block tracking-wider">
-                  Step-by-Step Instructions:
+                <span className="text-[11px] text-[#A7D7BE] font-semibold block">
+                  Step-by-Step Instructions
                 </span>
                 <div className="space-y-1.5">
                   {(exercise?.stepByStepInstructions || [instructions || 'Perform controlled reps with clean muscle focus.']).map((step, idx) => (
-                    <div key={idx} className="flex items-start gap-2.5 text-zinc-200">
-                      <span className="w-5 h-5 rounded-md bg-[#a4ff78]/15 text-[#a4ff78] font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    <div key={idx} className="flex items-start gap-2.5 text-[#E8F5EE]">
+                      <span className="font-display w-5 h-5 rounded-md bg-[#041D15]/65 border border-[#6EE7B7]/25 text-[#34D399] text-[11px] font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5">
                         {idx + 1}
                       </span>
-                      <span className="leading-relaxed font-manrope">{step}</span>
+                      <span className="leading-relaxed">{step}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="p-2.5 bg-sky-500/10 rounded-xl border border-sky-500/20 flex items-center gap-2 text-[11px] text-sky-200 font-mono">
-                <Wind className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+              <div className="p-2.5 bg-[#041D15]/55 rounded-lg border border-[#6EE7B7]/20 flex items-center gap-2 text-xs text-[#DCF2E7]">
+                <Wind className="w-3.5 h-3.5 text-[#6EE7B7] shrink-0" />
                 <span>
-                  <strong>Breathing:</strong> {exercise?.breathingPattern || 'Exhale on exertion; inhale smoothly on return.'}
+                  <strong className="text-[#F2FBF6]">Breathing:</strong> {exercise?.breathingPattern || 'Exhale on exertion; inhale smoothly on return.'}
                 </span>
               </div>
             </div>
           )}
 
           {activeTab === 'level' && (
-            <div className="p-4 bg-black/55 rounded-2xl border border-white/5 space-y-3 text-xs">
+            <div className="p-4 bg-[#083022]/48 rounded-xl border border-[#6EE7B7]/20 space-y-3 text-xs">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] uppercase font-mono text-zinc-400">Experience Level:</span>
-                <div className="inline-flex rounded-lg bg-white/5 p-0.5 border border-white/10 text-[11px] font-manrope">
+                <span className="text-xs font-semibold text-[#A7D7BE]">Experience Level:</span>
+                <div className="inline-flex rounded-lg bg-[#041D15]/60 p-0.5 border border-[#6EE7B7]/22 text-xs">
                   {(['beginner', 'intermediate', 'advanced'] as const).map((lvl) => (
                     <button
                       key={lvl}
                       onClick={() => setSelectedExperience(lvl)}
-                      className={`px-2.5 py-1 rounded-md capitalize transition font-bold ${
+                      className={`px-2.5 py-1 rounded-md capitalize transition font-semibold ${
                         selectedExperience === lvl
-                          ? 'bg-[#a4ff78] text-[#07100d] shadow'
-                          : 'text-zinc-400 hover:text-white'
+                          ? 'bg-[#15803D] text-white border border-[#4ADE80]/30 shadow-[0_2px_6px_rgba(2,18,12,0.3)]'
+                          : 'text-[#A7D7BE] hover:text-[#F2FBF6]'
                       }`}
                     >
                       {lvl}
@@ -317,44 +306,44 @@ export const ExerciseInstructionVideo: React.FC<ExerciseInstructionVideoProps> =
               </div>
 
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="p-2.5 bg-white/5 rounded-xl border border-white/5">
-                  <span className="text-[10px] uppercase font-mono text-zinc-400 block">Recommended Sets</span>
-                  <strong className="text-base text-white font-manrope">{currentLevelGuidance.sets}</strong>
+                <div className="p-2.5 bg-[#041D15]/55 rounded-lg border border-[#6EE7B7]/20">
+                  <span className="text-[11px] text-[#C7E8D5] block">Recommended Sets</span>
+                  <strong className="stat-value text-base font-extrabold text-white">{currentLevelGuidance.sets}</strong>
                 </div>
-                <div className="p-2.5 bg-white/5 rounded-xl border border-white/5">
-                  <span className="text-[10px] uppercase font-mono text-zinc-400 block">Target Reps / Time</span>
-                  <strong className="text-base text-[#a4ff78] font-manrope">{currentLevelGuidance.reps}</strong>
+                <div className="p-2.5 bg-[#041D15]/55 rounded-lg border border-[#6EE7B7]/20">
+                  <span className="text-[11px] text-[#C7E8D5] block">Target Reps / Time</span>
+                  <strong className="stat-value text-base font-extrabold text-[#34D399]">{currentLevelGuidance.reps}</strong>
                 </div>
-                <div className="p-2.5 bg-white/5 rounded-xl border border-white/5">
-                  <span className="text-[10px] uppercase font-mono text-zinc-400 block">Rest Period</span>
-                  <strong className="text-base text-white font-manrope">{currentLevelGuidance.restSeconds}s</strong>
+                <div className="p-2.5 bg-[#041D15]/55 rounded-lg border border-[#6EE7B7]/20">
+                  <span className="text-[11px] text-[#C7E8D5] block">Rest Period</span>
+                  <strong className="stat-value text-base font-extrabold text-[#5EEAD4]">{currentLevelGuidance.restSeconds}s</strong>
                 </div>
               </div>
 
-              <div className="p-3 bg-amber-500/10 rounded-xl border border-amber-500/20 text-amber-200 text-xs flex items-start gap-2">
-                <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                <span className="font-manrope">
-                  <strong>Form Coaching Tip:</strong> {currentLevelGuidance.tip}
+              <div className="p-3 bg-amber-950/55 rounded-lg border border-amber-400/35 text-amber-100 text-xs flex items-start gap-2">
+                <Info className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                <span>
+                  <strong className="text-amber-200">Form Coaching Tip:</strong> {currentLevelGuidance.tip}
                 </span>
               </div>
             </div>
           )}
 
           {activeTab === 'safety' && (
-            <div className="p-4 bg-black/55 rounded-2xl border border-white/5 space-y-3 text-xs font-manrope">
-              <div className="p-3 bg-emerald-500/10 rounded-xl border border-emerald-500/20 text-emerald-200 text-xs flex items-start gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+            <div className="p-4 bg-[#083022]/48 rounded-xl border border-[#6EE7B7]/20 space-y-3 text-xs">
+              <div className="p-3 bg-[#041D15]/55 rounded-lg border border-[#6EE7B7]/20 text-[#DCF2E7] text-xs flex items-start gap-2">
+                <ShieldCheck className="w-4 h-4 text-[#6EE7B7] shrink-0 mt-0.5" />
                 <span>
-                  <strong>Important Safety Tip:</strong> {exercise?.safetyGuidance || 'Brace core, keep joints aligned, and stop if sharp pain occurs.'}
+                  <strong className="text-[#F2FBF6]">Important Safety Tip:</strong> {exercise?.safetyGuidance || 'Brace core, keep joints aligned, and stop if sharp pain occurs.'}
                 </span>
               </div>
 
-              <div className="p-3 bg-rose-500/10 rounded-xl border border-rose-500/20 space-y-1.5">
-                <span className="text-[10px] uppercase font-mono text-rose-400 font-bold flex items-center gap-1">
-                  <AlertTriangle className="w-3.5 h-3.5" />
-                  <span>Common Mistakes to Avoid:</span>
+              <div className="p-3 bg-rose-950/55 rounded-lg border border-rose-400/35 space-y-1.5">
+                <span className="text-[11px] text-rose-200 font-semibold flex items-center gap-1">
+                  <AlertTriangle className="w-3.5 h-3.5 text-rose-300" />
+                  <span>Common Mistakes to Avoid</span>
                 </span>
-                <ul className="space-y-1 text-zinc-300 pl-4 list-disc text-xs">
+                <ul className="space-y-1 text-rose-100 pl-4 list-disc text-xs">
                   {(exercise?.commonMistakes || ['Swinging torso for momentum.', 'Rushing the lowering phase.']).map((mistake, idx) => (
                     <li key={idx} className="leading-relaxed">{mistake}</li>
                   ))}
@@ -364,22 +353,22 @@ export const ExerciseInstructionVideo: React.FC<ExerciseInstructionVideoProps> =
           )}
 
           {activeTab === 'alternative' && (
-            <div className="p-4 bg-black/55 rounded-2xl border border-white/5 space-y-3 text-xs font-manrope">
-              <div className="p-3 bg-[#a4ff78]/10 rounded-xl border border-[#a4ff78]/25 space-y-1">
-                <span className="text-[10px] uppercase font-mono text-[#a4ff78] font-bold flex items-center gap-1">
+            <div className="p-4 bg-[#083022]/48 rounded-xl border border-[#6EE7B7]/20 space-y-3 text-xs">
+              <div className="p-3 bg-[#041D15]/55 rounded-lg border border-[#6EE7B7]/20 space-y-1">
+                <span className="text-[11px] text-[#6EE7B7] font-semibold flex items-center gap-1">
                   <ArrowRightLeft className="w-3.5 h-3.5" />
-                  <span>Beginner / Home Alternative:</span>
+                  <span>Beginner / Home Alternative</span>
                 </span>
-                <h5 className="font-bold text-white text-sm">
+                <h5 className="font-bold text-[#F2FBF6] text-sm">
                   {exercise?.beginnerAlternative?.name || 'Bodyweight Controlled Progression'}
                 </h5>
-                <p className="text-zinc-300 text-xs leading-relaxed">
+                <p className="text-[#A7D7BE] text-xs leading-relaxed">
                   {exercise?.beginnerAlternative?.description || 'Can be performed safely at home with zero gym equipment.'}
                 </p>
               </div>
 
-              <div className="p-3 bg-white/5 rounded-xl border border-white/5 text-xs text-zinc-300">
-                <span className="text-[10px] uppercase font-mono text-zinc-400 block mb-1">Equipment Required:</span>
+              <div className="p-3 bg-[#041D15]/55 rounded-lg border border-[#6EE7B7]/20 text-xs text-[#A7D7BE]">
+                <span className="text-[11px] font-semibold text-[#F2FBF6] block mb-1">Equipment Required</span>
                 <p>{exercise?.equipmentDetails || 'No special equipment required.'}</p>
               </div>
             </div>

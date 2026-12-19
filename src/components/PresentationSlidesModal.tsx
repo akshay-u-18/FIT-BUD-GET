@@ -9,22 +9,7 @@ import {
   Pause,
   FileText,
   Sparkles,
-  Dumbbell,
-  Wallet,
-  UtensilsCrossed,
-  Brain,
-  Cpu,
-  TrendingUp,
-  Target,
-  CheckCircle2,
-  Layers,
-  ArrowRight,
-  ShieldCheck,
   Zap,
-  Globe,
-  DollarSign,
-  Users,
-  Award,
   Copy,
   Check,
   BookOpen,
@@ -263,7 +248,7 @@ const SLIDES: SlideData[] = [
     subtitle: 'Animated exercise demos, biomechanical coaching cues, and equipment adaptability',
     keyMetrics: [
       { label: 'Splits Available', value: 'PPL, Upper/Lower, Full' },
-      { label: 'Exercise Guides', value: 'High-Res GIFs' },
+      { label: 'Exercise Guides', value: '114 Animated Guides' },
       { label: 'Equipment Modes', value: 'Gym, Dumbbells, Bodyweight' },
       { label: 'Coaching Cues', value: 'Primary + Secondary Muscles' },
     ],
@@ -277,7 +262,7 @@ const SLIDES: SlideData[] = [
           desc: 'Curated Push/Pull/Legs, Upper/Lower, and Full Body routines structured around progressive overload principles.',
         },
         {
-          title: 'Animated Form Demonstration GIFs',
+          title: 'Animated Form Demonstration Guides',
           desc: 'Every exercise features smooth, looping animation demos showing proper eccentric and concentric motion paths.',
         },
         {
@@ -296,7 +281,7 @@ const SLIDES: SlideData[] = [
       subtext: 'Adaptable Progressive Overload',
     },
     speakerNotes:
-      'Diet without training is incomplete. FitBudget includes a full periodized workout system with animated GIFs for every movement. It shows primary and secondary muscle recruitment, target rep ranges, and rest intervals. Users can toggle between full gym equipment, home dumbbells, or zero-equipment calisthenics.',
+      'Diet without training is incomplete. FitBudget includes a full periodized workout system with animated form guides for every movement. It shows primary and secondary muscle recruitment, target rep ranges, and rest intervals. Users can toggle between full gym equipment, home dumbbells, or zero-equipment calisthenics.',
   },
   {
     id: 7,
@@ -349,7 +334,7 @@ const SLIDES: SlideData[] = [
     subtitle: 'High performance, local-first responsiveness, and scalable cloud intelligence',
     keyMetrics: [
       { label: 'Frontend Stack', value: 'React 18 + TypeScript' },
-      { label: 'Build Tooling', value: 'Vite (Sub-sec HMR)' },
+      { label: 'Build Tooling', value: 'Vite (Fast Build)' },
       { label: 'Styling Engine', value: 'Tailwind CSS' },
       { label: 'AI Inference', value: 'Gemini Multimodal' },
     ],
@@ -367,8 +352,8 @@ const SLIDES: SlideData[] = [
           desc: 'Clean separation between calculation utilities, state contexts, views (Diet, Workout, Routine, Progress), and modal dialogs.',
         },
         {
-          title: 'Interactive Spotlight Visual Hero',
-          desc: 'Custom dual-canvas spotlight mask revealing athletic and nutritional depth via cursor interaction, built with zero external heavy bloat.',
+          title: 'Interactive Editorial Hero',
+          desc: 'Interactive split visual hero revealing nutrition density via cursor tracking, built with zero heavy third-party bloat.',
         },
         {
           title: 'Express / REST Backend Foundation',
@@ -551,7 +536,7 @@ const SLIDES: SlideData[] = [
 ];
 
 export const PresentationSlidesModal: React.FC = () => {
-  const { isSlidesModalOpen, setIsSlidesModalOpen, currency } = useApp();
+  const { isSlidesModalOpen, setIsSlidesModalOpen } = useApp();
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showSpeakerNotes, setShowSpeakerNotes] = useState(false);
@@ -563,14 +548,8 @@ export const PresentationSlidesModal: React.FC = () => {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   const categories = ['All', 'Overview', 'Problem & Solution', 'Core Product', 'AI & Tech', 'Business & Market', 'Roadmap'];
-
-  const filteredSlides = selectedCategory === 'All'
-    ? SLIDES
-    : SLIDES.filter((s) => s.category === selectedCategory);
-
   const currentSlide = SLIDES[currentSlideIndex];
 
-  // Auto play slideshow
   useEffect(() => {
     if (isPlaying) {
       timerRef.current = setInterval(() => {
@@ -584,7 +563,6 @@ export const PresentationSlidesModal: React.FC = () => {
     };
   }, [isPlaying]);
 
-  // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!isSlidesModalOpen) return;
@@ -640,41 +618,30 @@ export const PresentationSlidesModal: React.FC = () => {
   return (
     <div
       ref={modalRef}
-      className={`fixed inset-0 z-[100] flex flex-col bg-[#07100d]/95 backdrop-blur-2xl text-white transition-all duration-300 ${
+      className={`fixed inset-0 z-[100] flex flex-col bg-[#02120C]/65 backdrop-blur-md text-[#DCF2E7] transition-all duration-300 ${
         isFullscreen ? 'p-0' : 'p-2 sm:p-4 md:p-6'
       }`}
     >
-      {/* Background ambient lighting */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-96 h-96 bg-[#a4ff78]/10 rounded-full blur-[140px]" />
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-[140px]" />
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:40px_40px] opacity-40" />
-      </div>
-
       {/* Main Slide Presentation Window */}
-      <div className="relative flex-1 flex flex-col w-full max-w-7xl mx-auto bg-[#0a1511]/90 border border-white/10 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden">
+      <div className="relative flex-1 flex flex-col w-full max-w-6xl mx-auto bg-[#052218]/86 backdrop-blur-xl border border-[#6EE7B7]/25 rounded-2xl shadow-[0_24px_56px_rgba(2,14,10,0.52)] overflow-hidden">
         {/* Top Control Bar */}
-        <header className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-white/10 bg-black/40 backdrop-blur-md">
-          {/* Brand & Slide indicator */}
+        <header className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-[#6EE7B7]/18 bg-[#083022]/60">
           <div className="flex items-center gap-3">
-            <div className="w-5 h-5 bg-[#a4ff78] rounded-sm rotate-45 flex items-center justify-center shadow-[0_0_12px_rgba(164,255,120,0.6)]">
-              <span className="w-1.5 h-1.5 bg-[#07100d] rounded-full -rotate-45" />
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-bold text-white tracking-tight text-sm sm:text-base">
-                Fit<span className="text-[#a4ff78]">Budget</span>
+            <div className="flex items-baseline gap-1.5">
+              <span className="font-display font-extrabold text-white tracking-tight text-sm sm:text-base">
+                fit<span className="font-semibold text-gradient-mint">budget</span>
               </span>
-              <span className="hidden sm:inline-block text-xs font-mono text-zinc-400">
-                | Presentation Deck
+              <span className="hidden sm:inline-block text-xs text-[#C7E8D5]">
+                · Presentation Deck
               </span>
             </div>
-            <span className="ml-2 px-2.5 py-0.5 rounded-full bg-white/10 text-[#a4ff78] text-[11px] font-mono font-bold">
+            <span className="font-display text-xs font-semibold text-[#5EEAD4] tabular-nums">
               {currentSlideIndex + 1} / {SLIDES.length}
             </span>
           </div>
 
           {/* Quick Category Tabs (Desktop) */}
-          <div className="hidden lg:flex items-center gap-1 bg-white/5 p-1 rounded-full border border-white/5 text-[11px]">
+          <div className="hidden lg:flex items-center gap-1 bg-[#041D15]/60 p-1 rounded-lg border border-[#6EE7B7]/22 text-xs">
             {categories.map((cat) => (
               <button
                 key={cat}
@@ -683,12 +650,12 @@ export const PresentationSlidesModal: React.FC = () => {
                   const firstIdx = SLIDES.findIndex((s) => cat === 'All' || s.category === cat);
                   if (firstIdx !== -1) setCurrentSlideIndex(firstIdx);
                 }}
-                className={`px-2.5 py-1 rounded-full transition-all ${
+                className={`px-2.5 py-1 rounded-md transition whitespace-nowrap ${
                   (selectedCategory === cat && cat !== 'All') ||
                   (selectedCategory === 'All' && currentSlide.category === cat) ||
                   (selectedCategory === 'All' && cat === 'All')
-                    ? 'bg-[#a4ff78] text-[#07100d] font-bold shadow-sm'
-                    : 'text-zinc-400 hover:text-white'
+                    ? 'bg-[#15803D] text-white border border-[#4ADE80]/30 font-semibold shadow-[0_4px_12px_rgba(2,18,12,0.3)]'
+                    : 'text-[#A7D7BE] hover:text-[#F2FBF6]'
                 }`}
               >
                 {cat}
@@ -698,26 +665,24 @@ export const PresentationSlidesModal: React.FC = () => {
 
           {/* Slide Actions */}
           <div className="flex items-center gap-2">
-            {/* Auto Play button */}
             <button
               onClick={() => setIsPlaying(!isPlaying)}
-              className={`p-2 rounded-xl border transition ${
+              className={`p-2 rounded-lg border transition ${
                 isPlaying
-                  ? 'bg-[#a4ff78]/20 border-[#a4ff78] text-[#a4ff78]'
-                  : 'bg-white/5 border-white/10 text-zinc-300 hover:text-white hover:bg-white/10'
+                  ? 'bg-[#0D4A35]/65 border-[#4ADE80]/75 text-[#6EE7B7]'
+                  : 'bg-[#041D15]/60 border-[#6EE7B7]/22 text-[#A7D7BE] hover:text-[#F2FBF6]'
               }`}
               title={isPlaying ? 'Pause Auto-Play' : 'Start Auto-Play (7s interval)'}
             >
               {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
             </button>
 
-            {/* Speaker Notes button */}
             <button
               onClick={() => setShowSpeakerNotes(!showSpeakerNotes)}
-              className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition ${
+              className={`px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition ${
                 showSpeakerNotes
-                  ? 'bg-[#a4ff78] text-[#07100d] border-[#a4ff78]'
-                  : 'bg-white/5 border-white/10 text-zinc-300 hover:text-white hover:bg-white/10'
+                  ? 'bg-[#15803D] text-white border-[#4ADE80]/30 shadow-[0_4px_12px_rgba(2,18,12,0.3)]'
+                  : 'bg-[#041D15]/60 border-[#6EE7B7]/22 text-[#A7D7BE] hover:text-[#F2FBF6]'
               }`}
               title="Toggle Speaker Presentation Script"
             >
@@ -725,28 +690,25 @@ export const PresentationSlidesModal: React.FC = () => {
               <span className="hidden sm:inline">Notes</span>
             </button>
 
-            {/* Copy Markdown button */}
             <button
               onClick={copyCurrentSlide}
-              className="p-2 rounded-xl bg-white/5 border border-white/10 text-zinc-300 hover:text-white hover:bg-white/10 transition"
+              className="p-2 rounded-lg bg-[#041D15]/60 border border-[#6EE7B7]/22 text-[#A7D7BE] hover:text-[#F2FBF6] transition"
               title="Copy Slide Markdown"
             >
-              {copied ? <Check className="w-4 h-4 text-[#a4ff78]" /> : <Copy className="w-4 h-4" />}
+              {copied ? <Check className="w-4 h-4 text-[#6EE7B7]" /> : <Copy className="w-4 h-4" />}
             </button>
 
-            {/* Fullscreen toggle */}
             <button
               onClick={toggleFullscreen}
-              className="p-2 rounded-xl bg-white/5 border border-white/10 text-zinc-300 hover:text-white hover:bg-white/10 transition"
+              className="p-2 rounded-lg bg-[#041D15]/60 border border-[#6EE7B7]/22 text-[#A7D7BE] hover:text-[#F2FBF6] transition"
               title="Toggle Fullscreen"
             >
               {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>
 
-            {/* Close modal */}
             <button
               onClick={() => setIsSlidesModalOpen(false)}
-              className="p-2 rounded-xl bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/50 text-zinc-300 hover:text-red-400 transition"
+              className="p-2 rounded-lg bg-[#041D15]/60 hover:bg-rose-950/60 border border-[#6EE7B7]/22 hover:border-rose-400/40 text-[#A7D7BE] hover:text-rose-200 transition"
               title="Close Presentation"
             >
               <X className="w-4 h-4" />
@@ -755,51 +717,45 @@ export const PresentationSlidesModal: React.FC = () => {
         </header>
 
         {/* Progress Bar */}
-        <div className="w-full h-1 bg-white/5">
+        <div className="w-full h-1 bg-[#031912]/70">
           <div
-            className="h-full bg-gradient-to-r from-[#a4ff78] to-[#8ef55c] transition-all duration-300"
+            className="h-full bg-[#34D399] transition-all duration-300"
             style={{ width: `${((currentSlideIndex + 1) / SLIDES.length) * 100}%` }}
           />
         </div>
 
         {/* Main Slide Canvas */}
-        <div className="flex-1 overflow-y-auto px-6 sm:px-10 lg:px-14 py-6 sm:py-8 flex flex-col justify-between">
+        <div className="flex-1 overflow-y-auto px-6 sm:px-10 lg:px-14 py-6 sm:py-8 flex flex-col justify-between bg-[#041D15]/35">
           <div className="space-y-6 max-w-5xl mx-auto w-full">
-            {/* Header / Category Badge */}
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#a4ff78]/15 text-[#a4ff78] border border-[#a4ff78]/30 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  {currentSlide.badge}
-                </span>
-                <span className="text-xs font-mono text-zinc-400 uppercase tracking-widest">
-                  {currentSlide.category}
-                </span>
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#5EEAD4]">
+                <Sparkles className="w-3.5 h-3.5 text-[#6EE7B7]" />
+                <span>{currentSlide.badge}</span>
+                <span aria-hidden="true">·</span>
+                <span>{currentSlide.category}</span>
               </div>
-              <span className="text-xs font-mono text-zinc-500">
-                FitBudget Presentation • Slide #{currentSlide.id}
+              <span className="text-xs font-medium text-[#A7D7BE] tabular-nums">
+                Slide #{currentSlide.id}
               </span>
             </div>
 
-            {/* Title & Subtitle */}
             <div className="space-y-2">
-              <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight font-manrope leading-[1.15]">
+              <h2 className="font-display text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-[1.15] text-balance">
                 {currentSlide.title}
               </h2>
-              <p className="text-base sm:text-xl text-zinc-300 font-medium leading-relaxed">
+              <p className="text-base sm:text-lg text-[#C7E8D5] leading-relaxed">
                 {currentSlide.subtitle}
               </p>
             </div>
 
-            {/* Key Metrics Banner (If Available) */}
             {currentSlide.keyMetrics && currentSlide.keyMetrics.length > 0 && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 p-4 rounded-2xl bg-black/40 border border-white/10 backdrop-blur-md">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-[#083022]/52 backdrop-blur-sm border border-[#6EE7B7]/20">
                 {currentSlide.keyMetrics.map((metric, idx) => (
-                  <div key={idx} className="space-y-1">
-                    <p className="text-[11px] font-mono text-zinc-400 uppercase tracking-wider">
+                  <div key={idx} className="space-y-0.5">
+                    <p className="text-[11px] font-semibold text-[#C7E8D5]">
                       {metric.label}
                     </p>
-                    <p className="text-xl sm:text-2xl font-black text-[#a4ff78] font-manrope">
+                    <p className={`stat-value text-lg sm:text-xl font-extrabold ${idx % 2 === 0 ? 'text-[#34D399]' : 'text-[#5EEAD4]'}`}>
                       {metric.value}
                     </p>
                   </div>
@@ -807,50 +763,47 @@ export const PresentationSlidesModal: React.FC = () => {
               </div>
             )}
 
-            {/* Main Content Box */}
             <div className="space-y-4">
               <div className="space-y-1">
-                <h3 className="text-lg sm:text-xl font-bold text-white font-manrope">
+                <h3 className="font-display text-lg font-bold text-[#A7F3D0]">
                   {currentSlide.content.heading}
                 </h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">
+                <p className="text-sm text-[#E8F5EE] leading-relaxed">
                   {currentSlide.content.description}
                 </p>
               </div>
 
-              {/* Points Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
                 {currentSlide.content.points.map((pt, idx) => (
                   <div
                     key={idx}
-                    className="p-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/5 hover:border-[#a4ff78]/30 transition-all space-y-2 group"
+                    className="p-4 rounded-xl bg-[#083022]/52 backdrop-blur-sm border border-[#6EE7B7]/20 space-y-2"
                   >
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-[#a4ff78]/10 text-[#a4ff78] flex items-center justify-center text-xs font-bold font-mono group-hover:scale-110 transition-transform">
+                      <span className="font-display w-6 h-6 rounded-md bg-[#0D4A35]/70 border border-[#6EE7B7]/25 text-[#34D399] flex items-center justify-center text-xs font-bold tabular-nums shrink-0">
                         0{idx + 1}
-                      </div>
-                      <h4 className="text-sm font-bold text-white font-manrope leading-snug">
+                      </span>
+                      <h4 className="font-display text-sm font-bold text-white leading-snug">
                         {pt.title}
                       </h4>
                     </div>
-                    <p className="text-xs text-zinc-400 leading-relaxed">{pt.desc}</p>
+                    <p className="text-xs text-[#C7E8D5] leading-relaxed">{pt.desc}</p>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Highlight Callout Box */}
             {currentSlide.callout && (
-              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#a4ff78]/10 via-transparent to-emerald-500/10 border border-[#a4ff78]/20 flex items-start gap-3.5">
-                <div className="p-2 rounded-xl bg-[#a4ff78] text-[#07100d] shrink-0 mt-0.5">
+              <div className="p-4 sm:p-5 rounded-xl bg-[#083022]/55 backdrop-blur-sm border border-[#6EE7B7]/22 flex items-start gap-3.5">
+                <div className="p-2 rounded-lg bg-[#15803D] border border-[#4ADE80]/30 text-white shrink-0 mt-0.5">
                   <Zap className="w-4 h-4" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-sm sm:text-base font-semibold text-zinc-100 italic">
+                  <p className="text-sm sm:text-base font-medium text-[#F2FBF6]">
                     {currentSlide.callout.text}
                   </p>
                   {currentSlide.callout.subtext && (
-                    <p className="text-xs font-mono text-[#a4ff78]">
+                    <p className="text-xs font-semibold text-[#6EE7B7]">
                       — {currentSlide.callout.subtext}
                     </p>
                   )}
@@ -862,16 +815,16 @@ export const PresentationSlidesModal: React.FC = () => {
 
         {/* Expandable Speaker Notes Drawer */}
         {showSpeakerNotes && (
-          <div className="border-t border-white/10 bg-black/80 backdrop-blur-xl p-4 sm:p-5 text-xs text-zinc-300 animate-in slide-in-from-bottom-4">
+          <div className="border-t border-[#6EE7B7]/18 bg-[#083022]/60 p-4 sm:p-5 text-xs text-[#A7D7BE]">
             <div className="max-w-5xl mx-auto space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="font-bold font-mono uppercase tracking-wider text-[#a4ff78] flex items-center gap-2">
+                <span className="font-semibold text-[#6EE7B7] flex items-center gap-2">
                   <BookOpen className="w-3.5 h-3.5" />
-                  Presenter Script & Talking Points
+                  Presenter Script &amp; Talking Points
                 </span>
-                <span className="text-[10px] text-zinc-500">Read aloud during presentation</span>
+                <span className="text-[11px] text-[#A7D7BE]">Read aloud during presentation</span>
               </div>
-              <p className="text-zinc-200 text-xs sm:text-sm leading-relaxed font-sans bg-white/5 p-3 rounded-xl border border-white/5">
+              <p className="text-[#DCF2E7] text-xs sm:text-sm leading-relaxed bg-[#041D15]/60 p-3 rounded-lg border border-[#6EE7B7]/20">
                 {currentSlide.speakerNotes}
               </p>
             </div>
@@ -879,38 +832,35 @@ export const PresentationSlidesModal: React.FC = () => {
         )}
 
         {/* Bottom Navigation Toolbar */}
-        <footer className="px-4 sm:px-6 py-3 border-t border-white/10 bg-black/60 backdrop-blur-md flex items-center justify-between">
-          {/* Previous Slide Button */}
+        <footer className="px-4 sm:px-6 py-3 border-t border-[#6EE7B7]/18 bg-[#083022]/60 flex items-center justify-between">
           <button
             onClick={handlePrev}
             disabled={currentSlideIndex === 0}
-            className="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-zinc-300 hover:text-white transition active:scale-95"
+            className="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg bg-[#083324]/60 hover:bg-[#0C4430]/75 border border-[#6EE7B7]/25 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-[#F2FBF6] transition"
           >
             <ChevronLeft className="w-4 h-4" />
             <span className="hidden sm:inline">Previous Slide</span>
           </button>
 
-          {/* Quick Slide Dots / Mini Thumbnails */}
-          <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto max-w-md px-2 py-1">
+          <div className="flex items-center gap-1.5 overflow-x-auto max-w-md px-2 py-1">
             {SLIDES.map((slide, idx) => (
               <button
                 key={slide.id}
                 onClick={() => setCurrentSlideIndex(idx)}
                 className={`transition-all rounded-full ${
                   currentSlideIndex === idx
-                    ? 'w-7 sm:w-8 h-2.5 bg-[#a4ff78] shadow-[0_0_8px_rgba(164,255,120,0.8)]'
-                    : 'w-2.5 h-2.5 bg-white/20 hover:bg-white/40'
+                    ? 'w-7 h-2 bg-[#4ADE80]'
+                    : 'w-2 h-2 bg-[#6EE7B7]/30 hover:bg-[#6EE7B7]/65'
                 }`}
                 title={`Jump to Slide ${idx + 1}: ${slide.title}`}
               />
             ))}
           </div>
 
-          {/* Next Slide Button */}
           <button
             onClick={handleNext}
             disabled={currentSlideIndex === SLIDES.length - 1}
-            className="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-[#a4ff78] text-[#07100d] hover:bg-[#8bea3b] disabled:opacity-40 disabled:pointer-events-none text-xs font-black transition active:scale-95 shadow-lg shadow-[#a4ff78]/25"
+            className="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg bg-[#15803D] border border-[#4ADE80]/30 text-white hover:bg-[#166534] disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold transition shadow-[0_4px_12px_rgba(2,18,12,0.3)]"
           >
             <span className="hidden sm:inline">Next Slide</span>
             <ChevronRight className="w-4 h-4" />

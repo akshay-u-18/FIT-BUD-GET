@@ -33,7 +33,7 @@ export const MobileNav: React.FC = () => {
               onClick={() => setActiveTab(item.key)}
               className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition ${
                 isActive
-                  ? 'text-[#a4ff78] font-extrabold'
+                  ? 'text-[#a4ff78] font-semibold'
                   : 'text-zinc-400 hover:text-zinc-200 font-medium'
               }`}
             >
@@ -44,7 +44,7 @@ export const MobileNav: React.FC = () => {
               >
                 <Icon className="w-5 h-5" />
               </div>
-              <span className="text-[10px] tracking-tight mt-0.5">{item.label}</span>
+              <span className="text-[11px] font-medium mt-0.5">{item.label}</span>
             </button>
           );
         })}

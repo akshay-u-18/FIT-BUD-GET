@@ -104,10 +104,10 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-bold text-xl tracking-tight text-white">
-                  fit<span className="font-playfair italic font-normal text-[#a4ff78]">budget</span>
+                  fit<span className="font-semibold text-[#a4ff78]">budget</span>
                 </span>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 bg-[#a4ff78]/10 text-[#a4ff78] border border-[#a4ff78]/25 rounded-md">
-                  FITNESS &amp; DIET
+                <span className="text-[11px] font-semibold px-2 py-0.5 bg-[#a4ff78]/10 text-[#a4ff78] border border-[#a4ff78]/25 rounded-md">
+                  Fitness &amp; Diet
                 </span>
               </div>
               <p className="text-[11px] text-zinc-400 hidden sm:block">Budget-Optimized Nutrition &amp; Workout Planner</p>
@@ -141,7 +141,7 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
 
             <button
               onClick={handleStartWithBudget}
-              className="px-4 sm:px-5 py-1.5 bg-[#a4ff78] hover:bg-[#8ef55c] text-[#07100d] font-extrabold text-xs rounded-xl shadow-md transition active:scale-95 flex items-center gap-1"
+              className="px-4 sm:px-5 py-1.5 bg-[#a4ff78] hover:bg-[#8ef55c] text-[#07100d] font-semibold text-xs rounded-xl shadow-md transition active:scale-95 flex items-center gap-1"
             >
               <span>Get Started</span>
               <ArrowRight className="w-3.5 h-3.5 hidden xs:inline-block" />
@@ -154,12 +154,12 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-20">
         {/* HERO SECTION */}
         <div className="text-center max-w-4xl mx-auto space-y-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0a1511] border border-white/10 text-[#a4ff78] text-xs font-mono uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0a1511] border border-white/10 text-[#a4ff78] text-xs font-medium">
             <Sparkles className="w-3.5 h-3.5 text-[#a4ff78]" />
             <span>Structured Fitness • Budget Optimization • Guided Routines</span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight leading-[1.08] font-manrope">
+          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold text-white tracking-tight leading-[1.08]">
             Your Fitness Plan.{' '}
             <span className="text-[#a4ff78]">
               Your Budget.
@@ -192,10 +192,10 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#a4ff78] bg-[#a4ff78]/10 px-2 py-0.5 rounded border border-[#a4ff78]/25">
+                    <span className="text-[11px] font-semibold text-[#a4ff78] bg-[#a4ff78]/10 px-2 py-0.5 rounded border border-[#a4ff78]/25">
                       Step 1 of Planning
                     </span>
-                    <h2 className="text-lg font-extrabold text-white font-manrope">How much can you spend on food?</h2>
+                    <h2 className="text-lg font-bold text-white">How much can you spend on food?</h2>
                   </div>
                   <p className="text-xs text-zinc-400">
                     Input your food budget below to personalize 5 daily high-protein meals within your budget.
@@ -215,7 +215,7 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
                       if (freq === 'weekly' && budgetAmt < 300) setBudgetAmt(1050);
                       if (freq === 'monthly' && budgetAmt < 1000) setBudgetAmt(4500);
                     }}
-                    className={`px-3 py-1.5 text-xs font-extrabold rounded-lg capitalize transition font-manrope ${
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg capitalize transition ${
                       budgetFreq === freq
                         ? 'bg-[#a4ff78] text-[#07100d] shadow-md'
                         : 'text-zinc-400 hover:text-white'
@@ -229,7 +229,7 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
 
             {/* Popular Budget Presets */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider block">
+              <label className="text-xs font-semibold text-zinc-400 block">
                 Popular {budgetFreq === 'daily' ? 'Daily' : budgetFreq === 'weekly' ? 'Weekly' : 'Monthly'} Benchmarks:
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -277,18 +277,18 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
                       }`}
                     >
                       {preset.popular && (
-                        <span className="absolute -top-2 right-2 px-1.5 py-0.5 bg-[#a4ff78] text-[#07100d] text-[9px] font-black rounded uppercase">
+                        <span className="absolute -top-2 right-2 px-1.5 py-0.5 bg-[#a4ff78] text-[#07100d] text-[11px] font-semibold rounded">
                           Popular
                         </span>
                       )}
                       <div>
-                        <span className="text-base font-black text-white block font-manrope tabular-nums">
+                        <span className="text-base font-bold text-white block tabular-nums">
                           {currency}{targetAmt}
-                          <span className="text-[10px] text-zinc-400 font-semibold ml-1">/{budgetFreq}</span>
+                          <span className="text-[11px] text-zinc-400 font-medium ml-1">/{budgetFreq}</span>
                         </span>
-                        <span className="text-[11px] font-bold text-[#a4ff78] block mt-0.5">{preset.label}</span>
+                        <span className="text-[11px] font-semibold text-[#a4ff78] block mt-0.5">{preset.label}</span>
                       </div>
-                      <span className="text-[10px] text-zinc-500 leading-tight mt-1 line-clamp-1">{preset.desc}</span>
+                      <span className="text-[11px] text-zinc-500 leading-tight mt-1 line-clamp-1">{preset.desc}</span>
                     </button>
                   );
                 })}
@@ -320,7 +320,7 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
                       max="100000"
                       value={budgetAmt}
                       onChange={(e) => setBudgetAmt(parseInt(e.target.value, 10) || 0)}
-                      className="w-36 pl-7 pr-3 py-1.5 bg-zinc-950 border border-white/15 rounded-xl font-black text-white text-base tabular-nums focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                      className="w-36 pl-7 pr-3 py-1.5 bg-zinc-950 border border-white/15 rounded-xl font-bold text-white text-base tabular-nums focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
                     />
                   </div>
 
@@ -337,16 +337,16 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
               {/* Dynamic Equivalent Budget Matrix */}
               <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center">
                 <div className="p-2 bg-[#0a1511] rounded-xl border border-white/10">
-                  <span className="text-[10px] text-zinc-500 font-semibold block">Daily Equivalent</span>
-                  <span className="text-sm font-black text-[#a4ff78] tabular-nums">{currency}{dailyEquivalent}/day</span>
+                  <span className="text-[11px] text-zinc-500 font-medium block">Daily Equivalent</span>
+                  <span className="text-sm font-bold text-[#a4ff78] tabular-nums">{currency}{dailyEquivalent}/day</span>
                 </div>
                 <div className="p-2 bg-[#0a1511] rounded-xl border border-white/10">
-                  <span className="text-[10px] text-zinc-500 font-semibold block">Weekly Equivalent</span>
-                  <span className="text-sm font-black text-white tabular-nums">{currency}{weeklyEquivalent.toLocaleString()}</span>
+                  <span className="text-[11px] text-zinc-500 font-medium block">Weekly Equivalent</span>
+                  <span className="text-sm font-bold text-white tabular-nums">{currency}{weeklyEquivalent.toLocaleString()}</span>
                 </div>
                 <div className="p-2 bg-[#0a1511] rounded-xl border border-white/10">
-                  <span className="text-[10px] text-zinc-500 font-semibold block">Monthly Equivalent</span>
-                  <span className="text-sm font-black text-white tabular-nums">{currency}{monthlyEquivalent.toLocaleString()}</span>
+                  <span className="text-[11px] text-zinc-500 font-medium block">Monthly Equivalent</span>
+                  <span className="text-sm font-bold text-white tabular-nums">{currency}{monthlyEquivalent.toLocaleString()}</span>
                 </div>
               </div>
 
@@ -363,7 +363,7 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
               <button
                 type="button"
                 onClick={handleStartWithBudget}
-                className="w-full sm:flex-1 py-4 bg-[#a4ff78] hover:bg-[#8ef55c] text-[#07100d] font-black text-sm rounded-2xl shadow-xl shadow-[#a4ff78]/20 transition active:scale-95 flex items-center justify-center gap-2 font-manrope"
+                className="w-full sm:flex-1 py-4 bg-[#a4ff78] hover:bg-[#8ef55c] text-[#07100d] font-semibold text-sm rounded-2xl shadow-xl shadow-[#a4ff78]/20 transition active:scale-95 flex items-center justify-center gap-2"
               >
                 <span>Continue with {currency}{budgetAmt}/{budgetFreq} → Personalize My Plan</span>
                 <ArrowRight className="w-4 h-4" />
@@ -387,10 +387,10 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-white/10 pb-4">
             <div>
-              <span className="text-xs font-mono font-bold text-[#a4ff78] uppercase tracking-widest block">
+              <span className="text-xs font-semibold text-[#a4ff78] block">
                 The 3 Core Pillars of FitBudget
               </span>
-              <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight mt-1 font-manrope">
+              <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mt-1">
                 Gym, Fit Body &amp; Diet in Complete Harmony
               </h2>
             </div>
@@ -409,23 +409,23 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
                   className="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0a1511] via-[#0a1511]/35 to-transparent" />
-                <span className="absolute top-4 left-4 px-3 py-1 bg-black/80 backdrop-blur-md border border-white/10 rounded-xl text-[10px] font-mono font-bold uppercase text-[#a4ff78] shadow-md">
+                <span className="absolute top-4 left-4 px-3 py-1 bg-black/80 backdrop-blur-md border border-white/10 rounded-xl text-[11px] font-semibold text-[#a4ff78] shadow-md">
                   Pillar 1 • Gym &amp; Training
                 </span>
-                <span className="absolute bottom-3 right-4 px-2.5 py-1 bg-black/80 backdrop-blur-sm rounded-lg text-[10px] font-bold text-zinc-300 border border-white/10">
+                <span className="absolute bottom-3 right-4 px-2.5 py-1 bg-black/80 backdrop-blur-sm rounded-lg text-[11px] font-semibold text-zinc-300 border border-white/10">
                   Full Gym • Dumbbells • Bodyweight
                 </span>
               </div>
               <div className="p-6 space-y-3 flex-1 flex flex-col justify-between">
                 <div>
-                  <h3 className="text-xl font-black text-white font-manrope">Targeted Workout Splits</h3>
+                  <h3 className="text-xl font-bold text-white">Targeted Workout Splits</h3>
                   <p className="text-xs text-zinc-400 leading-relaxed mt-1.5">
                     Step-by-step workout splits tailored to beginner, intermediate, or advanced lifters. Includes rest stopwatches, muscle target guides, and exercise swaps.
                   </p>
                 </div>
                 <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
                   <span className="text-zinc-500 font-semibold">Weekly Schedule</span>
-                  <span className="text-[#a4ff78] font-extrabold tabular-nums">1–7 Days/Week Flexible</span>
+                  <span className="text-[#a4ff78] font-bold tabular-nums">1–7 Days/Week Flexible</span>
                 </div>
               </div>
             </div>
@@ -439,23 +439,23 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
                   className="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0a1511] via-[#0a1511]/35 to-transparent" />
-                <span className="absolute top-4 left-4 px-3 py-1 bg-black/80 backdrop-blur-md border border-white/10 rounded-xl text-[10px] font-mono font-bold uppercase text-emerald-400 shadow-md">
+                <span className="absolute top-4 left-4 px-3 py-1 bg-black/80 backdrop-blur-md border border-white/10 rounded-xl text-[11px] font-semibold text-emerald-400 shadow-md">
                   Pillar 2 • Body &amp; Metrics
                 </span>
-                <span className="absolute bottom-3 right-4 px-2.5 py-1 bg-black/80 backdrop-blur-sm rounded-lg text-[10px] font-bold text-zinc-300 border border-white/10">
+                <span className="absolute bottom-3 right-4 px-2.5 py-1 bg-black/80 backdrop-blur-sm rounded-lg text-[11px] font-semibold text-zinc-300 border border-white/10">
                   Mifflin-St Jeor Formula
                 </span>
               </div>
               <div className="p-6 space-y-3 flex-1 flex flex-col justify-between">
                 <div>
-                  <h3 className="text-xl font-black text-white font-manrope">Body Composition &amp; Metabolism</h3>
+                  <h3 className="text-xl font-bold text-white">Body Composition &amp; Metabolism</h3>
                   <p className="text-xs text-zinc-400 leading-relaxed mt-1.5">
                     Scientific calculations for BMR, TDEE, informational BMI, and safe target calories. Avoids extreme deficits or dangerous starvation diets.
                   </p>
                 </div>
                 <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
                   <span className="text-zinc-500 font-semibold">Target Protein Range</span>
-                  <span className="text-emerald-400 font-extrabold tabular-nums">1.4–1.8g / kg</span>
+                  <span className="text-emerald-400 font-bold tabular-nums">1.4–1.8g / kg</span>
                 </div>
               </div>
             </div>
@@ -469,23 +469,23 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
                   className="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0a1511] via-[#0a1511]/35 to-transparent" />
-                <span className="absolute top-4 left-4 px-3 py-1 bg-black/80 backdrop-blur-md border border-white/10 rounded-xl text-[10px] font-mono font-bold uppercase text-[#c5ffd8] shadow-md">
+                <span className="absolute top-4 left-4 px-3 py-1 bg-black/80 backdrop-blur-md border border-white/10 rounded-xl text-[11px] font-semibold text-[#c5ffd8] shadow-md">
                   Pillar 3 • Budget Diet
                 </span>
-                <span className="absolute bottom-3 right-4 px-2.5 py-1 bg-black/80 backdrop-blur-sm rounded-lg text-[10px] font-bold text-zinc-300 border border-white/10">
+                <span className="absolute bottom-3 right-4 px-2.5 py-1 bg-black/80 backdrop-blur-sm rounded-lg text-[11px] font-semibold text-zinc-300 border border-white/10">
                   5 Daily Meals Within Budget
                 </span>
               </div>
               <div className="p-6 space-y-3 flex-1 flex flex-col justify-between">
                 <div>
-                  <h3 className="text-xl font-black text-white font-manrope">Affordable High-Protein Meals</h3>
+                  <h3 className="text-xl font-bold text-white">Affordable High-Protein Meals</h3>
                   <p className="text-xs text-zinc-400 leading-relaxed mt-1.5">
                     Calculated for Indian &amp; global diets. If your plan exceeds your budget limit, smart 1-click swaps instantly recommend high-protein substitutes (e.g. Paneer → Eggs/Soya).
                   </p>
                 </div>
                 <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
                   <span className="text-zinc-500 font-semibold">Budget Auto-Optimizer</span>
-                  <span className="text-[#c5ffd8] font-extrabold">Smart Cost Swaps</span>
+                  <span className="text-[#c5ffd8] font-bold">Smart Cost Swaps</span>
                 </div>
               </div>
             </div>
@@ -495,8 +495,8 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
         {/* 4 MAIN BENEFITS */}
         <div className="space-y-6">
           <div className="text-center max-w-xl mx-auto space-y-1">
-            <span className="text-xs font-mono font-bold text-[#a4ff78] uppercase tracking-widest">Everything You Need</span>
-            <h2 className="text-2xl sm:text-3xl font-black text-white font-manrope">Structured For Effortless Understanding</h2>
+            <span className="text-xs font-semibold text-[#a4ff78]">Everything You Need</span>
+            <h2 className="text-2xl sm:text-3xl font-bold text-white">Structured For Effortless Understanding</h2>
             <p className="text-xs text-zinc-400">No complex jargon. Clear numbers, actionable meals, and real food prices.</p>
           </div>
 
@@ -539,12 +539,12 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-bold text-zinc-500 tabular-nums">{item.step}</span>
+                      <span className="text-xs font-semibold text-zinc-500 tabular-nums">{item.step}</span>
                       <Icon className="w-5 h-5 text-[#a4ff78]" />
                     </div>
                     <div>
-                      <h4 className="font-extrabold text-white text-base font-manrope">{item.title}</h4>
-                      <p className="text-xs font-bold text-[#a4ff78] mt-0.5">{item.subtitle}</p>
+                      <h4 className="font-bold text-white text-base">{item.title}</h4>
+                      <p className="text-xs font-semibold text-[#a4ff78] mt-0.5">{item.subtitle}</p>
                     </div>
                     <p className="text-xs text-zinc-400 leading-relaxed">{item.desc}</p>
                   </div>
@@ -557,8 +557,8 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
         {/* STEP-BY-STEP WORKFLOW GUIDE */}
         <div className="bg-[#0a1511]/90 rounded-3xl p-6 sm:p-10 border border-white/10 space-y-8">
           <div className="text-center max-w-xl mx-auto space-y-1">
-            <span className="text-xs font-mono font-bold text-[#a4ff78] uppercase tracking-widest">Transparent Methodology</span>
-            <h2 className="text-2xl sm:text-3xl font-black text-white font-manrope">How Your Plan Is Created in 7 Steps</h2>
+            <span className="text-xs font-semibold text-[#a4ff78]">Transparent Methodology</span>
+            <h2 className="text-2xl sm:text-3xl font-bold text-white">How Your Plan Is Created in 7 Steps</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -605,11 +605,11 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
               },
             ].map((s) => (
               <div key={s.num} className="p-4 bg-black/50 rounded-2xl border border-white/10 flex items-start gap-3">
-                <span className="w-7 h-7 rounded-xl bg-[#0a1511] border border-[#a4ff78]/25 flex items-center justify-center text-xs font-black font-mono text-[#a4ff78] shrink-0">
+                <span className="w-7 h-7 rounded-xl bg-[#0a1511] border border-[#a4ff78]/25 flex items-center justify-center text-xs font-bold text-[#a4ff78] shrink-0">
                   {s.num}
                 </span>
                 <div>
-                  <h5 className="font-bold text-sm text-white font-manrope">{s.title}</h5>
+                  <h5 className="font-bold text-sm text-white">{s.title}</h5>
                   <p className="text-[11px] text-zinc-400 mt-0.5 leading-relaxed">{s.desc}</p>
                 </div>
               </div>
@@ -621,11 +621,11 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
         <div className="bg-gradient-to-br from-zinc-900/90 via-[#0a1511] to-[#07100d] rounded-3xl p-6 sm:p-10 border border-white/10 shadow-2xl space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-4">
-              <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#a4ff78] bg-[#a4ff78]/10 border border-[#a4ff78]/25 px-3 py-1 rounded-full">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#a4ff78] bg-[#a4ff78]/10 border border-[#a4ff78]/25 px-3 py-1 rounded-full">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Instant Estimator Preview</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-manrope">
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
                 Test the Scientific Formulas Before Starting
               </h2>
               <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
@@ -636,7 +636,7 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
                 <div>
                   <div className="flex justify-between text-xs font-semibold mb-1.5">
                     <span className="text-zinc-300">Your Current Weight</span>
-                    <span className="text-[#a4ff78] font-bold text-sm font-mono tabular-nums">{quickWeight} kg</span>
+                    <span className="text-[#a4ff78] font-bold text-sm tabular-nums">{quickWeight} kg</span>
                   </div>
                   <input
                     type="range"
@@ -660,9 +660,9 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
                         key={g.id}
                         type="button"
                         onClick={() => setQuickGoal(g.id as any)}
-                        className={`py-2 px-2 rounded-xl text-xs font-bold transition border font-manrope ${
+                        className={`py-2 px-2 rounded-xl text-xs font-semibold transition border ${
                           quickGoal === g.id
-                            ? 'bg-[#a4ff78] text-[#07100d] border-[#a4ff78] font-black'
+                            ? 'bg-[#a4ff78] text-[#07100d] border-[#a4ff78] font-semibold'
                             : 'bg-black/50 border-white/10 text-zinc-400 hover:text-white hover:bg-white/10'
                         }`}
                       >
@@ -675,7 +675,7 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
                 <div>
                   <div className="flex justify-between text-xs font-semibold mb-1.5">
                     <span className="text-zinc-300">Your Budget (from above)</span>
-                    <span className="text-[#c5ffd8] font-bold text-sm font-mono tabular-nums">{currency}{dailyEquivalent}/day</span>
+                    <span className="text-[#c5ffd8] font-bold text-sm tabular-nums">{currency}{dailyEquivalent}/day</span>
                   </div>
                   <input
                     type="range"
@@ -696,26 +696,26 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
 
             {/* Result Box */}
             <div className="lg:col-span-5 bg-black/50 rounded-3xl p-6 border border-white/10 space-y-4">
-              <h4 className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider">
+              <h4 className="text-xs font-semibold text-zinc-400">
                 Calculated Live Estimate
               </h4>
               <div className="grid grid-cols-2 gap-3 text-center">
                 <div className="p-3.5 bg-[#0a1511] rounded-2xl border border-white/10">
-                  <span className="text-[10px] text-zinc-500 block font-semibold">Calories</span>
-                  <span className="text-2xl font-black text-white font-manrope tabular-nums">{estimatedCalories}</span>
-                  <span className="text-[10px] text-zinc-500 block">kcal/day</span>
+                  <span className="text-[11px] text-zinc-500 block font-medium">Calories</span>
+                  <span className="text-2xl font-bold text-white tabular-nums">{estimatedCalories}</span>
+                  <span className="text-[11px] text-zinc-500 block">kcal/day</span>
                 </div>
                 <div className="p-3.5 bg-[#0a1511] rounded-2xl border border-white/10">
-                  <span className="text-[10px] text-zinc-500 block font-semibold">Target Protein</span>
-                  <span className="text-2xl font-black text-[#a4ff78] font-manrope tabular-nums">{estimatedProtein}g</span>
-                  <span className="text-[10px] text-zinc-500 block">/day</span>
+                  <span className="text-[11px] text-zinc-500 block font-medium">Target Protein</span>
+                  <span className="text-2xl font-bold text-[#a4ff78] tabular-nums">{estimatedProtein}g</span>
+                  <span className="text-[11px] text-zinc-500 block">/day</span>
                 </div>
               </div>
 
               <div className="p-3.5 bg-[#a4ff78]/10 border border-[#a4ff78]/25 rounded-2xl text-xs space-y-1">
                 <div className="flex justify-between font-bold text-[#a4ff78]">
                   <span>Planned Budget:</span>
-                  <span className="font-mono tabular-nums">{currency}{dailyEquivalent}/day</span>
+                  <span className="tabular-nums">{currency}{dailyEquivalent}/day</span>
                 </div>
                 <p className="text-[11px] text-zinc-300 leading-relaxed">
                   Easily fits 5 balanced meals using whole wheat rotis, moong dal, eggs or soya chunks, curd, and seasonal vegetables.
@@ -725,7 +725,7 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
               <button
                 type="button"
                 onClick={handleStartWithBudget}
-                className="w-full py-3.5 bg-[#a4ff78] hover:bg-[#8ef55c] text-[#07100d] font-black text-xs rounded-xl shadow-lg shadow-[#a4ff78]/20 transition active:scale-95 flex items-center justify-center gap-1.5 font-manrope"
+                className="w-full py-3.5 bg-[#a4ff78] hover:bg-[#8ef55c] text-[#07100d] font-semibold text-xs rounded-xl shadow-lg shadow-[#a4ff78]/20 transition active:scale-95 flex items-center justify-center gap-1.5"
               >
                 <span>Generate Complete Custom Plan</span>
                 <ArrowRight className="w-4 h-4" />
@@ -744,7 +744,7 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
                 <span className="w-1.5 h-1.5 bg-[#07100d] rounded-full -rotate-45" />
               </div>
               <span className="font-bold text-white tracking-tight">
-                fit<span className="font-playfair italic font-normal text-[#a4ff78]">budget</span>
+                fit<span className="font-semibold text-[#a4ff78]">budget</span>
               </span>
               <span>• Affordable Fitness, Nutrition &amp; Routine Planner</span>
             </div>
@@ -777,7 +777,7 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in">
           <div className="w-full max-w-sm bg-zinc-950 rounded-3xl p-6 shadow-2xl border border-white/10 space-y-4 text-white">
             <div className="flex items-center justify-between">
-              <h3 className="font-extrabold text-base text-white font-manrope">Sign In to FitBudget</h3>
+              <h3 className="font-bold text-base text-white">Sign In to FitBudget</h3>
               <button
                 onClick={() => setIsLoginModalOpen(false)}
                 className="p-1 text-zinc-400 hover:text-white"
@@ -801,7 +801,7 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
 
               <button
                 type="submit"
-                className="w-full py-2.5 bg-[#a4ff78] hover:bg-[#8ef55c] text-[#07100d] font-extrabold text-xs rounded-xl shadow-md transition font-manrope"
+                className="w-full py-2.5 bg-[#a4ff78] hover:bg-[#8ef55c] text-[#07100d] font-semibold text-xs rounded-xl shadow-md transition"
               >
                 Continue with Email
               </button>
@@ -811,7 +811,7 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-white/10" />
               </div>
-              <span className="relative bg-zinc-950 px-2 text-[10px] uppercase font-bold text-zinc-500">
+              <span className="relative bg-zinc-950 px-2 text-[11px] font-medium text-zinc-500">
                 Or Quick Demo
               </span>
             </div>

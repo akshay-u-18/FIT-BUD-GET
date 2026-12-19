@@ -3,15 +3,9 @@ import {
   HeartPulse,
   AlertTriangle,
   ShieldCheck,
-  Check,
   Trash2,
   Edit2,
   CheckCircle2,
-  Info,
-  ChevronDown,
-  ChevronUp,
-  Lock,
-  Sparkles,
   AlertCircle,
   Stethoscope,
 } from 'lucide-react';
@@ -60,12 +54,11 @@ interface HealthInformationSectionProps {
   isDemo?: boolean;
 }
 
-export const HealthInformationSection: React.FC<HealthInformationSectionProps> = ({ isDemo = false }) => {
+export const HealthInformationSection: React.FC<HealthInformationSectionProps> = () => {
   const { user, updateProfile, regenerateDietOnly, todayLog } = useApp();
   const profile = user?.profile;
   const health = profile?.healthInfo;
 
-  // Determine if user has any saved conditions/restrictions
   const hasSavedData = Boolean(
     health &&
       ((health.medicalConditions && health.medicalConditions.length > 0) ||
@@ -77,15 +70,12 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
         Boolean(health.doctorRestrictionsDetails?.trim()))
   );
 
-  // If user already has saved data, show view mode by default with "Edit Health Details" button;
-  // If no saved data yet, display the interactive form directly so the user can immediately use it!
   const [isEditing, setIsEditing] = useState(!hasSavedData);
   const [isSaving, setIsSaving] = useState(false);
   const [isConfirmingClear, setIsConfirmingClear] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Form states
   const [selectedConditions, setSelectedConditions] = useState<string[]>(
     health?.medicalConditions || []
   );
@@ -110,7 +100,6 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
     health?.additionalHealthInfo || ''
   );
 
-  // Sync internal form state when profile updates
   useEffect(() => {
     if (health) {
       setSelectedConditions(health.medicalConditions || []);
@@ -132,7 +121,6 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
     }
   }, [health]);
 
-  // Handle Medical Conditions toggle
   const handleToggleCondition = (id: string) => {
     if (id === 'none') {
       setSelectedConditions(['none']);
@@ -148,10 +136,8 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
     });
   };
 
-  // Handle Food Restrictions toggle
   const handleToggleRestriction = (id: string) => {
     setSelectedRestrictions((prev) => {
-      // If toggling dietary preferences (veg / non_veg / vegan), make them mutually exclusive
       if (id === 'vegetarian' || id === 'non_vegetarian' || id === 'vegan') {
         const withoutDiet = prev.filter(
           (r) => r !== 'vegetarian' && r !== 'non_vegetarian' && r !== 'vegan'
@@ -171,14 +157,12 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
     });
   };
 
-  // Save changes handler
   const handleSaveChanges = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!profile) return;
     setIsSaving(true);
 
     try {
-      // Build normalized HealthInfo object
       const updatedHealth: HealthInfo = {
         medicalConditions: selectedConditions,
         otherMedicalCondition: selectedConditions.includes('other') ? otherCondition.trim() : undefined,
@@ -186,7 +170,6 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
         otherFoodRestrictions: selectedRestrictions.includes('other_restrictions') ? otherRestriction.trim() : undefined,
         foodsToAvoid: foodsToAvoid.trim() || undefined,
         doctorInstructions: doctorInstructions.trim() || undefined,
-        // Backward-compatible fields
         personallyAvoidedFoods: foodsToAvoid.trim() || undefined,
         doctorRestrictionsDetails: doctorInstructions.trim() || undefined,
         hasDoctorAdvisedRestrictions: Boolean(
@@ -205,7 +188,6 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
         updatedAt: new Date().toISOString(),
       };
 
-      // If user toggled a diet preference inside restrictions, sync profile.foodPreference
       let newPreference = profile.foodPreference;
       if (selectedRestrictions.includes('vegan')) newPreference = 'vegan';
       else if (selectedRestrictions.includes('vegetarian')) newPreference = 'vegetarian';
@@ -219,7 +201,6 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
 
       await updateProfile(updatedProfile);
 
-      // Immediately regenerate the Diet Plan using the updated health info & restrictions
       await regenerateDietOnly(
         todayLog.workoutStatus || 'workout_day',
         todayLog.workoutType,
@@ -238,7 +219,6 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
     }
   };
 
-  // Clear / Delete health info handler
   const handleConfirmClearHealthDetails = async () => {
     if (!profile) return;
     setIsSaving(true);
@@ -275,23 +255,23 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
   };
 
   return (
-    <div className="bg-[#0a1511]/90 rounded-3xl p-6 border border-white/10 shadow-xl space-y-6 text-white font-sans">
+    <section className="bg-[#052419]/58 backdrop-blur-md rounded-xl p-6 sm:p-7 border border-[#6EE7B7]/22 shadow-[0_12px_32px_rgba(2,14,10,0.34)] space-y-6 text-[#E8F5EE]">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[#a4ff78]/15 text-[#a4ff78] border border-[#a4ff78]/30 flex items-center justify-center shrink-0">
-            <HeartPulse className="w-6 h-6 text-[#a4ff78]" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#6EE7B7]/18">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-lg bg-[#083022]/75 text-[#34D399] border border-[#6EE7B7]/25 flex items-center justify-center shrink-0">
+            <HeartPulse className="w-5 h-5" />
           </div>
           <div>
-            <div className="flex items-center gap-2.5">
-              <h3 className="font-extrabold text-white text-lg font-manrope">
-                Health Information & Dietary Restrictions
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="font-display font-bold text-white text-base">
+                Health Information <span className="text-[#A7F3D0]">&amp; Dietary Restrictions</span>
               </h3>
-              <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#a4ff78]/15 text-[#a4ff78] border border-[#a4ff78]/30 font-bold uppercase tracking-wider font-mono">
-                Active Form
+              <span className="font-display text-xs font-semibold text-[#5EEAD4]">
+                · Optional Dietary Calibrator
               </span>
             </div>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-[#C7E8D5] mt-0.5">
               Input medical conditions, allergies, and doctor instructions to calibrate meals safely.
             </p>
           </div>
@@ -303,7 +283,7 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
             <button
               type="button"
               onClick={() => setIsEditing(true)}
-              className="px-4 py-2 bg-[#a4ff78] hover:bg-[#8ef55c] text-black font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 font-manrope"
+              className="px-3.5 py-2 bg-[#15803D] hover:bg-[#166534] border border-[#4ADE80]/30 text-white font-semibold text-xs rounded-lg transition inline-flex items-center gap-1.5 whitespace-nowrap shadow-[0_4px_12px_rgba(2,18,12,0.3)]"
             >
               <Edit2 className="w-3.5 h-3.5" />
               <span>Edit Health Details</span>
@@ -312,7 +292,7 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
             <button
               type="button"
               onClick={() => setIsEditing(false)}
-              className="px-4 py-2 bg-white/5 hover:bg-white/10 text-zinc-300 font-bold text-xs rounded-xl border border-white/10 transition font-manrope"
+              className="px-3.5 py-2 bg-[#083324]/60 hover:bg-[#0C4430]/75 text-[#F2FBF6] font-semibold text-xs rounded-lg border border-[#6EE7B7]/28 transition whitespace-nowrap"
             >
               View Saved Details
             </button>
@@ -324,20 +304,20 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
                 type="button"
                 onClick={() => setIsConfirmingClear(true)}
                 disabled={isSaving}
-                className="px-3 py-2 bg-red-950/40 hover:bg-red-900/60 text-red-300 font-bold text-xs rounded-xl border border-red-800/40 transition flex items-center gap-1 font-manrope"
+                className="px-3 py-2 bg-rose-950/60 hover:bg-rose-900/70 text-rose-200 font-semibold text-xs rounded-lg border border-rose-400/35 transition inline-flex items-center gap-1 whitespace-nowrap"
                 title="Delete all health details"
               >
-                <Trash2 className="w-3.5 h-3.5 text-red-400" />
+                <Trash2 className="w-3.5 h-3.5 text-rose-300" />
                 <span className="hidden sm:inline">Reset</span>
               </button>
             ) : (
-              <div className="flex items-center gap-1.5 bg-red-950/60 border border-red-700/50 rounded-xl px-2.5 py-1.5">
-                <span className="text-[11px] font-bold text-red-200">Clear health info?</span>
+              <div className="flex items-center gap-1.5 bg-rose-950/65 border border-rose-400/35 rounded-lg px-2.5 py-1.5">
+                <span className="text-xs font-semibold text-rose-200">Clear health info?</span>
                 <button
                   type="button"
                   onClick={handleConfirmClearHealthDetails}
                   disabled={isSaving}
-                  className="px-2.5 py-1 bg-red-600 hover:bg-red-500 text-white font-bold text-[11px] rounded-lg transition"
+                  className="px-2.5 py-1 bg-rose-700 hover:bg-rose-600 text-white font-semibold text-xs rounded-md transition"
                 >
                   Confirm
                 </button>
@@ -345,7 +325,7 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
                   type="button"
                   onClick={() => setIsConfirmingClear(false)}
                   disabled={isSaving}
-                  className="px-2 py-1 bg-white/10 hover:bg-white/15 text-zinc-200 font-bold text-[11px] rounded-lg transition"
+                  className="px-2 py-1 bg-[#041D15]/70 hover:bg-[#083324]/80 text-[#A7D7BE] font-semibold text-xs rounded-md border border-[#6EE7B7]/25 transition"
                 >
                   Cancel
                 </button>
@@ -357,124 +337,108 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
 
       {/* Success / Error Notification Banners */}
       {successMsg && (
-        <div className="p-3.5 bg-emerald-500/15 border border-[#a4ff78]/40 rounded-2xl flex items-center gap-2.5 text-xs text-[#a4ff78] font-bold animate-fade-in font-manrope">
+        <div className="p-3.5 bg-[#0D4A35]/65 border border-[#4ADE80]/35 rounded-lg flex items-center gap-2.5 text-xs text-[#6EE7B7] font-semibold">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{successMsg}</span>
         </div>
       )}
       {errorMsg && (
-        <div className="p-3.5 bg-red-950/50 border border-red-500/40 rounded-2xl flex items-center gap-2.5 text-xs text-red-300 font-bold animate-fade-in font-manrope">
-          <AlertCircle className="w-4 h-4 shrink-0" />
+        <div className="p-3.5 bg-rose-950/60 border border-rose-400/35 rounded-lg flex items-center gap-2.5 text-xs text-rose-200 font-semibold">
+          <AlertCircle className="w-4 h-4 shrink-0 text-rose-300" />
           <span>{errorMsg}</span>
         </div>
       )}
 
-      {/* VIEW MODE: High-visibility Summary of Saved Safeguards */}
+      {/* VIEW MODE */}
       {!isEditing && hasSavedData && (
-        <div className="space-y-4">
-          <div className="p-4 bg-black/60 rounded-2xl border border-[#a4ff78]/25 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#a4ff78] uppercase tracking-wider font-manrope flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4" />
-                <span>Currently Active Safeguards in Diet Planner</span>
-              </span>
-              <span className="text-[10px] text-zinc-400 font-mono">
-                Updated {health?.updatedAt ? new Date(health.updatedAt).toLocaleDateString() : 'Today'}
-              </span>
-            </div>
-
-            {/* Medical Conditions Badges */}
-            <div>
-              <span className="text-[11px] font-semibold text-zinc-400 block mb-1.5 font-manrope">
-                Diagnosed Medical Conditions:
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {selectedConditions.length > 0 ? (
-                  selectedConditions.map((condId) => {
-                    const item = MEDICAL_CONDITIONS_LIST.find((c) => c.id === condId);
-                    const label = item ? item.label : condId;
-                    return (
-                      <span
-                        key={condId}
-                        className="px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-bold font-manrope"
-                      >
-                        ✓ {label}
-                        {condId === 'other' && otherCondition && `: ${otherCondition}`}
-                      </span>
-                    );
-                  })
-                ) : (
-                  <span className="text-xs text-zinc-500 italic">None selected</span>
-                )}
-              </div>
-            </div>
-
-            {/* Food Restrictions Badges */}
-            <div>
-              <span className="text-[11px] font-semibold text-zinc-400 block mb-1.5 font-manrope">
-                Food Restrictions & Dietary Preferences:
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {selectedRestrictions.length > 0 ? (
-                  selectedRestrictions.map((restId) => {
-                    const item = FOOD_RESTRICTIONS_LIST.find((r) => r.id === restId);
-                    const label = item ? item.label : restId;
-                    return (
-                      <span
-                        key={restId}
-                        className="px-3 py-1 rounded-xl bg-blue-500/15 text-blue-300 border border-blue-500/30 text-xs font-bold font-manrope"
-                      >
-                        🛡️ {label}
-                        {restId === 'other_restrictions' && otherRestriction && `: ${otherRestriction}`}
-                      </span>
-                    );
-                  })
-                ) : (
-                  <span className="text-xs text-zinc-500 italic">None selected</span>
-                )}
-              </div>
-            </div>
-
-            {/* Excluded Foods Details */}
-            {foodsToAvoid && (
-              <div className="p-3 bg-red-950/20 border border-red-500/30 rounded-xl text-xs space-y-1">
-                <strong className="text-red-300 font-manrope flex items-center gap-1.5">
-                  <AlertTriangle className="w-3.5 h-3.5 text-red-400" />
-                  <span>Foods Strictly Excluded:</span>
-                </strong>
-                <p className="text-zinc-200">{foodsToAvoid}</p>
-              </div>
-            )}
-
-            {/* Doctor's Instructions */}
-            {doctorInstructions && (
-              <div className="p-3 bg-amber-950/20 border border-amber-500/30 rounded-xl text-xs space-y-1">
-                <strong className="text-amber-300 font-manrope flex items-center gap-1.5">
-                  <Stethoscope className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Doctor&apos;s Dietary Instructions:</span>
-                </strong>
-                <p className="text-zinc-200">{doctorInstructions}</p>
-              </div>
-            )}
+        <div className="p-4 sm:p-5 bg-[#083022]/48 backdrop-blur-sm rounded-xl border border-[#6EE7B7]/20 space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#6EE7B7] flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4" />
+              <span>Active Safeguards in Diet Planner</span>
+            </span>
+            <span className="text-xs text-[#A7D7BE] tabular-nums">
+              Updated {health?.updatedAt ? new Date(health.updatedAt).toLocaleDateString() : 'Today'}
+            </span>
           </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+            <div>
+              <span className="text-xs font-semibold text-[#A7D7BE] block mb-1">
+                Diagnosed Medical Conditions
+              </span>
+              {selectedConditions.length > 0 ? (
+                <p className="text-sm font-medium text-[#F2FBF6]">
+                  {selectedConditions
+                    .map((condId) => {
+                      const item = MEDICAL_CONDITIONS_LIST.find((c) => c.id === condId);
+                      const label = item ? item.label : condId;
+                      return condId === 'other' && otherCondition ? `${label}: ${otherCondition}` : label;
+                    })
+                    .join(' · ')}
+                </p>
+              ) : (
+                <span className="text-xs text-[#A7D7BE]">None selected</span>
+              )}
+            </div>
+
+            <div>
+              <span className="text-xs font-semibold text-[#A7D7BE] block mb-1">
+                Food Restrictions &amp; Dietary Preferences
+              </span>
+              {selectedRestrictions.length > 0 ? (
+                <p className="text-sm font-medium text-[#F2FBF6]">
+                  {selectedRestrictions
+                    .map((restId) => {
+                      const item = FOOD_RESTRICTIONS_LIST.find((r) => r.id === restId);
+                      const label = item ? item.label : restId;
+                      return restId === 'other_restrictions' && otherRestriction
+                        ? `${label}: ${otherRestriction}`
+                        : label;
+                    })
+                    .join(' · ')}
+                </p>
+              ) : (
+                <span className="text-xs text-[#A7D7BE]">None selected</span>
+              )}
+            </div>
+          </div>
+
+          {foodsToAvoid && (
+            <div className="p-3 bg-rose-950/60 border border-rose-400/35 rounded-lg text-xs space-y-1">
+              <strong className="text-rose-200 flex items-center gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 text-rose-300" />
+                <span>Foods Strictly Excluded:</span>
+              </strong>
+              <p className="text-rose-100">{foodsToAvoid}</p>
+            </div>
+          )}
+
+          {doctorInstructions && (
+            <div className="p-3 bg-amber-950/60 border border-amber-400/35 rounded-lg text-xs space-y-1">
+              <strong className="text-amber-200 flex items-center gap-1.5">
+                <Stethoscope className="w-3.5 h-3.5 text-amber-300" />
+                <span>Doctor&apos;s Dietary Instructions:</span>
+              </strong>
+              <p className="text-amber-100">{doctorInstructions}</p>
+            </div>
+          )}
         </div>
       )}
 
-      {/* EDIT MODE: Functional Form with Checkboxes, Text Fields, and Save Changes Button */}
+      {/* EDIT MODE */}
       {isEditing && (
         <form onSubmit={handleSaveChanges} className="space-y-6">
           {/* 1. MEDICAL CONDITIONS SECTION */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <label className="text-sm font-extrabold text-white font-manrope flex items-center gap-2">
-                  <span>1. Diagnosed Medical Conditions</span>
-                  <span className="text-[10px] font-normal text-zinc-400 font-mono">(Select all that apply)</span>
-                </label>
-                <p className="text-xs text-zinc-400">
-                  Select any diagnosed conditions so your diet plan can apply appropriate medical safety boundaries.
-                </p>
-              </div>
+            <div>
+              <label className="font-display text-sm font-bold text-white block">
+                <span className="text-[#34D399]">1.</span> Diagnosed Medical Conditions{' '}
+                <span className="font-sans text-xs font-normal text-[#C7E8D5]">(Select all that apply)</span>
+              </label>
+              <p className="text-xs text-[#C7E8D5] mt-0.5">
+                Select any diagnosed conditions so your diet plan can apply appropriate medical safety boundaries.
+              </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
@@ -484,24 +448,24 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
                   <label
                     key={cond.id}
                     onClick={() => handleToggleCondition(cond.id)}
-                    className={`flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition select-none ${
+                    className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition select-none ${
                       isChecked
-                        ? 'bg-[#a4ff78]/15 border-[#a4ff78] text-white shadow-sm shadow-emerald-950'
-                        : 'bg-black/60 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-900/60'
+                        ? 'bg-[#0D4A35]/65 border-[#4ADE80]/75 ring-1 ring-[#4ADE80]/25 text-[#F2FBF6]'
+                        : 'bg-[#041D15]/48 border-[#6EE7B7]/20 text-[#C8E8D7] hover:bg-[#083324]/65 hover:border-[#6EE7B7]/40'
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={isChecked}
-                      onChange={() => {}} // Handled by container onClick
-                      className="mt-0.5 w-4 h-4 rounded border-zinc-700 text-[#a4ff78] focus:ring-[#a4ff78] focus:ring-offset-black bg-zinc-950 cursor-pointer shrink-0"
+                      onChange={() => {}}
+                      className="mt-0.5 w-4 h-4 accent-[#34D399] cursor-pointer shrink-0"
                     />
                     <div className="space-y-0.5">
-                      <span className="text-xs font-bold block text-white font-manrope">
+                      <span className="text-xs font-semibold block text-[#F2FBF6]">
                         {cond.label}
                       </span>
                       {cond.description && (
-                        <span className="text-[10px] text-zinc-400 block leading-tight font-light">
+                        <span className="text-[11px] text-[#A7D7BE] block leading-snug">
                           {cond.description}
                         </span>
                       )}
@@ -511,10 +475,9 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
               })}
             </div>
 
-            {/* If "Other" selected, show details text field */}
             {selectedConditions.includes('other') && (
-              <div className="p-3.5 bg-black/80 rounded-2xl border border-zinc-800 space-y-1.5 animate-fade-in">
-                <label className="block text-xs font-semibold text-zinc-300 font-manrope">
+              <div className="p-3.5 bg-[#083022]/48 rounded-xl border border-[#6EE7B7]/20 space-y-1.5">
+                <label className="block text-xs font-semibold text-[#F2FBF6]">
                   Please specify other medical condition(s):
                 </label>
                 <input
@@ -522,20 +485,20 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
                   value={otherCondition}
                   onChange={(e) => setOtherCondition(e.target.value)}
                   placeholder="e.g. Celiac disease, gout, acid reflux, anemia..."
-                  className="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-xs text-white placeholder-zinc-500 focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                  className="w-full px-3.5 py-2 bg-[#041D15]/68 border border-[#6EE7B7]/28 rounded-lg text-xs text-[#F2FBF6] placeholder-[#A7D7BE]/65 focus:bg-[#041D15]/88 focus:border-[#52E09C] focus:outline-none"
                 />
               </div>
             )}
           </div>
 
           {/* 2. FOOD RESTRICTIONS SECTION */}
-          <div className="space-y-3 pt-2 border-t border-white/5">
+          <div className="space-y-3 pt-4 border-t border-[#6EE7B7]/18">
             <div>
-              <label className="text-sm font-extrabold text-white font-manrope flex items-center gap-2">
-                <span>2. Food Restrictions & Dietary Patterns</span>
-                <span className="text-[10px] font-normal text-zinc-400 font-mono">(Select all that apply)</span>
+              <label className="font-display text-sm font-bold text-white block">
+                <span className="text-[#5EEAD4]">2.</span> Food Restrictions &amp; Dietary Patterns{' '}
+                <span className="font-sans text-xs font-normal text-[#C7E8D5]">(Select all that apply)</span>
               </label>
-              <p className="text-xs text-zinc-400">
+              <p className="text-xs text-[#C7E8D5] mt-0.5">
                 Specify your dietary rules. Health restrictions always take precedence over budget and goals.
               </p>
             </div>
@@ -547,19 +510,19 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
                   <label
                     key={rest.id}
                     onClick={() => handleToggleRestriction(rest.id)}
-                    className={`flex items-center gap-3 p-3.5 rounded-2xl border cursor-pointer transition select-none ${
+                    className={`flex items-center gap-3 p-3.5 rounded-xl border cursor-pointer transition select-none ${
                       isChecked
-                        ? 'bg-blue-500/15 border-blue-400 text-white shadow-sm shadow-blue-950'
-                        : 'bg-black/60 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-900/60'
+                        ? 'bg-[#0D4A35]/65 border-[#4ADE80]/75 ring-1 ring-[#4ADE80]/25 text-[#F2FBF6]'
+                        : 'bg-[#041D15]/48 border-[#6EE7B7]/20 text-[#C8E8D7] hover:bg-[#083324]/65 hover:border-[#6EE7B7]/40'
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={isChecked}
-                      onChange={() => {}} // Handled by container onClick
-                      className="w-4 h-4 rounded border-zinc-700 text-blue-500 focus:ring-blue-400 focus:ring-offset-black bg-zinc-950 cursor-pointer shrink-0"
+                      onChange={() => {}}
+                      className="w-4 h-4 accent-[#34D399] cursor-pointer shrink-0"
                     />
-                    <span className="text-xs font-bold text-white font-manrope">
+                    <span className="text-xs font-semibold text-[#F2FBF6]">
                       {rest.label}
                     </span>
                   </label>
@@ -567,10 +530,9 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
               })}
             </div>
 
-            {/* If "Other dietary restrictions" selected */}
             {selectedRestrictions.includes('other_restrictions') && (
-              <div className="p-3.5 bg-black/80 rounded-2xl border border-zinc-800 space-y-1.5 animate-fade-in">
-                <label className="block text-xs font-semibold text-zinc-300 font-manrope">
+              <div className="p-3.5 bg-[#083022]/48 rounded-xl border border-[#6EE7B7]/20 space-y-1.5">
+                <label className="block text-xs font-semibold text-[#F2FBF6]">
                   Please describe other dietary restrictions:
                 </label>
                 <input
@@ -578,71 +540,72 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
                   value={otherRestriction}
                   onChange={(e) => setOtherRestriction(e.target.value)}
                   placeholder="e.g. Jain food (no onion/garlic), halal, kosher, low histamine..."
-                  className="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-xs text-white placeholder-zinc-500 focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                  className="w-full px-3.5 py-2 bg-[#041D15]/68 border border-[#6EE7B7]/28 rounded-lg text-xs text-[#F2FBF6] placeholder-[#A7D7BE]/65 focus:bg-[#041D15]/88 focus:border-[#52E09C] focus:outline-none"
                 />
               </div>
             )}
           </div>
 
-          {/* 3. DEDICATED TEXT FIELDS (Requirement 1 & 2) */}
-          <div className="space-y-4 pt-2 border-t border-white/5">
-            {/* Field A: Foods I must avoid */}
+          {/* 3. DEDICATED TEXT FIELDS */}
+          <div className="space-y-4 pt-4 border-t border-[#6EE7B7]/18">
             <div className="space-y-1.5">
-              <label className="block text-xs font-extrabold text-white font-manrope flex items-center justify-between">
-                <span>Foods I must avoid</span>
-                <span className="text-[10px] text-red-400 font-mono">Strict Exclusion Engine</span>
-              </label>
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-bold text-[#F2FBF6]">
+                  Foods I must avoid
+                </label>
+                <span className="text-[11px] font-medium text-rose-300">Strict Exclusion Engine</span>
+              </div>
               <textarea
                 rows={2}
                 value={foodsToAvoid}
                 onChange={(e) => setFoodsToAvoid(e.target.value)}
                 placeholder="Enter specific foods separated by commas (e.g. Peanuts, shellfish, mushrooms, pork, dairy milk, wheat, artificial sweeteners)..."
-                className="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-2xl text-xs text-white placeholder-zinc-500 focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                className="w-full px-3.5 py-2.5 bg-[#041D15]/68 border border-[#6EE7B7]/28 rounded-lg text-xs text-[#F2FBF6] placeholder-[#A7D7BE]/65 focus:bg-[#041D15]/88 focus:border-[#52E09C] focus:outline-none"
               />
-              <p className="text-[11px] text-zinc-400">
+              <p className="text-[11px] text-[#A7D7BE]">
                 Any foods containing or matching these items will be strictly removed from meal recommendations, even if they are high-protein or inexpensive.
               </p>
             </div>
 
-            {/* Field B: Dietary instructions given by my doctor */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-extrabold text-white font-manrope flex items-center justify-between">
-                <span>Dietary instructions given by my doctor</span>
-                <span className="text-[10px] text-amber-400 font-mono">Clinical Instructions</span>
-              </label>
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-bold text-[#F2FBF6]">
+                  Dietary instructions given by my doctor
+                </label>
+                <span className="text-[11px] font-medium text-amber-300">Clinical Instructions</span>
+              </div>
               <textarea
                 rows={2}
                 value={doctorInstructions}
                 onChange={(e) => setDoctorInstructions(e.target.value)}
                 placeholder="Enter clinical dietary advice (e.g. Maintain low salt under 1500mg, low potassium, no grapefruits, avoid high-oxalate foods, limit saturated fats)..."
-                className="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-2xl text-xs text-white placeholder-zinc-500 focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                className="w-full px-3.5 py-2.5 bg-[#041D15]/68 border border-[#6EE7B7]/28 rounded-lg text-xs text-[#F2FBF6] placeholder-[#A7D7BE]/65 focus:bg-[#041D15]/88 focus:border-[#52E09C] focus:outline-none"
               />
-              <p className="text-[11px] text-zinc-400">
+              <p className="text-[11px] text-[#A7D7BE]">
                 Doctor-prescribed dietary restrictions take highest priority over fitness goals and food budget.
               </p>
             </div>
 
-            {/* Field C: Optional Additional Health Notes */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-zinc-300 font-manrope">
-                Additional health information <span className="text-[10px] text-zinc-500">(Optional)</span>
+              <label className="block text-xs font-semibold text-[#F2FBF6]">
+                Additional health information <span className="text-xs font-normal text-[#A7D7BE]">(Optional)</span>
               </label>
               <input
                 type="text"
                 value={additionalHealthInfo}
                 onChange={(e) => setAdditionalHealthInfo(e.target.value)}
                 placeholder="Any other details to consider for meal planning..."
-                className="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-xs text-white placeholder-zinc-500 focus:ring-2 focus:ring-[#a4ff78] focus:outline-none"
+                className="w-full px-3.5 py-2.5 bg-[#041D15]/68 border border-[#6EE7B7]/28 rounded-lg text-xs text-[#F2FBF6] placeholder-[#A7D7BE]/65 focus:bg-[#041D15]/88 focus:border-[#52E09C] focus:outline-none"
               />
-              <p className="text-[10px] text-zinc-500">
+              <p className="text-[11px] text-[#A7D7BE]">
                 Notice: All health inputs are optional. Please do not enter unnecessary sensitive personal information.
               </p>
             </div>
           </div>
 
           {/* Form Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-white/10">
-            <span className="text-[11px] text-zinc-400 font-mono">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#6EE7B7]/18">
+            <span className="text-xs text-[#A7D7BE]">
               Changes immediately recalibrate your Diet Planner
             </span>
 
@@ -651,7 +614,7 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
                 <button
                   type="button"
                   onClick={() => setIsEditing(false)}
-                  className="w-1/2 sm:w-auto px-4 py-2.5 bg-white/5 hover:bg-white/10 text-zinc-300 font-bold text-xs rounded-xl border border-white/10 transition font-manrope"
+                  className="w-1/2 sm:w-auto px-4 py-2.5 bg-[#083324]/60 hover:bg-[#0C4430]/75 text-[#F2FBF6] font-semibold text-xs rounded-lg border border-[#6EE7B7]/28 transition"
                 >
                   Cancel
                 </button>
@@ -659,9 +622,8 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
               <button
                 type="submit"
                 disabled={isSaving}
-                className="w-full sm:w-auto px-6 py-2.5 bg-[#a4ff78] hover:bg-[#8ef55c] text-black font-extrabold text-xs rounded-xl shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2 font-manrope active:scale-95"
+                className="w-full sm:w-auto px-6 py-2.5 bg-[#15803D] hover:bg-[#166534] border border-[#4ADE80]/30 text-white font-semibold text-xs rounded-lg transition flex items-center justify-center gap-2 disabled:opacity-60 shadow-[0_4px_14px_rgba(2,18,12,0.3)]"
               >
-                <Sparkles className="w-4 h-4 text-black" />
                 <span>{isSaving ? 'Saving & Recalibrating...' : 'Save Changes'}</span>
               </button>
             </div>
@@ -669,14 +631,14 @@ export const HealthInformationSection: React.FC<HealthInformationSectionProps> =
         </form>
       )}
 
-      {/* Small Privacy & Medical Advisory Notice (Requirement 5 & 6) */}
-      <div className="p-3.5 bg-black/60 rounded-2xl border border-white/5 flex items-start gap-2.5 text-xs text-zinc-400">
-        <ShieldCheck className="w-4 h-4 text-[#a4ff78] shrink-0 mt-0.5" />
-        <div className="leading-relaxed text-[11px]">
-          <strong className="text-zinc-300">Privacy & Medical Advisory: </strong>
+      {/* Privacy & Medical Advisory Notice */}
+      <div className="p-3.5 bg-[#083022]/52 backdrop-blur-sm rounded-lg border border-[#6EE7B7]/20 flex items-start gap-2.5 text-xs text-[#A7D7BE]">
+        <ShieldCheck className="w-4 h-4 text-[#6EE7B7] shrink-0 mt-0.5" />
+        <div className="leading-relaxed">
+          <strong className="text-[#F2FBF6]">Privacy &amp; Medical Advisory: </strong>
           Health information is collected solely to personalize your diet suggestions. FitBudget is a fitness and nutrition planner, not a medical treatment system. It does not diagnose, treat, or cure medical conditions. For serious conditions (cancer, kidney disease, diabetes, or cardiovascular disorders), always follow your physician or registered dietitian&apos;s direct therapeutic guidance.
         </div>
       </div>
-    </div>
+    </section>
   );
 };

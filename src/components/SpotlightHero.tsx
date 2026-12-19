@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { ChevronDown, Sparkles, Dumbbell } from 'lucide-react';
+import { ArrowRight, Dumbbell, UtensilsCrossed } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ASSETS } from '../assets/images';
 import { RevealLayer } from './RevealLayer';
@@ -7,42 +7,35 @@ import { RevealLayer } from './RevealLayer';
 export const SpotlightHero: React.FC = () => {
   const { setIsOnboardingOpen } = useApp();
   const containerRef = useRef<HTMLDivElement>(null);
-  const SPOTLIGHT_R = 200;
+  const SPOTLIGHT_R = 135;
 
   const [themeMode, setThemeMode] = useState<'fitness' | 'equilibrium'>('fitness');
 
-  const mouse = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const smooth = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const mouse = useRef<{ x: number; y: number }>({ x: 260, y: 180 });
+  const smooth = useRef<{ x: number; y: number }>({ x: 260, y: 180 });
   const rafRef = useRef<number | null>(null);
-  const [coords, setCoords] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [coords, setCoords] = useState<{ x: number; y: number }>({ x: 260, y: 180 });
   const hasInteractedRef = useRef<boolean>(false);
 
   useEffect(() => {
-    const initX = typeof window !== 'undefined' ? window.innerWidth / 2 : 600;
-    const initY = typeof window !== 'undefined' ? window.innerHeight / 2 : 400;
-
-    mouse.current = { x: initX, y: initY };
-    smooth.current = { x: initX, y: initY };
-    setCoords({ x: Math.round(initX), y: Math.round(initY) });
-
     let angle = 0;
 
     const animate = () => {
       if (!hasInteractedRef.current && containerRef.current) {
-        angle += 0.015;
+        angle += 0.014;
         const rect = containerRef.current.getBoundingClientRect();
         const cx = rect.width / 2;
         const cy = rect.height / 2;
         mouse.current = {
-          x: cx + Math.cos(angle) * 75,
-          y: cy + Math.sin(angle * 1.3) * 45,
+          x: cx + Math.cos(angle) * 55,
+          y: cy + Math.sin(angle * 1.2) * 32,
         };
       }
 
       const dx = mouse.current.x - smooth.current.x;
       const dy = mouse.current.y - smooth.current.y;
-      smooth.current.x += dx * 0.15;
-      smooth.current.y += dy * 0.15;
+      smooth.current.x += dx * 0.14;
+      smooth.current.y += dy * 0.14;
 
       setCoords({
         x: Math.round(smooth.current.x),
@@ -53,11 +46,8 @@ export const SpotlightHero: React.FC = () => {
     };
 
     rafRef.current = requestAnimationFrame(animate);
-
     return () => {
-      if (rafRef.current) {
-        cancelAnimationFrame(rafRef.current);
-      }
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
@@ -85,127 +75,124 @@ export const SpotlightHero: React.FC = () => {
     const el = document.getElementById('explore-dashboard');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      window.scrollBy({ top: window.innerHeight * 0.9, behavior: 'smooth' });
     }
   };
 
-  const currentBaseImage = themeMode === 'fitness' ? ASSETS.gym3D : ASSETS.fitBody3D;
+  const currentBaseImage = themeMode === 'fitness' ? ASSETS.heroStudio : ASSETS.gym3D;
   const currentRevealImage = ASSETS.diet3D;
 
   return (
-    <section
-      ref={containerRef}
-      onMouseMove={handleMouseMove}
-      onTouchMove={handleTouchMove}
-      onTouchStart={handleTouchMove}
-      className="relative w-full overflow-hidden h-screen bg-[#050b08] select-none cursor-crosshair"
-      style={{ height: '100dvh', minHeight: '620px' }}
-    >
-      {/* Base Atmospheric Layer */}
-      <div
-        className="absolute inset-0 z-10 bg-center bg-cover bg-no-repeat transition-[background-image] duration-500"
-        style={{ backgroundImage: `url(${currentBaseImage})` }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/35 to-[#050b08]/95 pointer-events-none" />
-      </div>
+    <section className="border-b border-[#6EE7B7]/20 bg-transparent">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Editorial Copy & Primary Actions */}
+          <div className="lg:col-span-6 space-y-6">
+            <p className="kicker-label text-[#67E8F9]">
+              Personalized Nutrition &amp; Training Platform
+            </p>
 
-      {/* Interactive Cursor Nutrition Reveal */}
-      <RevealLayer
-        x={coords.x}
-        y={coords.y}
-        r={SPOTLIGHT_R}
-        imageSrc={currentRevealImage}
-      />
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.7rem] tracking-[-0.03em] leading-[1.06] drop-shadow-[0_2px_12px_rgba(2,18,12,0.3)]">
+              <span className="font-normal text-[#E8F5EE]">Smart Fitness. </span>
+              <span className="font-bold text-gradient-lime">Smarter Budget. </span>
+              <span className="font-bold text-white block mt-1">
+                Build a <span className="text-gradient-aqua">better you.</span>
+              </span>
+            </h1>
 
-      {/* Center Display Headline */}
-      <div className="absolute top-[19%] sm:top-[18%] left-0 right-0 flex flex-col items-center text-center px-5 sm:px-8 pointer-events-none z-50">
-        <span className="mb-4 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#0a1511]/85 border border-white/10 backdrop-blur-md text-[11px] font-mono uppercase tracking-[0.18em] text-[#a4ff78]">
-          Precision Nutrition &amp; Training
-        </span>
+            <p className="text-sm sm:text-base text-[#E8F5EE] leading-relaxed max-w-lg">
+              Plan realistic 5-meal diets around local grocery prices, log meals with AI vision, and follow progressive training splits calibrated to your goals.
+            </p>
 
-        <h1
-          className="text-white leading-[0.98] max-w-5xl mx-auto"
-          aria-label="Smart Fitness. Smarter Budget. Build a better you."
-        >
-          <span className="block font-playfair italic font-normal text-4xl sm:text-6xl md:text-7xl tracking-tight drop-shadow-[0_10px_32px_rgba(0,0,0,0.85)]">
-            Smart Fitness. Smarter Budget.
-          </span>
-          <span className="block font-manrope font-extrabold text-4xl sm:text-6xl md:text-7xl mt-2 tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#f4f9f6] via-[#d7ffd0] to-[#a4ff78] drop-shadow-[0_10px_32px_rgba(0,0,0,0.85)]">
-            Build a better you
-          </span>
-        </h1>
-      </div>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={scrollToExplore}
+                className="inline-flex items-center gap-2 bg-[#15803D] hover:bg-[#166534] border border-[#4ADE80]/30 text-white text-sm font-semibold px-6 py-3 rounded-lg transition active:scale-[0.985] cursor-pointer whitespace-nowrap shrink-0 shadow-[0_6px_18px_rgba(2,18,12,0.35)]"
+              >
+                <span>Explore Dashboard</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
 
-      {/* Bottom-left Editorial Note & Layer Switcher */}
-      <div className="hidden sm:block absolute bottom-12 left-8 md:left-14 max-w-[300px] z-50">
-        <p className="text-sm text-zinc-200/90 leading-relaxed drop-shadow-md">
-          Build healthier habits with smarter food choices, personalized workouts, nutrition tracking, and a budget that works for you.
-        </p>
+              <button
+                type="button"
+                onClick={() => setIsOnboardingOpen(true)}
+                className="inline-flex items-center gap-2 bg-[#083324]/60 hover:bg-[#0C4430]/75 backdrop-blur-md text-[#E8F5EE] border border-[#6EE7B7]/28 text-sm font-semibold px-5 py-3 rounded-lg transition active:scale-[0.985] cursor-pointer whitespace-nowrap shrink-0 shadow-[0_4px_16px_rgba(2,14,10,0.28)]"
+              >
+                <span>Update My Plan</span>
+              </button>
+            </div>
 
-        <div className="mt-3.5 flex items-center gap-1 p-1 bg-black/70 backdrop-blur-md rounded-full border border-white/10 w-fit pointer-events-auto">
-          <button
-            type="button"
-            onClick={() => setThemeMode('fitness')}
-            className={`px-3 py-1 rounded-full text-[11px] font-mono transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
-              themeMode === 'fitness'
-                ? 'bg-[#a4ff78] text-[#07100d] font-bold shadow-sm'
-                : 'text-zinc-400 hover:text-white'
-            }`}
-          >
-            <Dumbbell className="w-3 h-3" />
-            <span>Studio</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setThemeMode('equilibrium')}
-            className={`px-3 py-1 rounded-full text-[11px] font-mono transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
-              themeMode === 'equilibrium'
-                ? 'bg-white/15 text-white font-semibold'
-                : 'text-zinc-400 hover:text-white'
-            }`}
-          >
-            <Sparkles className="w-3 h-3 text-[#a4ff78]" />
-            <span>Noir</span>
-          </button>
+            <div className="pt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-[#C7E8D5]">
+              <span className="text-[#A7F3D0] font-semibold">ICMR-NIN Food Composition</span>
+              <span aria-hidden="true" className="text-[#5EEAD4]">·</span>
+              <span>USDA FoodData Central</span>
+              <span aria-hidden="true" className="text-[#5EEAD4]">·</span>
+              <span className="text-[#A7F3D0] font-semibold">Mifflin-St Jeor BMR</span>
+              <span aria-hidden="true" className="text-[#5EEAD4]">·</span>
+              <span>Agmarknet Mandi Rates</span>
+            </div>
+          </div>
+
+          {/* Interactive Daylight Editorial Photography Frame */}
+          <div className="lg:col-span-6">
+            <div
+              ref={containerRef}
+              onMouseMove={handleMouseMove}
+              onTouchMove={handleTouchMove}
+              onTouchStart={handleTouchMove}
+              className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-[#6EE7B7]/30 bg-[#052218]/60 select-none cursor-crosshair shadow-[0_18px_46px_rgba(2,14,10,0.42)]"
+            >
+              <img
+                src={currentBaseImage}
+                alt="Daylight fitness training studio"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-center transition-opacity duration-300"
+              />
+
+              <RevealLayer
+                x={coords.x}
+                y={coords.y}
+                r={SPOTLIGHT_R}
+                imageSrc={currentRevealImage}
+              />
+
+              {/* Subtle Bottom Overlay Bar */}
+              <div className="absolute inset-x-0 bottom-0 z-30 p-3 sm:p-4 bg-gradient-to-t from-[#031912]/65 via-[#042419]/25 to-transparent flex items-center justify-between gap-3">
+                <div className="inline-flex items-center gap-1 p-1 bg-[#052218]/78 backdrop-blur-md rounded-lg border border-[#6EE7B7]/30 shadow-sm">
+                  <button
+                    type="button"
+                    onClick={() => setThemeMode('fitness')}
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                      themeMode === 'fitness'
+                        ? 'bg-[#15803D] text-white border border-[#4ADE80]/30'
+                        : 'text-[#C8E8D7] hover:text-[#F2FBF6]'
+                    }`}
+                  >
+                    <Dumbbell className="w-3 h-3" />
+                    <span>Studio</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setThemeMode('equilibrium')}
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                      themeMode === 'equilibrium'
+                        ? 'bg-[#15803D] text-white border border-[#4ADE80]/30'
+                        : 'text-[#C8E8D7] hover:text-[#F2FBF6]'
+                    }`}
+                  >
+                    <UtensilsCrossed className="w-3 h-3" />
+                    <span>Training</span>
+                  </button>
+                </div>
+
+                <span className="text-[11px] font-medium text-white/95 hidden sm:inline">
+                  Move cursor to preview daily nutrition
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-
-      {/* Bottom-right CTAs */}
-      <div className="absolute bottom-14 sm:bottom-14 left-5 right-5 sm:left-auto sm:right-8 md:right-14 max-w-full sm:max-w-[320px] flex flex-col items-start gap-4 z-50">
-        <p className="text-xs sm:text-sm text-zinc-200/90 leading-relaxed drop-shadow-md">
-          Plan your meals, track your nutrition, manage your food budget, and stay consistent with your fitness goals in one place.
-        </p>
-
-        <div className="flex flex-wrap items-center gap-3 w-full pointer-events-auto">
-          <button
-            type="button"
-            onClick={scrollToExplore}
-            className="bg-[#a4ff78] hover:bg-[#8ef55c] text-[#07100d] text-sm font-extrabold font-manrope px-6 py-3 rounded-full transition active:scale-95 shadow-lg shadow-[#a4ff78]/20 cursor-pointer whitespace-nowrap"
-          >
-            Explore Dashboard
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsOnboardingOpen(true)}
-            className="bg-black/70 hover:bg-white/10 text-white text-xs font-bold font-manrope px-5 py-3 rounded-full transition border border-white/15 cursor-pointer backdrop-blur-md active:scale-95 whitespace-nowrap"
-          >
-            Update My Plan
-          </button>
-        </div>
-      </div>
-
-      {/* Scroll Hint */}
-      <button
-        type="button"
-        onClick={scrollToExplore}
-        className="absolute bottom-4 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-zinc-400 hover:text-white transition-colors text-xs font-mono pointer-events-auto z-50 cursor-pointer"
-        aria-label="Scroll down to explore dashboard"
-      >
-        <span className="hidden sm:inline text-[10px] tracking-[0.2em] uppercase">Scroll to explore</span>
-        <ChevronDown className="w-4 h-4 text-[#a4ff78]" />
-      </button>
     </section>
   );
 };
